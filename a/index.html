@@ -275,7 +275,7 @@
       // Clear every inline value the zoom set, so the static hero shows its text and photo normally
       [fr,pl,ht,lg,tn].forEach(function(x){if(x){x.style.transform='';x.style.opacity='';}});fr.style.removeProperty('--z');if(ht)ht.classList.remove('gone');var h1=el.offsetHeight;window.scrollTo({top:scrollY+h1-h0,behavior:'instant'});}
     function f(){q=false;if(done)return;var top=el.getBoundingClientRect().top;
-      if(top+H+innerHeight<-40){clearTimeout(sw);sw=setTimeout(swap,220);return;}
+      if(top+H+innerHeight<-40)return; // past the hero: nothing to do. The zoom replays in reverse on the way back up (Donny, Dec 12)
       if(sd)return;var p=c(-top/H);if(Math.abs(p-lp)<.0004)return;lp=p;
       var z=c((p-.12)/.7),e=1-Math.pow(1-z,3),s=s0+(1-s0)*e,t=1-c(p/.2);
       // Only transforms and opacity change while scrolling, and each value is set on the element that uses it
