@@ -266,12 +266,17 @@
     var done=false,sw=0,H=1,s0=1,fc=0,fh=0,lp=-1;
     // Measure once (and on resize/image load), never inside the scroll loop: per-frame layout reads made phones stutter
     var stg=fr.offsetParent||el,tn=fr.querySelector('.tint');
-    function measure(){if(done)return;var vh=stg.clientHeight||innerHeight;H=Math.max(1,el.offsetHeight-vh);s0=Math.max(innerWidth/im.offsetWidth,vh/im.offsetHeight)*1.04;fc=fr.offsetTop+fr.offsetHeight/2;fh=fr.offsetHeight;lp=-1;f();}
+    // Where the browser supports scroll-driven CSS animations (Safari 26+, Chrome), the zoom runs off the main thread and stays smooth; otherwise JS drives it
+    var sd=window.CSS&&CSS.supports&&CSS.supports('animation-timeline','view()')&&CSS.supports('animation-range','contain 0% contain 100%');if(sd)el.classList.add('sd');
+    function measure(){if(done)return;var vh=stg.clientHeight||innerHeight;H=Math.max(1,el.offsetHeight-vh);s0=Math.max(innerWidth/im.offsetWidth,vh/im.offsetHeight)*1.04;fc=fr.offsetTop+fr.offsetHeight/2;fh=fr.offsetHeight;lp=-1;
+      if(sd){el.style.setProperty('--s0',s0.toFixed(4));el.style.setProperty('--pa',(fc+fh*s0/2).toFixed(1)+'px');el.style.setProperty('--pb',(fc+fh/2).toFixed(1)+'px');}f();}
     // Once the hero is well past, switch to the shorter static layout, but only after scrolling stops (iOS ignores scroll fixes mid-fling, which made things jump)
-    function swap(){sw=0;if(done||el.getBoundingClientRect().bottom>=-40)return;var h0=el.offsetHeight;done=true;el.classList.remove('on');fr.style.transform='';if(pl)pl.style.transform='';var h1=el.offsetHeight;window.scrollTo({top:scrollY+h1-h0,behavior:'instant'});}
+    function swap(){sw=0;if(done||el.getBoundingClientRect().bottom>=-40)return;var h0=el.offsetHeight;done=true;el.classList.remove('on','sd');
+      // Clear every inline value the zoom set, so the static hero shows its text and photo normally
+      [fr,pl,ht,lg,tn].forEach(function(x){if(x){x.style.transform='';x.style.opacity='';}});fr.style.removeProperty('--z');if(ht)ht.classList.remove('gone');var h1=el.offsetHeight;window.scrollTo({top:scrollY+h1-h0,behavior:'instant'});}
     function f(){q=false;if(done)return;var top=el.getBoundingClientRect().top;
       if(top+H+innerHeight<-40){clearTimeout(sw);sw=setTimeout(swap,220);return;}
-      var p=c(-top/H);if(Math.abs(p-lp)<.0004)return;lp=p;
+      if(sd)return;var p=c(-top/H);if(Math.abs(p-lp)<.0004)return;lp=p;
       var z=c((p-.12)/.7),e=1-Math.pow(1-z,3),s=s0+(1-s0)*e,t=1-c(p/.2);
       // Only transforms and opacity change while scrolling, and each value is set on the element that uses it
       fr.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';fr.style.setProperty('--z',e.toFixed(3));if(tn)tn.style.opacity=c(1-e*1.5).toFixed(3);
