@@ -1,0 +1,12 @@
+<div id="pl-mount" data-page="b"></div>
+<script>
+/* Photo Liftoff: loads the page from GitHub so updates go live without editing GHL. Change data-page to a, b or c. */
+(function(){var m=document.getElementById('pl-mount');if(!m)return;var pg=m.getAttribute('data-page')||'b';m.style.minHeight='100vh';
+fetch('https://raw.githubusercontent.com/BrandonRemeika/photo-liftoff-pages/main/'+pg+'/index.html?v='+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+var d=new DOMParser().parseFromString(h,'text/html'),js=[];
+[].forEach.call(d.head.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]'),function(e){document.head.appendChild(document.importNode(e,true));});
+[].forEach.call(d.body.querySelectorAll('script'),function(s){js.push(s.textContent);s.parentNode.removeChild(s);});
+m.innerHTML=d.body.innerHTML;m.style.minHeight='';
+js.forEach(function(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);});
+}).catch(function(){m.style.minHeight='';m.innerHTML='<p style="padding:48px 20px;text-align:center;font:17px system-ui,sans-serif">This page did not load. Please refresh.</p>';});})();
+</script>
