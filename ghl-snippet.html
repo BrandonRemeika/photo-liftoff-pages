@@ -1,8 +1,9 @@
 <div id="pl-mount" data-page="b"></div>
 <script>
 /* Photo Liftoff: loads the page from GitHub so updates go live without editing GHL. Change data-page to a, b or c. */
-(function(){var m=document.getElementById('pl-mount');if(!m)return;var pg=m.getAttribute('data-page')||'b';m.style.minHeight='100vh';
-fetch('https://raw.githubusercontent.com/BrandonRemeika/photo-liftoff-pages/main/'+pg+'/index.html?v='+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(h){
+(function(){var m=document.getElementById('pl-mount');if(!m)return;var pg=m.getAttribute('data-page')||'b',R='BrandonRemeika/photo-liftoff-pages';m.style.minHeight='100vh';
+function get(ref){return fetch('https://raw.githubusercontent.com/'+R+'/'+ref+'/'+pg+'/index.html').then(function(r){if(!r.ok)throw 0;return r.text();});}
+fetch('https://api.github.com/repos/'+R+'/commits/main',{headers:{Accept:'application/vnd.github.sha'}}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(sha){return get(sha.trim());}).catch(function(){return get('main');}).then(function(h){
 var d=new DOMParser().parseFromString(h,'text/html'),js=[];
 [].forEach.call(d.head.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]'),function(e){document.head.appendChild(document.importNode(e,true));});
 [].forEach.call(d.body.querySelectorAll('script'),function(s){js.push(s.textContent);s.parentNode.removeChild(s);});
