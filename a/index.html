@@ -248,7 +248,8 @@
   // Fade sections in as they scroll into view (content stays visible if JS or IntersectionObserver is missing)
   if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('js');var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});root.querySelectorAll('.rv').forEach(function(el){ro.observe(el);});}
   function nf(i){if(i.dataset.nf)return;i.dataset.nf=1;var d=document.createElement('div');d.className='nf';d.textContent='Photo: '+(i.alt||'');i.replaceWith(d);}
-  root.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&i.src)nf(i);else i.addEventListener('error',function(){nf(i);});});
+  // Only a real load error counts as broken (Safari reports not-yet-loaded lazy images as complete with zero width)
+  root.querySelectorAll('img').forEach(function(i){i.addEventListener('error',function(){nf(i);});if(i.loading!=='lazy'&&i.complete&&i.naturalWidth===0&&i.src)nf(i);});
   root.querySelectorAll('[data-yr]').forEach(function(e){e.textContent=new Date().getFullYear();});
   // Founders countdown to a fixed, real deadline (never resets). After it passes: hide timers and founders-only lines, show $97.
   (function(){var dl=root.getAttribute('data-deadline');if(!dl)return;var end=Date.parse(dl);if(isNaN(end))return;var els=root.querySelectorAll('[data-cd]'),t;
@@ -264,7 +265,8 @@
     var fr=el.querySelector('.frame'),pl=el.querySelector('.plaque'),im=fr.querySelector('img'),ht=el.querySelector('.ht'),lg=el.querySelector('.hlogo'),q=false,c=function(x){return x<0?0:x>1?1:x};
     var done=false,sw=0,H=1,s0=1,fc=0,fh=0,lp=-1;
     // Measure once (and on resize/image load), never inside the scroll loop: per-frame layout reads made phones stutter
-    function measure(){if(done)return;fr.style.transform='';H=Math.max(1,el.offsetHeight-innerHeight);s0=Math.max(innerWidth/im.offsetWidth,innerHeight/im.offsetHeight)*1.04;fc=fr.offsetTop+fr.offsetHeight/2;fh=fr.offsetHeight;lp=-1;f();}
+    var stg=fr.offsetParent||el,tn=fr.querySelector('.tint');
+    function measure(){if(done)return;var vh=stg.clientHeight||innerHeight;H=Math.max(1,el.offsetHeight-vh);s0=Math.max(innerWidth/im.offsetWidth,vh/im.offsetHeight)*1.04;fc=fr.offsetTop+fr.offsetHeight/2;fh=fr.offsetHeight;lp=-1;f();}
     // Once the hero is well past, switch to the shorter static layout, but only after scrolling stops (iOS ignores scroll fixes mid-fling, which made things jump)
     function swap(){sw=0;if(done||el.getBoundingClientRect().bottom>=-40)return;var h0=el.offsetHeight;done=true;el.classList.remove('on');fr.style.transform='';if(pl)pl.style.transform='';var h1=el.offsetHeight;window.scrollTo({top:scrollY+h1-h0,behavior:'instant'});}
     function f(){q=false;if(done)return;var top=el.getBoundingClientRect().top;
@@ -272,9 +274,9 @@
       var p=c(-top/H);if(Math.abs(p-lp)<.0004)return;lp=p;
       var z=c((p-.12)/.7),e=1-Math.pow(1-z,3),s=s0+(1-s0)*e,t=1-c(p/.2);
       // Only transforms and opacity change while scrolling, and each value is set on the element that uses it
-      fr.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';fr.style.setProperty('--z',e.toFixed(3));
+      fr.style.transform='translate3d(0,0,0) scale('+s.toFixed(4)+')';fr.style.setProperty('--z',e.toFixed(3));if(tn)tn.style.opacity=c(1-e*1.5).toFixed(3);
       if(pl){pl.style.transform='translate3d(0,'+(fc+fh*s/2).toFixed(1)+'px,0)';pl.style.opacity=c(e*3-2).toFixed(3);}
-      if(ht){ht.style.setProperty('--t',t.toFixed(3));ht.classList.toggle('gone',t<.05);}if(lg)lg.style.opacity=t.toFixed(3);}
+      if(ht){ht.style.opacity=t.toFixed(3);ht.style.transform='translate3d(0,'+((1-t)*-48).toFixed(1)+'px,0)';ht.classList.toggle('gone',t<.05);}if(lg)lg.style.opacity=t.toFixed(3);}
     addEventListener('scroll',function(){if(!q){q=true;requestAnimationFrame(f);}},{passive:true});addEventListener('resize',measure);
     if(document.fonts)document.fonts.ready.then(measure);
     if(im.complete)measure();else im.addEventListener('load',measure);measure();
