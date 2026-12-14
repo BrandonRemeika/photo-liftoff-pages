@@ -5,9 +5,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 /* Everything is scoped to #plt so it can't clash with the GHL page around it */
-#plt{--ink:#1d1d1f;--mut:#707075;--line:#e3e3e8;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:#fff}
+#plt{--ink:#1d1d1f;--mut:#707075;--line:#e3e3e8;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:var(--grey)}
 #plt *{box-sizing:border-box}
-#plt .w{max-width:980px;margin:0 auto;padding:0 max(18px,4vw)}
+#plt .w{max-width:1120px;margin:0 auto;padding:0 max(18px,4vw)}
 #plt .nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
 #plt .nav .w{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 #plt .lg{display:flex;align-items:center;color:var(--ink);text-decoration:none}
@@ -17,21 +17,20 @@
 #plt .hd{padding:clamp(36px,6vw,64px) 0 clamp(20px,3vw,28px)}
 #plt h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0 0 8px;font-weight:700}
 #plt .lead{font-size:clamp(15px,1.7vw,17px);color:var(--mut);max-width:56ch;margin:0}
-#plt .list{border-top:1px solid var(--line)}
-#plt .card{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;transition:background .15s}
-#plt .card:hover{background:#fafafa}
-#plt .card:hover .ar{transform:translateX(3px);color:var(--acc2)}
-#plt .card:focus-visible{outline:3px solid rgba(229,102,42,.5);outline-offset:-3px;border-radius:12px}
-#plt .lt{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);color:var(--mut);display:grid;place-items:center;font-size:15px;font-weight:650}
-#plt .lt.b{font-size:18px}
-#plt .tx{min-width:0}
-#plt .nm{display:block;font-size:17px;font-weight:650;letter-spacing:-.015em;line-height:1.25}
-#plt .ds{display:block;font-size:14.5px;color:var(--mut);line-height:1.45;margin-top:2px}
-#plt .dy{color:var(--mut);font-weight:500;font-size:13px;margin-left:8px;letter-spacing:0}
-#plt .ar{font-size:20px;color:#b0b0b5;transition:transform .15s,color .15s}
-#plt h2{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:clamp(32px,5vw,44px) 0 4px}
+#plt .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+#plt .card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 14px 34px -26px rgba(0,0,0,.35);cursor:pointer;text-align:left;transition:transform .15s,box-shadow .15s}
+#plt .card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 22px 44px -26px rgba(0,0,0,.4)}
+#plt .card:hover .ar{color:var(--acc2);transform:translateX(3px)}
+#plt .card:focus-visible{outline:3px solid rgba(229,102,42,.5);outline-offset:3px}
+#plt .top{display:flex;align-items:center;gap:10px}
+#plt .lt{width:34px;height:34px;border-radius:50%;background:var(--grey);color:var(--ink);display:grid;place-items:center;font-size:14px;font-weight:650;flex:none}
+#plt .lt.b{font-size:17px}
+#plt .dy{font-size:13px;font-weight:550;color:var(--mut)}
+#plt .nm{display:block;font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
+#plt .ds{display:block;font-size:14.5px;color:var(--mut);line-height:1.45;margin-top:3px}
+#plt .ar{margin-top:auto;font-size:14px;font-weight:600;color:var(--ink);transition:transform .15s,color .15s}
+#plt h2{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:clamp(32px,5vw,44px) 0 12px}
 #plt .note{font-size:13px;color:var(--mut);margin:clamp(28px,4vw,40px) 0 0;padding-bottom:clamp(40px,6vw,72px)}
-@media(max-width:560px){#plt .dy{display:block;margin:2px 0 0}#plt .card{grid-template-columns:40px minmax(0,1fr) auto;gap:12px}#plt .lt{width:40px;height:40px}}
 /* full-screen tool view */
 #plt-ov{position:fixed;inset:0;z-index:2147483000;background:#f5f5f7;display:flex;flex-direction:column}
 #plt-ov[hidden]{display:none}
@@ -67,7 +66,7 @@ var T=[
 var B=[
  ['+','Make your own luck','conditions-check','Conditions Check','Sunrise, sunset or night sky: find out if it’s worth heading out.'],
  ['+','Gear','gear-guide','Gear Guide','Three questions to answer before you spend money on gear.']];
-function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="lt'+(t[0]==='+'?' b':'')+'">'+t[0]+'</span><span class="tx"><span class="nm">'+t[3]+'<span class="dy">'+t[1].replace(/^Day \d+: /,'')+'</span></span><span class="ds">'+t[4]+'</span></span><span class="ar" aria-hidden="true">&rsaquo;</span></button>'}
+function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="top"><span class="lt'+(t[0]==='+'?' b':'')+'">'+t[0]+'</span><span class="dy">'+(t[0]==='+'?'Bonus: ':'Day '+t[0]+': ')+t[1].replace(/^Day \d+: /,'')+'</span></span><span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span></span><span class="ar">Open &rarr;</span></button>'}
 var d=document.getElementById('plt-days'),b=document.getElementById('plt-bonus');if(!d)return;
 /* the home link: set data-home on the GHL mount to point somewhere else */
 var mt=document.getElementById('pl-mount'),home=mt&&mt.getAttribute('data-home');if(home){document.getElementById('plt-home').href=home;document.getElementById('plt-home-logo').href=home}
