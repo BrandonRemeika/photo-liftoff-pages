@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gear Guide</title>
+<meta name="claude:search" content="An honest gear checker for beginner photographers. Answer three questions about what you shoot, what goes wrong and what you own, and it tells you whether new gear would actually help or which lesson fixes the problem instead, the one upgrade worth buying if any, and a checklist for buying used.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d1d1f;--mut:#707075;--line:#d2d2d7;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--grey)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.app{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw);display:flex;flex-direction:column;gap:12px}
+.top h1{font-size:22px;letter-spacing:-.025em;margin:0;line-height:1.1;font-weight:650}
+.top h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid rgba(229,102,42,.45);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+.panel{background:#fff;border-radius:var(--r);padding:18px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 30px 60px -34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px}
+.q{font-size:14px;font-weight:650;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;border-radius:999px;min-height:40px;padding:0 14px;background:var(--grey);color:var(--ink);font-size:14.5px;font-weight:550}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.res{border-radius:var(--r);padding:clamp(18px,3vw,30px);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 30px 60px -34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px}
+.verdict{display:flex;align-items:center;gap:14px}
+.badge{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;flex:none}
+.keep{background:var(--acc)}.buy{background:var(--ink)}
+.verdict b{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;line-height:1.1}
+.res p{margin:0;font-size:15.5px}
+.box{background:var(--grey);border-radius:16px;padding:14px 16px}
+.box h3{margin:0 0 4px;font-size:15px}
+.box ul{margin:0;padding-left:18px;font-size:14.5px}
+.box li{margin:3px 0}
+.foot{text-align:center;font-size:13px;color:var(--mut);margin:0}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="app">
+<div class="top"><h1>Gear Guide<small>Bonus: Gear</small></h1></div>
+<div class="main">
+<div class="panel" id="qs"></div>
+<div class="res" id="res" aria-live="polite"></div>
+</div>
+<p class="foot">Honest advice, no affiliate links. Check current prices yourself before you buy.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("bb_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v))}catch(_){}}};
+const Q=[["what","What do you shoot most?",{people:"People and kids",pets:"Pets",wild:"Wildlife and birds",land:"Landscapes and travel",night:"Night sky"}],
+ ["wrong","What goes wrong most?",{blur:"Blurry photos",dark:"Too dark or grainy",far:"Can't get close enough",flat:"Flat or dull",boring:"Boring photos"}],
+ ["have","What do you have now?",{phone:"Just a phone",kit:"Camera with the lens it came with",more:"Camera and a zoom or two"}]];
+let A=store.get("a",{what:"wild",wrong:"far",have:"kit"});
+$("qs").innerHTML=Q.map(q=>`<div><p class="q">${q[1]}</p><div class="chips" data-q="${q[0]}">${Object.entries(q[2]).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${A[q[0]]===k}">${v}</button>`).join("")}</div></div>`).join("");
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=b.parentNode.dataset.q;A[q]=b.dataset.v;store.set("a",A);[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b));show()});
+function advise(){const {what,wrong,have}=A,ph=have==="phone";
+ /* gear rarely fixes these */
+ if(wrong==="flat")return{buy:false,h:"Gear isn't the problem",p:"Flat, dull photos come from light and editing, not the camera. A $5,000 camera at noon still looks flat.",fix:["Lesson 3: shoot in golden hour or side light","Lesson 6: add contrast and set white balance in editing"]};
+ if(wrong==="boring")return{buy:false,h:"Gear isn't the problem",p:"Boring photos are a composition and timing problem. New gear makes sharper boring photos.",fix:["Lesson 4: one clear subject, off-centre, clean edges","Lesson 5: move your feet and change your lens's look"]};
+ if(wrong==="blur"&&!(what==="wild"&&have!=="more"))return{buy:false,h:"Try the settings first",p:"Most blur is shutter speed or focus, and both are free to fix.",fix:["Lesson 2: run your photo through Blur Doctor","Faster shutter speed and let ISO rise","Single focus point on the eye"],maybe:what==="night"||what==="land"?"If you shoot in low light a lot, a tripod is the first thing worth buying.":null};
+ /* real gear limits */
+ if(wrong==="far"&&(what==="wild"||what==="pets"))return ph?{buy:true,h:"A camera would help here",p:"Phones can't zoom far without losing detail. For wildlife, reach matters, and you can't crop your way to a long lens.",fix:["A used camera body with a 70 to 300mm or 100 to 400mm lens","Buy the lens with the body; the lens matters more"],first:"Practise Lessons 1, 2 and 4 on your phone while you shop."}
+  :have==="kit"?{buy:true,h:"One upgrade is worth it: a longer lens",p:"The lens your camera came with tops out around 50 to 55mm. Animals turn into tiny dots. A used telephoto changes wildlife photos more than any new camera.",fix:["A used 70 to 300mm (lighter, cheaper) or 100 to 400mm (more reach)","Keep your camera body. Spend on the lens"],first:"Get closer safely first: hides, feeders, parks where animals are used to people."}
+  :{buy:false,h:"You probably have enough reach",p:"With a zoom already, the gap is usually fieldcraft: getting closer, patience and light.",fix:["Lesson 5: fill the frame by moving, not only zooming","Bonus: Make your own luck"]};
+ if(wrong==="far")return{buy:false,h:"Use your feet first",p:"For people and places, walking closer beats a longer lens and looks more natural.",fix:["Lesson 5: Perspective Lab"]};
+ if(wrong==="dark"){if(what==="night")return ph?{buy:true,h:"A tripod, then maybe a camera",p:"Night photos need long exposures. Most phones do well on a tripod with night mode.",fix:["A small tripod and a phone mount","Then: a camera with a fast wide lens (f/2.8 or wider)"]}:{buy:true,h:"A tripod and a fast wide lens",p:"Stars need lots of light. A sturdy tripod plus a wide lens at f/2.8 or wider makes the biggest difference.",fix:["A sturdy tripod first","Then a used 14 to 24mm f/2.8 or a wide prime at f/1.8 to f/2.8"]};
+  if(have==="kit"&&(what==="people"||what==="pets"))return{buy:true,h:"The cheapest big upgrade: a 50mm f/1.8",p:"It lets in at least 4 times more light than a kit lens, so indoor photos stop looking grainy, and backgrounds go soft.",fix:["A used 50mm f/1.8 (on smaller sensors, a 35mm f/1.8 frames similarly)"],first:"First try window light (Lesson 3) and Auto ISO with a minimum shutter speed."};
+  return{buy:false,h:"Try light before gear",p:"Grain comes from too little light. Move to the window, go out earlier, or raise ISO and fix the grain in editing.",fix:["Lesson 1: exposure compensation and the histogram","Lesson 3: window light and golden hour"]}}
+ return{buy:false,h:"Gear isn't the problem yet",p:"Use what you have for 30 days. You'll know exactly what's missing when you hit its limit.",fix:["Lesson 7: Final Mission"]}}
+function show(){const a=advise();
+ $("res").innerHTML=`<div class="verdict"><span class="badge ${a.buy?"buy":"keep"}">${a.buy?"$":"✓"}</span><b>${a.h}</b></div><p>${a.p}</p>
+ <div class="box"><h3>${a.buy?"What to look for":"What fixes it instead"}</h3><ul>${a.fix.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+ ${a.first?`<div class="box"><h3>Before you spend</h3><p style="font-size:14.5px">${a.first}</p></div>`:""}${a.maybe?`<div class="box"><h3>If you do buy one thing</h3><p style="font-size:14.5px">${a.maybe}</p></div>`:""}
+ ${a.buy?`<div class="box"><h3>Buying used: check these</h3><ul><li>Test autofocus and every button before paying</li><li>Shine a light through the lens: no haze, fungus or deep scratches</li><li>Ask for the shutter count on a camera body</li><li>A store's used department usually includes a warranty; private sales don't</li><li>Make sure the lens mount matches your camera</li></ul></div>`:""}`}
+show();
+}
+</script>
+</body></html>

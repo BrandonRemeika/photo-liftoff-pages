@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conditions Check</title>
+<meta name="claude:search" content="A photography conditions checker. Set or load the forecast for cloud at three heights, temperature, dew point, wind and the aurora Kp index, and get a go, maybe or stay home call for tonight's sunset, tomorrow's sunrise and night sky shooting, with the reason for each. Teaches how to read a forecast for colour, fog and northern lights.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d1d1f;--mut:#707075;--line:#d2d2d7;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--grey)}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.app{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw);display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.025em;margin:0;line-height:1.1;font-weight:650}
+.top h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
+.top .src{margin-left:auto;font-size:13.5px;color:var(--mut);font-weight:600}
+button,select{font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(229,102,42,.45);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;align-items:start}
+.calls{display:grid;gap:12px}
+.call{position:relative;border-radius:var(--r);overflow:hidden;padding:18px 20px;min-height:150px;color:#fff;display:flex;flex-direction:column;gap:6px;box-shadow:0 30px 60px -34px rgba(0,0,0,.45)}
+.call.sunset{background:linear-gradient(170deg,#3b2a4f 0%,#b5476b 55%,#f19a4c 100%)}
+.call.sunrise{background:linear-gradient(170deg,#7d95c4 0%,#f0b089 60%,#f7d79b 100%);color:#1d1d1f}
+.call.night{background:linear-gradient(170deg,#060b1d 0%,#0f2240 60%,#1f4d4a 100%)}
+.call .k{font-size:14px;font-weight:650;opacity:.85}
+.call .v{display:flex;align-items:center;gap:12px}
+.call .v b{font-size:clamp(30px,3.6vw,44px);font-weight:700;letter-spacing:-.035em;line-height:1}
+.badge{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none;color:#fff}
+.go{background:var(--acc)}.maybe{background:#8a8a90}.no{background:var(--bad)}
+.call ul{margin:4px 0 0;padding-left:18px;font-size:14.5px;line-height:1.45}
+.panel{position:relative;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 30px 60px -34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.panel h2{font-size:19px;letter-spacing:-.02em;margin:0;line-height:1.25}
+.sub{margin:0;font-size:14px;color:var(--mut)}
+.ctl .l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--mut)}
+.ctl .l output{margin-left:auto;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:26px;margin:0}
+select{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font-size:16px;background:#fff}
+.grp{font-size:13px;font-weight:700;color:var(--ink);margin:6px 0 -4px}
+.i{width:18px;height:18px;border-radius:50%;border:1.5px solid #b0b0b5;background:#fff;color:var(--mut);font:700 11px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;padding:0;flex:none}
+.pop{position:absolute;z-index:5;left:12px;right:12px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.pop b{display:block;margin-bottom:2px}
+.btn{border:0;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:600;background:var(--grey);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:0;border-radius:999px;min-height:34px;padding:0 12px;background:var(--grey);color:var(--ink);font-size:13.5px;font-weight:550}
+.foot{text-align:center;font-size:13px;color:var(--mut);margin:0}
+[hidden]{display:none!important}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="app">
+<div class="top"><h1>Conditions Check<small>Bonus: Make your own luck</small></h1><div class="src" id="src">Example forecast</div></div>
+<div class="main">
+<div class="calls" id="calls"></div>
+<div class="panel" id="panel">
+<div><h2>The forecast</h2><p class="sub" id="lead">Drag these to match your weather app, or try an example.</p></div>
+<div class="chips" id="ex"></div>
+<label class="ctl" style="display:block"><span class="l">Town</span><select id="city"></select></label>
+<div class="grp">Cloud this evening</div>
+<div id="cl"></div>
+<div class="grp">Overnight</div>
+<div id="on"></div>
+<button type="button" class="btn" id="live">Load the live forecast</button>
+<p class="sub" id="lst"></p>
+<div class="pop" id="pop" hidden></div>
+</div>
+</div>
+<p class="foot">Rules of thumb, not guarantees. Weather does what it wants; that's half the fun.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("gn_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("gn_"+k,JSON.stringify(v))}catch(_){}}};
+const F=[["lo","Low cloud",0,100,"%","Below about 2 km. A thick low deck blocks the sun at the horizon, so the sky stays grey."],["mi","Mid cloud",0,100,"%","2 to 6 km. Catches colour after the sun sets."],["hi","High cloud",0,100,"%","Thin, wispy cloud above 6 km. The best canvas for sunset colour."],["sp","Temperature minus dew point",0,15,"°C","When air cools to its dew point, fog forms. A gap of 2 degrees or less overnight, with little wind, often means fog at sunrise."],["wi","Wind",0,40," km/h","Calm air lets fog settle and gives mirror reflections on lakes. Wind clears both away."],["kp","Aurora Kp index",0,9,"","Measures how active the northern lights are. Around Edmonton and Jasper, Kp 4 can show low on the northern horizon; Kp 5 or more can fill the sky."]];
+const EX={"Fire sky":{lo:10,mi:30,hi:55,sp:6,wi:12,kp:2},"Grey lid":{lo:90,mi:60,hi:20,sp:3,wi:8,kp:3},"Fog morning":{lo:5,mi:5,hi:10,sp:1,wi:3,kp:2},"Aurora night":{lo:0,mi:5,hi:5,sp:8,wi:10,kp:6}};
+let V=store.get("v",EX["Fire sky"]);
+const CITIES=[["Edmonton",53.546,-113.494],["Calgary",51.045,-114.072],["Banff",51.178,-115.571],["Jasper",52.873,-118.082],["Canmore",51.089,-115.359],["Red Deer",52.269,-113.811],["Lethbridge",49.694,-112.833],["Grande Prairie",55.171,-118.795],["Saskatoon",52.133,-106.67],["Vancouver",49.283,-123.121],["Kelowna",49.888,-119.496],["Winnipeg",49.895,-97.138],["Toronto",43.651,-79.383],["Ottawa",45.421,-75.697],["Halifax",44.649,-63.575]];
+$("city").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");$("city").value=store.get("city",0);
+$("ex").innerHTML=Object.keys(EX).map(k=>`<button type="button" data-x="${k}">${k}</button>`).join("");
+const row=f=>`<div class="ctl"><div class="l">${f[1]} <button type="button" class="i" data-k="${f[0]}" aria-label="About ${f[1]}">i</button><output id="o-${f[0]}"></output></div><input type="range" id="${f[0]}" min="${f[2]}" max="${f[3]}" step="1" aria-label="${f[1]}"></div>`;
+$("cl").innerHTML=F.slice(0,3).map(row).join("");$("on").innerHTML=F.slice(3).map(row).join("");
+function sync(){F.forEach(f=>{$(f[0]).value=V[f[0]];$("o-"+f[0]).textContent=V[f[0]]+f[4]})}
+function moon(){/* fraction lit, 0 new to 1 full */const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14),ph=((Date.now()-ref)/864e5%syn+syn)%syn/syn;return(1-Math.cos(2*Math.PI*ph))/2}
+function calls(){const v=V,lo=v.lo,mh=Math.max(v.mi,v.hi),tot=Math.min(100,Math.max(lo,v.mi,v.hi));
+ const sky=(when)=>{const r=[];let c;
+  if(lo>=70){c="no";r.push(`Low cloud at ${lo}% will likely block the sun at the horizon.`)}
+  else if(mh>=25&&mh<=75&&lo<40){c="go";r.push(`${v.hi>=v.mi?"High":"Mid"} cloud at ${mh}% gives the light something to paint.`);if(lo<20)r.push("A clear horizon lets the sun light the clouds from below.")}
+  else if(tot<15){c="maybe";r.push("Clear sky: clean light but little colour. Shoot the land, not the sky.")}
+  else if(mh>75){c="maybe";r.push(`Heavy cloud above (${mh}%). It may glow if the horizon opens, or stay grey.`)}
+  else{c="maybe";r.push("Some cloud, some gaps. Worth a look if you're close.")}
+  if(when==="am"&&v.sp<=2&&v.wi<=8){if(c!=="no")c="go";r.push(`Fog likely: only ${v.sp}°C between temperature and dew point, with calm air. Look for valleys and lakes.`)}
+  if(v.wi<=8)r.push("Calm air: look for reflections on still water.");
+  return[c,r]};
+ const night=()=>{const r=[],m=moon();let c;
+  if(tot>=60){c="no";r.push(`Cloud at ${tot}% hides the stars.`)}
+  else if(v.kp>=5&&tot<35){c="go";r.push(`Kp ${v.kp}: strong aurora possible. Face north, away from town lights.`)}
+  else if(v.kp>=4&&tot<35){c="maybe";r.push(`Kp ${v.kp}: aurora may show low on the northern horizon.`)}
+  else if(tot<20){c=m<.5?"go":"maybe";r.push(m<.5?"Clear and dark: good for stars and the Milky Way.":"Clear, but a bright moon washes out faint stars. Moonlit landscapes work well.")}
+  else{c="maybe";r.push("Patchy cloud. Stars through the gaps if you're patient.")}
+  r.push(`Moon about ${Math.round(m*100)}% lit tonight.`);return[c,r]};
+ const W={go:["Go","✓"],maybe:["Maybe","?"],no:["Stay home","✕"]};
+ const card=(cls,k,[c,r])=>`<div class="call ${cls}"><div class="k">${k}</div><div class="v"><span class="badge ${c}">${W[c][1]}</span><b>${W[c][0]}</b></div><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+ $("calls").innerHTML=card("sunset","Tonight's sunset",sky("pm"))+card("sunrise","Tomorrow's sunrise",sky("am"))+card("night","Tonight's night sky",night())}
+function upd(){sync();calls();store.set("v",V)}
+$("panel").addEventListener("input",e=>{if(e.target.type==="range"){V[e.target.id]=+e.target.value;$("src").textContent="Your numbers";upd()}});
+$("ex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;V={...EX[b.dataset.x]};$("src").textContent="Example: "+b.dataset.x;upd()});
+$("city").addEventListener("change",()=>store.set("city",+$("city").value));
+/* live forecast: works on the course page; blocked inside some previews */
+$("live").addEventListener("click",async()=>{const c=CITIES[+$("city").value];$("lst").textContent="Loading…";
+ try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,wind_speed_10m&timezone=auto&forecast_days=2`;
+  const j=await(await fetch(u)).json(),h=j.hourly,now=new Date(),day=h.time[0].slice(0,10);
+  const at=hh=>h.time.findIndex(t=>t.startsWith(hh));const ev=at(day+"T17")>=0?at(day+"T17"):0,mo=Math.max(0,at(new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+"T06"));
+  V.lo=Math.round(h.cloud_cover_low[ev]);V.mi=Math.round(h.cloud_cover_mid[ev]);V.hi=Math.round(h.cloud_cover_high[ev]);V.sp=Math.max(0,Math.round(h.temperature_2m[mo]-h.dew_point_2m[mo]));V.wi=Math.round(h.wind_speed_10m[mo]);
+  try{const k=await(await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();const fut=k.slice(1).filter(r=>Date.parse(r[0].replace(" ","T")+"Z")>Date.now()).slice(0,4);if(fut.length)V.kp=Math.round(Math.max(...fut.map(r=>+r[1])))}catch(_){}
+  $("src").textContent="Live forecast: "+c[0];$("lst").textContent="Evening cloud at 5 PM, overnight values at 6 AM. Source: Open-Meteo and NOAA.";upd()}
+ catch(_){ $("lst").textContent="Couldn't reach the forecast from here. It works on the course page; for now, set the sliders from your weather app."}});
+$("panel").addEventListener("click",e=>{const b=e.target.closest(".i"),p=$("pop");if(b){const f=F.find(x=>x[0]===b.dataset.k),pr=$("panel").getBoundingClientRect(),br=b.getBoundingClientRect();p.innerHTML=`<b>${f[1]}</b>${f[5]}`;p.hidden=false;p.style.top=Math.min(br.bottom-pr.top+8,pr.height-130)+"px";e.stopPropagation();return}if(!p.hidden&&!e.target.closest(".pop"))p.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pop").hidden=true});
+upd();
+}
+</script>
+</body></html>

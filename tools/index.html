@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRAME IT tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+/* Everything is scoped to #plt so it can't clash with the GHL page around it */
+#plt{--ink:#1d1d1f;--mut:#707075;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;background:var(--grey);padding:clamp(32px,6vw,72px) max(16px,4vw) clamp(40px,7vw,88px)}
+#plt *{box-sizing:border-box}
+#plt .w{max-width:1120px;margin:0 auto}
+#plt .eb{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);margin:0 0 8px}
+#plt h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.03em;margin:0 0 12px;font-weight:700}
+#plt .lead{font-size:clamp(16px,1.9vw,19px);color:var(--mut);max-width:60ch;margin:0 0 clamp(24px,4vw,40px)}
+#plt .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+#plt .card{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:22px;padding:18px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 18px 40px -28px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:left}
+#plt .card:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 24px 48px -26px rgba(0,0,0,.4)}
+#plt .card:focus-visible{outline:3px solid rgba(229,102,42,.5);outline-offset:3px}
+#plt .lt{flex:none;width:56px;height:56px;border-radius:16px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:750;letter-spacing:-.02em}
+#plt .lt.b{background:var(--ink);font-size:13px;font-weight:700;letter-spacing:.02em}
+#plt .tx{min-width:0}
+#plt .dy{display:block;font-size:12.5px;font-weight:650;color:var(--mut);margin-bottom:1px}
+#plt .nm{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:4px}
+#plt .ds{display:block;font-size:14.5px;color:var(--mut);line-height:1.45}
+#plt .go{display:inline-block;margin-top:10px;font-size:14px;font-weight:650;color:var(--acc2)}
+#plt h2{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:clamp(28px,4vw,40px) 0 12px}
+#plt .note{font-size:13px;color:var(--mut);text-align:center;margin:clamp(28px,4vw,40px) 0 0}
+/* full-screen tool view */
+#plt-ov{position:fixed;inset:0;z-index:2147483000;background:#f5f5f7;display:flex;flex-direction:column}
+#plt-ov[hidden]{display:none}
+#plt-ov .bar{flex:none;height:52px;display:flex;align-items:center;gap:12px;padding:0 max(12px,3vw);background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08);font:600 15px/1 Inter,system-ui,-apple-system,sans-serif;color:#1d1d1f}
+#plt-ov .bk{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:#f5f5f7;font:600 14px/1 Inter,system-ui,-apple-system,sans-serif;color:#1d1d1f}
+#plt-ov .bk:hover{background:#ececf0}
+#plt-ov .bk:focus-visible{outline:3px solid rgba(229,102,42,.5)}
+#plt-ov .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#plt-ov iframe{flex:1;width:100%;border:0;display:block;background:#f5f5f7;position:relative;z-index:1}
+#plt-ov .ld{position:absolute;inset:52px 0 0;display:grid;place-items:center;font:15px Inter,system-ui,sans-serif;color:#707075;pointer-events:none}
+</style></head><body>
+<div id="plt"><div class="w">
+<p class="eb">Photo Liftoff course tools</p>
+<h1>Your FRAME IT tools</h1>
+<p class="lead">One hands-on tool for each day of the course, plus two bonuses. Use them alongside the lessons, or come back any time you need a refresher.</p>
+<div class="grid" id="plt-days"></div>
+<h2>Bonus tools</h2>
+<div class="grid" id="plt-bonus"></div>
+<p class="note">Tools that use your own photos read them in your browser. Your photos are never uploaded.</p>
+</div></div>
+<div id="plt-ov" hidden role="dialog" aria-modal="true" aria-labelledby="plt-t"><div class="bar"><button type="button" class="bk" id="plt-x">&larr; All tools</button><span class="t" id="plt-t"></span></div><div class="ld" id="plt-ld">Loading the tool...</div></div>
+<script>
+(function(){
+var R='BrandonRemeika/photo-liftoff-pages';
+var T=[
+ ['F','Day 1: Fix your settings','settings-simulator','Settings Simulator','Set shutter speed, aperture and ISO on real scenes and watch the photo change.'],
+ ['R','Day 2: Razor-sharp focus','focus-trainer','Focus Trainer','Tap to focus, turn the focus ring, and find out why a photo came out blurry.'],
+ ['A','Day 3: Adapt to the light','light-lab','Light Lab','Move the sun, soften it, fix the colour, and find tonight’s golden hour.'],
+ ['M','Day 4: Make the frame','frame-finder','Frame Finder','Find the strong photo hiding inside a big scene, with live composition checks.'],
+ ['E','Day 5: Explore perspective','perspective-lab','Perspective Lab','See what really changes when you zoom in versus walk back.'],
+ ['I','Day 6: Improve it in the edit','edit-match','Edit Match','Fix four problem photos with the seven sliders that matter most.'],
+ ['T','Day 7: Tie it all together','print-planner','Print Planner','Plan a shoot, pick your best photo, crop it for the frame and print it.']];
+var B=[
+ ['Bonus','Make your own luck','conditions-check','Conditions Check','Sunrise, sunset or night sky: find out if it’s worth heading out.'],
+ ['Bonus','Gear','gear-guide','Gear Guide','Three questions to answer before you spend money on gear.']];
+function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="lt'+(t[0].length>1?' b':'')+'">'+t[0]+'</span><span class="tx"><span class="dy">'+t[1]+'</span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span><span class="go">Open '+t[3]+' &rarr;</span></span></button>'}
+var d=document.getElementById('plt-days'),b=document.getElementById('plt-bonus');if(!d)return;
+d.innerHTML=T.map(card).join('');b.innerHTML=B.map(card).join('');
+var ov=document.getElementById('plt-ov'),fr=null,ld=document.getElementById('plt-ld'),tt=document.getElementById('plt-t'),last=null,sha=null,cache={},bodyOv='';
+/* the overlay sits on <body> so the builder's containers can't clip it */
+document.body.appendChild(ov);
+function ref(){if(sha)return Promise.resolve(sha);return fetch('https://api.github.com/repos/'+R+'/commits/main',{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){sha=s.trim();return sha}).catch(function(){return 'main'})}
+function get(k){if(cache[k])return Promise.resolve(cache[k]);return ref().then(function(s){return fetch('https://raw.githubusercontent.com/'+R+'/'+s+'/tools/apps/'+k+'.html')}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){cache[k]=h;return h})}
+function find(k){return T.concat(B).filter(function(t){return t[2]===k})[0]}
+function open(k,push){var t=find(k);if(!t)return;last=document.activeElement;tt.textContent=t[3];ld.textContent='Loading the tool...';ld.hidden=false;ov.hidden=false;bodyOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+ if(push)history.replaceState(null,'','#'+k);
+ get(k).then(function(h){if(ov.hidden)return;/* a fresh frame each time, so the tool never adds steps to the back button */if(fr)fr.remove();fr=document.createElement('iframe');fr.title=t[3];fr.setAttribute('allow','geolocation; clipboard-write; fullscreen');fr.onload=function(){ld.hidden=true};fr.srcdoc=h;ov.appendChild(fr)}).catch(function(){ld.textContent='This tool did not load. Check your connection and try again.'});
+ document.getElementById('plt-x').focus()}
+function close(){if(ov.hidden)return;ov.hidden=true;if(fr){fr.remove();fr=null}document.documentElement.style.overflow=bodyOv;if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(last&&last.focus)last.focus()}
+document.getElementById('plt').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)open(c.getAttribute('data-t'),true)});
+document.getElementById('plt-x').addEventListener('click',function(){close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close()});
+window.addEventListener('hashchange',function(){var k=location.hash.slice(1);if(find(k)&&ov.hidden)open(k,false)});
+/* a link like your-page#focus-trainer opens that tool straight away */
+var h=location.hash.slice(1);if(find(h))open(h,false);
+})();
+</script>
+</body></html>

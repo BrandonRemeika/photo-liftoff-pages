@@ -1,0 +1,13 @@
+<div id="pl-mount" data-page="tools"></div>
+<script>
+/* Photo Liftoff: loads the page from GitHub so updates go live without editing GHL. data-page="tools" loads the FRAME IT tools page. */
+(function(){var m=document.getElementById('pl-mount');if(!m)return;var pg=m.getAttribute('data-page')||'b',R='BrandonRemeika/photo-liftoff-pages';m.style.minHeight='100vh';
+function get(ref){return fetch('https://raw.githubusercontent.com/'+R+'/'+ref+'/'+pg+'/index.html').then(function(r){if(!r.ok)throw 0;return r.text();});}
+fetch('https://api.github.com/repos/'+R+'/commits/main',{headers:{Accept:'application/vnd.github.sha'},cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(sha){return get(sha.trim());}).catch(function(){return get('main');}).then(function(h){
+var d=new DOMParser().parseFromString(h,'text/html'),js=[];
+[].forEach.call(d.head.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]'),function(e){document.head.appendChild(document.importNode(e,true));});
+[].forEach.call(d.body.querySelectorAll('script'),function(s){js.push(s.textContent);s.parentNode.removeChild(s);});
+m.innerHTML=d.body.innerHTML;m.style.minHeight='';
+js.forEach(function(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);});
+}).catch(function(){m.style.minHeight='';m.innerHTML='<p style="padding:48px 20px;text-align:center;font:17px system-ui,sans-serif">This page did not load. Please refresh.</p>';});})();
+</script>
