@@ -41,8 +41,8 @@
 #plt .ic text{font:700 7px Inter,system-ui,sans-serif;fill:var(--ink);stroke:none}
 #plt .dy{font-size:14px;font-weight:600;color:var(--mut)}
 
-@keyframes pk-rings{0%{opacity:0}45%,100%{opacity:1}}@keyframes pk-soft{0%{opacity:1}45%,100%{opacity:0}}
-@keyframes pk-brk{0%{transform:translate(7px,-6px) scale(1.3)}45%{transform:translate(0,0) scale(.97)}60%{transform:scale(1.01)}75%,100%{transform:none}}
+@keyframes pk-rings{0%,15%{opacity:0}75%,100%{opacity:1}}@keyframes pk-soft{0%,15%{opacity:1}75%,100%{opacity:0}}
+@keyframes pk-brk{0%{transform:translate(7px,-6px) scale(1.3)}75%{transform:translate(-.3px,.3px) scale(.99)}100%{transform:none}}
 @keyframes pk-sun{0%{transform:rotate(60deg)}70%{transform:rotate(-48deg)}85%,100%{transform:rotate(-40deg)}}
 @keyframes pk-shade{0%{transform:rotate(60deg)}70%{transform:rotate(-48deg)}85%,100%{transform:rotate(-40deg)}}
 @keyframes pk-gs{0%{transform:translateX(-7px) scaleX(1.3)}70%{transform:translateX(6px) scaleX(1.1)}85%,100%{transform:translateX(5px) scaleX(1.15)}}
@@ -53,18 +53,18 @@
 @keyframes pk-s1{0%{transform:translateX(-12px)}60%{transform:translateX(1.4px)}80%,100%{transform:none}}
 @keyframes pk-s2{0%{transform:translateX(10px)}60%{transform:translateX(-1.2px)}80%,100%{transform:none}}
 @keyframes pk-s3{0%{transform:translateX(-7px)}60%{transform:translateX(0.8px)}80%,100%{transform:none}}
-@keyframes pk-paper{0%{transform:translate(0,12.5px) scale(.7,0)}26%{transform:translate(0,18.5px) scale(.7)}44%{transform:translate(0,4px) scale(1.18) rotate(-9deg)}52%{transform:translate(0,3px) scale(1.2) rotate(-6deg)}62%{transform:translate(0,3.5px) scale(1.2) rotate(-7deg);animation-timing-function:cubic-bezier(.55,0,1,.6)}76%,100%{transform:none}}
-@keyframes pk-prn{0%,34%{opacity:1}50%,100%{opacity:0}}
-@keyframes pk-frm{0%,72.8%{opacity:0;transform:scale(1.06)}73%{opacity:1;transform:scale(1.04)}78%,100%{opacity:1;transform:none}}
+@keyframes pk-paper{0%{transform:translate(0,12.5px) scale(.7,0)}24%{transform:translate(0,18.5px) scale(.7)}42%{transform:translate(0,4px) scale(1.18) rotate(-9deg)}50%{transform:translate(0,3px) scale(1.2) rotate(-6deg)}58%{transform:translate(0,3.5px) scale(1.2) rotate(-7deg);animation-timing-function:cubic-bezier(.6,0,1,.5)}70%,100%{transform:none}}
+@keyframes pk-prn{0%,32%{opacity:1}46%,100%{opacity:0}}
+@keyframes pk-frm{0%,68.8%{opacity:0;transform:scale(1.06)}69%{opacity:1;transform:scale(1.04)}75%,100%{opacity:1;transform:none}}
 @keyframes pk-cloud{0%{transform:translateX(-4px)}55%{transform:translateX(10px)}75%,100%{transform:translateX(9px)}}
 @keyframes pk-chk{0%,50%{transform:scale(0)}72%{transform:scale(1.1)}86%,100%{transform:scale(1)}}
 @keyframes pk-q{0%{opacity:1;transform:translateY(-5px)}20%{transform:translateY(1px)}35%{transform:translateY(-3px)}50%{opacity:1;transform:none}62%,100%{opacity:0;transform:scale(.4)}}
 @keyframes pk-c{0%,58%{opacity:0;transform:scale(.3)}76%{opacity:1;transform:scale(1.08)}90%,100%{opacity:1;transform:none}}
-#plt .ic .k-rings{animation-duration:1.57s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
+#plt .ic .k-rings{animation-duration:2.1s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
 #plt .card:hover .ic .k-rings,#plt .card:focus-visible .ic .k-rings,#plt .card.play .ic .k-rings{animation-name:pk-rings}
-#plt .ic .k-soft{opacity:0;animation-duration:1.57s}
+#plt .ic .k-soft{opacity:0;animation-duration:2.1s}
 #plt .card:hover .ic .k-soft,#plt .card:focus-visible .ic .k-soft,#plt .card.play .ic .k-soft{animation-name:pk-soft}
-#plt .ic .k-brk{transform-origin:24px 24px;animation-duration:1.57s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
+#plt .ic .k-brk{transform-origin:24px 24px;animation-duration:2.1s;animation-timing-function:cubic-bezier(.45,0,.2,1);}
 #plt .card:hover .ic .k-brk,#plt .card:focus-visible .ic .k-brk,#plt .card.play .ic .k-brk{animation-name:pk-brk}
 #plt .ic .k-sun{transform:rotate(-40deg);transform-origin:24px 25px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
 #plt .card:hover .ic .k-sun,#plt .card:focus-visible .ic .k-sun,#plt .card.play .ic .k-sun{animation-name:pk-sun}
@@ -80,17 +80,17 @@
 #plt .card:hover .ic .k-near,#plt .card:focus-visible .ic .k-near,#plt .card.play .ic .k-near{animation-name:pk-near}
 #plt .ic .k-far{transform-origin:34px 38px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
 #plt .card:hover .ic .k-far,#plt .card:focus-visible .ic .k-far,#plt .card.play .ic .k-far{animation-name:pk-far}
-#plt .ic .k-s1{animation-duration:1.75s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-delay:0s;}
+#plt .ic .k-s1{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:0s}
 #plt .card:hover .ic .k-s1,#plt .card:focus-visible .ic .k-s1,#plt .card.play .ic .k-s1{animation-name:pk-s1}
-#plt .ic .k-s2{animation-duration:1.75s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-delay:.08s;}
+#plt .ic .k-s2{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:.75s}
 #plt .card:hover .ic .k-s2,#plt .card:focus-visible .ic .k-s2,#plt .card.play .ic .k-s2{animation-name:pk-s2}
-#plt .ic .k-s3{animation-duration:1.75s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-delay:.16s;}
+#plt .ic .k-s3{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:1.5s}
 #plt .card:hover .ic .k-s3,#plt .card:focus-visible .ic .k-s3,#plt .card.play .ic .k-s3{animation-name:pk-s3}
-#plt .ic .k-paper{transform-origin:24px 19.5px;animation-duration:3.4s;animation-timing-function:cubic-bezier(.45,0,.3,1)}
+#plt .ic .k-paper{transform-origin:24px 19.5px;animation-duration:2.3s;animation-timing-function:cubic-bezier(.45,0,.3,1)}
 #plt .card:hover .ic .k-paper,#plt .card:focus-visible .ic .k-paper,#plt .card.play .ic .k-paper{animation-name:pk-paper}
-#plt .ic .k-prn{opacity:0;animation-duration:3.4s}
+#plt .ic .k-prn{opacity:0;animation-duration:2.3s}
 #plt .card:hover .ic .k-prn,#plt .card:focus-visible .ic .k-prn,#plt .card.play .ic .k-prn{animation-name:pk-prn}
-#plt .ic .k-frm{transform-origin:24px 19.5px;animation-duration:3.4s;animation-timing-function:linear}
+#plt .ic .k-frm{transform-origin:24px 19.5px;animation-duration:2.3s;animation-timing-function:linear}
 #plt .card:hover .ic .k-frm,#plt .card:focus-visible .ic .k-frm,#plt .card.play .ic .k-frm{animation-name:pk-frm}
 #plt .ic .k-cloud{transform:translateX(9px);animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
 #plt .card:hover .ic .k-cloud,#plt .card:focus-visible .ic .k-cloud,#plt .card.play .ic .k-cloud{animation-name:pk-cloud}
