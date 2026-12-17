@@ -31,6 +31,41 @@
 #plt .ar{margin-top:auto;padding-top:4px;font-size:15px;font-weight:600;color:var(--acc);transition:transform .15s,color .15s}
 #plt h2{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:clamp(32px,5vw,44px) 0 12px}
 #plt .note{font-size:13px;color:var(--mut);margin:clamp(28px,4vw,40px) 0 0;padding-bottom:clamp(40px,6vw,72px)}
+
+/* animated tool icons */
+#plt .ic{width:64px;height:64px;border-radius:18px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 8px 18px -12px rgba(0,0,0,.25)}
+#plt .ic svg{width:44px;height:44px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#plt .ic .o{stroke:var(--acc)}#plt .ic .of{fill:var(--acc);stroke:none}#plt .ic .wf{fill:#fff}
+#plt .ic g,#plt .ic circle,#plt .ic path,#plt .ic rect{transform-box:fill-box;transform-origin:center}
+#plt .dy{font-size:14px;font-weight:600;color:var(--mut)}
+@keyframes plt-dial{0%,100%{transform:rotate(-40deg)}50%{transform:rotate(40deg)}}
+@keyframes plt-af{0%,100%{transform:scale(1.35);opacity:.3}40%,80%{transform:scale(1);opacity:1}}
+@keyframes plt-sharp{0%,30%{filter:blur(2px)}45%,85%{filter:blur(0)}100%{filter:blur(2px)}}
+@keyframes plt-sun{0%{transform:translate(-13px,9px)}50%{transform:translate(0,-6px)}100%{transform:translate(13px,9px)}}
+@keyframes plt-sun2{0%{transform:translate(-4px,0)}100%{transform:translate(4px,-3px)}}
+@keyframes plt-frame{0%,100%{transform:translate(-5px,3px) scale(1.12)}45%,80%{transform:translate(0,0) scale(1)}}
+@keyframes plt-pt{0%,40%{transform:scale(0)}55%,80%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes plt-zoomb{0%,100%{transform:scale(.8)}50%{transform:scale(1.18)}}
+@keyframes plt-s1{0%,100%{transform:translateX(-8px)}50%{transform:translateX(9px)}}
+@keyframes plt-s2{0%,100%{transform:translateX(7px)}50%{transform:translateX(-6px)}}
+@keyframes plt-s3{0%,100%{transform:translateX(-3px)}50%{transform:translateX(10px)}}
+@keyframes plt-hang{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes plt-cloud{0%{transform:translateX(-12px)}100%{transform:translateX(10px)}}
+@keyframes plt-flash{0%,70%,100%{opacity:0;transform:scale(.4)}78%{opacity:1;transform:scale(1.15)}}
+#plt .a-dial{animation:plt-dial 3.2s ease-in-out infinite}
+#plt .a-af{animation:plt-af 2.6s ease-in-out infinite}
+#plt .a-sharp{animation:plt-sharp 2.6s ease-in-out infinite}
+#plt .a-sun{animation:plt-sun 5s ease-in-out infinite alternate}
+#plt .a-sun2{animation:plt-sun2 4s ease-in-out infinite alternate}
+#plt .a-frame{animation:plt-frame 3s ease-in-out infinite}
+#plt .a-pt{animation:plt-pt 3s ease-in-out infinite}
+#plt .a-zb{animation:plt-zoomb 3.4s ease-in-out infinite;transform-origin:50% 100%}
+#plt .a-s1{animation:plt-s1 2.8s ease-in-out infinite}#plt .a-s2{animation:plt-s2 3.3s ease-in-out infinite}#plt .a-s3{animation:plt-s3 2.5s ease-in-out infinite}
+#plt .a-hang{animation:plt-hang 3.2s ease-in-out infinite;transform-origin:50% 0}
+#plt .a-cloud{animation:plt-cloud 4s ease-in-out infinite alternate}
+#plt .a-flash{animation:plt-flash 2.8s ease-out infinite}
+#plt .card:hover .ic [class*="a-"]{animation-duration:1.5s}
+@media (prefers-reduced-motion:reduce){#plt .ic [class*="a-"]{animation:none!important}}
 /* full-screen tool view */
 #plt-ov{position:fixed;inset:0;z-index:2147483000;background:#f5f5f7;display:flex;flex-direction:column}
 #plt-ov[hidden]{display:none}
@@ -66,7 +101,8 @@ var T=[
 var B=[
  ['+','Make your own luck','conditions-check','Conditions Check','Sunrise, sunset or night sky: find out if it’s worth heading out.'],
  ['+','Gear','gear-guide','Gear Guide','Three questions to answer before you spend money on gear.']];
-function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="top"><span class="lt'+(t[0]==='+'?' b':'')+'">'+t[0]+'</span><span class="dy">'+(t[0]==='+'?'Bonus: ':'Day '+t[0]+': ')+t[1].replace(/^Day \d+: /,'')+'</span></span><span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span></span><span class="ar">Open &rarr;</span></button>'}
+var IC={"settings-simulator": "<circle cx=\"24\" cy=\"24\" r=\"17\"/><path d=\"M24 2.5v3M39.5 9l-2 2M8.5 9l2 2\"/><g class=\"a-dial\"><circle cx=\"24\" cy=\"24\" r=\"10\" class=\"wf\"/><path class=\"o\" d=\"M24 24V15\"/></g>", "focus-trainer": "<g class=\"a-sharp\"><circle cx=\"24\" cy=\"24\" r=\"5\" class=\"of\"/></g><g class=\"a-af\"><path d=\"M10 17v-7h7M31 10h7v7M38 31v7h-7M17 38h-7v-7\" class=\"o\"/></g>", "light-lab": "<defs><clipPath id=\"plt-cl\"><rect x=\"0\" y=\"0\" width=\"48\" height=\"33\"/></clipPath></defs><g clip-path=\"url(#plt-cl)\"><g class=\"a-sun\"><circle cx=\"24\" cy=\"30\" r=\"8\" class=\"of\"/></g></g><path d=\"M5 33h38M12 39h24\"/>", "frame-finder": "<path d=\"M3 36l11-13 8 8 7-10 16 15\" stroke-opacity=\".3\"/><g class=\"a-frame\"><rect x=\"9\" y=\"10\" width=\"30\" height=\"27\" rx=\"3\"/><path d=\"M19 10v27M29 10v27M9 19h30M9 28h30\" stroke-width=\"1.2\" stroke-opacity=\".4\"/></g><g class=\"a-pt\"><circle cx=\"29\" cy=\"19\" r=\"3.2\" class=\"of\"/></g>", "perspective-lab": "<g class=\"a-zb\"><path d=\"M6 38l12-18 7 9 5-6 12 15\" stroke-opacity=\".55\"/></g><path d=\"M4 40h40\"/><circle cx=\"22\" cy=\"29\" r=\"2.2\" class=\"of\"/><path class=\"o\" d=\"M22 32v4.5M20 40l2-3.5 2 3.5\" stroke-width=\"2.4\"/>", "edit-match": "<path d=\"M8 13h32M8 24h32M8 35h32\" stroke-opacity=\".3\"/><circle class=\"a-s1 wf o\" cx=\"22\" cy=\"13\" r=\"3.6\"/><circle class=\"a-s2 wf\" cx=\"27\" cy=\"24\" r=\"3.6\"/><circle class=\"a-s3 wf o\" cx=\"18\" cy=\"35\" r=\"3.6\"/>", "print-planner": "<path d=\"M24 3v0\" stroke-width=\"4\"/><g class=\"a-hang\"><path d=\"M24 4l-10 8M24 4l10 8\" stroke-width=\"1.6\"/><rect x=\"8\" y=\"12\" width=\"32\" height=\"30\" rx=\"3\" class=\"wf\"/><rect x=\"13\" y=\"17\" width=\"22\" height=\"20\" class=\"of\" fill-opacity=\".14\"/><path class=\"o\" d=\"M13 33l7-7 5 5 3-3 7 7\"/><circle cx=\"29\" cy=\"22\" r=\"2.3\" class=\"of\"/></g>", "conditions-check": "<g class=\"a-sun2\"><circle cx=\"26\" cy=\"19\" r=\"8\" class=\"of\"/></g><g class=\"a-cloud\"><path class=\"wf\" d=\"M14 36h19a6 6 0 0 0 0-12 8 8 0 0 0-15 2 5 5 0 0 0-4 10z\"/></g>", "gear-guide": "<path d=\"M6 17a3 3 0 0 1 3-3h6l3-5h12l3 5h6a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z\"/><circle cx=\"24\" cy=\"26\" r=\"7.5\"/><circle cx=\"24\" cy=\"26\" r=\"3\" class=\"of\"/><g class=\"a-flash\"><path d=\"M40 1l1.5 3.5L45 6l-3.5 1.5L40 11l-1.5-3.5L35 6l3.5-1.5z\" class=\"of\"/></g>"};
+function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48">'+IC[t[2]]+'</svg></span><span class="top"><span class="dy">'+(t[0]==='+'?'Bonus: ':'Day '+t[0]+': ')+t[1].replace(/^Day \d+: /,'')+'</span></span><span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span></span><span class="ar">Open &rarr;</span></button>'}
 var d=document.getElementById('plt-days'),b=document.getElementById('plt-bonus');if(!d)return;
 /* the home link: set data-home on the GHL mount to point somewhere else */
 var mt=document.getElementById('pl-mount'),home=mt&&mt.getAttribute('data-home');if(home){document.getElementById('plt-home').href=home;document.getElementById('plt-home-logo').href=home}
