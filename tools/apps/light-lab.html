@@ -1,168 +1,259 @@
 <!DOCTYPE html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Light Lab</title>
-<meta name="claude:search" content="A light and colour trainer for beginner photographers. Move a light around a small still life (a rock, a white mug and a ball), make it hard like sun or soft like cloud, change the colour of the light and set the camera's white balance, and complete five missions like showing texture, flattering soft light, backlit glow and fixing an orange indoor photo. Includes golden hour and blue hour times for Canadian towns.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#1d1d1f;--mut:#707075;--line:#d2d2d7;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px}
+/* Photo Liftoff tool kit: one calm, iPhone-like look shared by every tool */
+:root{color-scheme:light;--ink:#1d1d1f;--mut:#6e6e73;--mut2:#8e8e93;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--fill2:#e9e9ee;--bg:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px;--rs:14px;
+ --sh1:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);--sh2:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.07);--sh3:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);
+ --spring:cubic-bezier(.34,1.3,.64,1);--ease:cubic-bezier(.4,0,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--grey)}
-body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.app{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw);display:flex;flex-direction:column;gap:12px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:22px;letter-spacing:-.025em;margin:0;line-height:1.1;font-weight:650}
-.top h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
-button,select{font:inherit;cursor:pointer}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(229,102,42,.45);outline-offset:2px}
-.btn{border:0;border-radius:999px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08)}
-.top .btn{margin-left:auto}
-.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;align-items:start}
-.left{display:flex;flex-direction:column;gap:10px}
-.stage{position:relative;border-radius:var(--r);overflow:hidden;background:#222;aspect-ratio:3/2;box-shadow:0 30px 60px -34px rgba(0,0,0,.45)}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outline-offset:2px}
+/* header */
+.k-top{display:flex;align-items:center;gap:14px;min-height:44px}
+.k-title{font-size:21px;font-weight:650;letter-spacing:-.025em;line-height:1.1;margin:0}
+.k-title small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:3px}
+.k-prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.k-segs{display:flex;gap:4px}
+.k-segs i{width:22px;height:5px;border-radius:3px;background:var(--fill2);position:relative;overflow:hidden;transition:background .3s}
+.k-segs i:after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.k-segs i.on:after{transform:scaleX(1)}.k-segs i.ok:after{background:var(--acc);transform:scaleX(1)}.k-segs i.now{background:#d1d1d6}
+/* surfaces */
+.k-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh2)}
+.k-stage{position:relative;border-radius:var(--r);overflow:hidden;background:#111;box-shadow:var(--sh2)}
+/* buttons */
+.k-btn{border:0;border-radius:999px;min-height:46px;padding:0 22px;font-size:16px;font-weight:600;background:var(--fill);color:var(--ink);transition:transform .15s var(--ease),background .2s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.k-btn:active{transform:scale(.97)}
+.k-btn.pri{background:var(--ink);color:#fff}.k-btn.pri:hover{background:#000}
+.k-btn:not(.pri):hover{background:var(--fill2)}
+.k-btn[disabled]{opacity:.35;pointer-events:none}
+.k-row{display:flex;gap:8px;flex-wrap:wrap}.k-row .k-btn{flex:1}
+/* segmented control */
+.k-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:11px;padding:2px;position:relative}
+.k-seg button{border:0;background:none;border-radius:9px;min-height:34px;font-size:14px;font-weight:600;color:var(--mut);position:relative;z-index:1;transition:color .2s}
+.k-seg button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04)}
+.k-seg button[disabled]{opacity:.4;cursor:not-allowed}
+/* labels and info */
+.k-lab{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.k-i{width:18px;height:18px;border-radius:50%;border:0;background:var(--fill2);color:var(--mut);font:700 11px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;padding:0;flex:none;transition:background .2s}
+.k-i:hover{background:#dcdce1;color:var(--ink)}
+.k-pop{position:fixed;z-index:50;max-width:300px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--ink);box-shadow:var(--sh3),0 0 0 .5px rgba(0,0,0,.06);opacity:0;transform:scale(.94);transform-origin:top left;transition:opacity .18s,transform .25s var(--spring);pointer-events:none}
+.k-pop.on{opacity:1;transform:none;pointer-events:auto}
+.k-pop b{display:block;font-weight:650;margin-bottom:2px}
+/* hint pill on photos (the one place we use dark glass) */
+.k-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(28,28,30,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .3s;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.k-hint:empty{opacity:0}
+/* big result mark */
+.k-mark{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;opacity:0;transform:scale(.6);z-index:6}
+.k-mark.on{opacity:1;transform:none;transition:opacity .2s,transform .5s var(--spring)}
+.k-mark.out{opacity:0;transform:scale(1.06);transition:opacity .35s,transform .35s}
+.k-mark svg{width:100%;height:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25))}
+.k-mark .c{fill:var(--acc)}.k-mark.no .c{fill:var(--bad)}
+.k-mark path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.k-mark.on path{stroke-dashoffset:0;transition:stroke-dashoffset .45s .12s var(--ease)}
+/* result line in panels */
+.k-res{display:flex;align-items:flex-start;gap:10px;animation:k-in .4s var(--ease) both}
+.k-res .dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);margin-top:1px}
+.k-res.no .dot{background:var(--bad)}
+.k-res .dot svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.k-res b{display:block;font-size:17px;font-weight:650;letter-spacing:-.015em}
+.k-res p{margin:2px 0 0;font-size:14.5px;color:var(--mut);display:inline}
+@keyframes k-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* completion sheet */
+.k-done{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.6);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);opacity:0;transition:opacity .3s}
+.k-done.on{opacity:1}
+.k-done .sh{width:min(400px,100%);background:#fff;border-radius:28px;box-shadow:var(--sh3);padding:30px 24px 22px;text-align:center;transform:translateY(16px) scale(.97);transition:transform .55s var(--spring)}
+.k-done.on .sh{transform:none}
+.k-done .k-ring{width:84px;height:84px;margin:0 auto 14px}
+.k-done .k-ring circle{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transform:rotate(-90deg);transform-box:fill-box;transform-origin:center}
+.k-done .k-ring path{fill:none;stroke:var(--acc);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50}
+.k-done.on .k-ring circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s .15s var(--ease)}
+.k-done.on .k-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .4s .8s var(--ease)}
+.k-done h2{font-size:24px;letter-spacing:-.025em;margin:0 0 6px;line-height:1.15}
+.k-done p{margin:0 auto 18px;color:var(--mut);font-size:15px;max-width:30ch}
+.k-stats{display:flex;justify-content:center;gap:8px;margin:0 0 20px}
+.k-stats div{background:var(--fill);border-radius:14px;padding:10px 14px;min-width:92px}
+.k-stats b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k-stats span{font-size:12px;font-weight:600;color:var(--mut)}
+.k-foot{font-size:12px;color:var(--mut2);text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+.app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
+.k-top .k-btn{min-height:36px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh1)}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+.stage{aspect-ratio:3/2;background:#cfcac3}
 .stage canvas{display:block;width:100%!important;height:100%!important}
-.tag{position:absolute;left:10px;top:10px;padding:7px 11px;border-radius:10px;background:rgba(20,20,22,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:13.5px;font-weight:600}
-.flash{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:44px;font-weight:700;opacity:0;pointer-events:none;background:var(--acc);transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
-.flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:#bbb;font-size:14px}
-.ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.ms button{position:relative;border:0;border-radius:14px;background:#fff;padding:9px 10px;text-align:left;min-height:64px;box-shadow:0 0 0 1px rgba(0,0,0,.06);color:var(--ink)}
-.ms button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
-.ms b{display:block;font-size:13.5px;line-height:1.25;font-weight:650}
-.ms span{font-size:12px;color:var(--mut)}
-.ms .ck{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.panel{position:relative;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 30px 60px -34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.panel h2{font-size:19px;letter-spacing:-.02em;margin:0;line-height:1.25}
-.sub{margin:0;font-size:14px;color:var(--mut)}
-.ctl{display:grid;gap:2px}
-.ctl .l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--mut)}
-.ctl .l output{margin-left:auto;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
-.ctl.off{opacity:.45}
-.ctl .why{font-size:12.5px;color:var(--mut);min-height:0}
-input[type=range]{width:100%;accent-color:var(--acc);height:28px;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chips button{border:0;border-radius:999px;min-height:32px;padding:0 11px;background:var(--grey);color:var(--ink);font-size:13px;font-weight:550}
-.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
-.chips button:disabled{cursor:not-allowed;opacity:.5}
-.i{width:18px;height:18px;border-radius:50%;border:1.5px solid #b0b0b5;background:#fff;color:var(--mut);font:700 11px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;padding:0;flex:none}
-.pop{position:absolute;z-index:5;left:12px;right:12px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 14px 34px rgba(0,0,0,.3)}
-.pop b{display:block;margin-bottom:2px}
-.chk{display:grid;gap:5px;margin-top:auto}
-.row{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 10px;border-radius:12px;background:var(--grey);min-height:40px}
-.row .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:#c7c7cc}
-.row.ok .ic{background:var(--acc)}
-.row b{font-weight:600}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:10}
-.lr{display:flex;gap:8px;align-items:center}.lr select{flex:1}.lr .btn{white-space:nowrap}
-.sheet>div{background:#fff;border-radius:22px;padding:20px;width:min(440px,100%);box-shadow:0 30px 60px rgba(0,0,0,.3)}
-.sheet h3{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
-.sheet select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font-size:16px;margin:10px 0;background:#fff}
-.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
-.times div{background:var(--grey);border-radius:14px;padding:10px 12px}
-.times b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
-.times span{font-size:18px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.times .gold{background:#fff1e6}.times .blue{background:#e9eef8}
-.foot{text-align:center;font-size:13px;color:var(--mut);margin:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.tag{position:absolute;left:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(28,28,30,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:12.5px;font-weight:600}
+.panel{padding:16px 20px;display:flex;flex-direction:column;gap:9px}
+.panel h2{font-size:21px;letter-spacing:-.025em;margin:0;line-height:1.2}
+.q{margin:4px 0 0;color:var(--mut);font-size:15px}
+.ctl{display:grid;gap:0;transition:opacity .25s}
+.ctl .l{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550}
+.ctl .l output{margin-left:auto;color:var(--mut);font-size:13.5px;font-variant-numeric:tabular-nums}
+.ctl.off{opacity:.38}.ctl.off *{cursor:not-allowed}
+.lock{font-size:12.5px;color:var(--mut2);display:flex;align-items:center;gap:5px;margin:-6px 0 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer;--tr:linear-gradient(90deg,#d8d8dd,#d8d8dd)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--tr)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--tr)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+input.wb{--tr:linear-gradient(90deg,#e8b77a,#d8d8dd 45%,#9db6d6)}
+.chips{display:flex;gap:4px;background:var(--fill);border-radius:12px;padding:3px;margin-top:4px}
+.chips button{flex:1 1 auto;min-width:0;white-space:nowrap;border:0;border-radius:9px;min-height:30px;padding:0 6px;background:none;color:var(--mut);font-size:13px;font-weight:600}
+.chips button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.chips i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.chk{display:grid;gap:5px;margin-top:4px}
+.row{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;padding:6px 10px;border-radius:12px;background:var(--fill);transition:background .3s}
+.row .c{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c7c7cc;display:grid;place-items:center;transition:background .25s,box-shadow .25s,transform .4s var(--spring)}
+.row .c svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s .05s}
+.row.ok .c{background:var(--acc);box-shadow:none;transform:scale(1.08)}
+.row.ok .c svg{stroke-dashoffset:0}
+.out{display:flex;flex-direction:column;gap:10px}.out:empty{display:none}
+.sheet{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(245,245,247,.6);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sheet>div{background:#fff;border-radius:26px;padding:22px;width:min(500px,100%);box-shadow:var(--sh3);animation:k-in .35s var(--ease)}
+.sheet h3{margin:0 0 2px;font-size:21px;letter-spacing:-.02em}
+.lr{display:flex;gap:8px;align-items:center;margin:12px 0}.lr select{flex:1;min-height:42px;border-radius:12px;border:0;background:var(--fill);padding:0 10px;font:inherit;font-size:15px}
+.times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.times div{background:var(--fill);border-radius:14px;padding:10px 12px}
+.times b{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.times span{font-size:15px;white-space:nowrap;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sub{margin:0;font-size:13.5px;color:var(--mut)}
 [hidden]{display:none!important}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{min-height:0!important}.ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.flash{transition:none}}
+@media(max-width:860px){.chips i{display:none}.chips button{font-size:12px;padding:0 4px}.k-top .k-btn{min-height:32px;font-size:13px}.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5}.panel{padding:14px 16px;gap:10px}.k-segs i{width:14px}.app{gap:10px}.k-top{flex-wrap:wrap}}
 </style></head><body>
 <div class="app">
-<div class="top"><h1>Light Lab<small>Day 3: Adapt to the light</small></h1><button type="button" class="btn" id="tl">Tonight's light</button></div>
+<div class="k-top"><h1 class="k-title">Light Lab<small>Day 3: Adapt to the light</small></h1><div class="k-prog" id="prog"></div><button type="button" class="k-btn" id="tl">Tonight's light</button></div>
 <div class="main">
-<div class="left"><div class="stage" id="stage"><div class="load" id="ld">Setting up the light…</div><div class="tag" id="tag"></div><div class="flash" id="flash">✓</div></div>
-<div class="ms" id="ms"></div></div>
-<div class="panel" id="panel">
-<div><h2 id="mt"></h2><p class="sub" id="md"></p></div>
-<div class="ctl" id="c-az"><div class="l">Where the light comes from <button type="button" class="i" data-k="az" aria-label="About light direction">i</button><output id="o-az"></output></div><input type="range" id="az" min="0" max="180" step="1"></div>
-<div class="ctl" id="c-el"><div class="l">How high the light is <button type="button" class="i" data-k="el" aria-label="About light height">i</button><output id="o-el"></output></div><input type="range" id="el" min="3" max="75" step="1"></div>
-<div class="ctl" id="c-so"><div class="l">Hard or soft <button type="button" class="i" data-k="so" aria-label="About hard and soft light">i</button><output id="o-so"></output></div><input type="range" id="so" min="0" max="100" step="1"></div>
-<div class="ctl" id="c-lk"><div class="l">Colour of the light <button type="button" class="i" data-k="lk" aria-label="About the colour of light">i</button><output id="o-lk"></output></div><div class="chips" id="lk"></div></div>
-<div class="ctl" id="c-wb"><div class="l">Camera white balance <button type="button" class="i" data-k="wb" aria-label="About white balance">i</button><output id="o-wb"></output></div><input type="range" id="wb" min="2000" max="10000" step="100"></div>
-<div class="chk" id="chk"></div>
-<div class="pop" id="pop" hidden></div>
+ <div class="k-stage stage" id="stage"><div class="load" id="ld">Setting up the light...</div><div class="tag" id="tag"></div></div>
+ <div class="k-card panel" id="panel">
+  <div><h2 id="mt"></h2><p class="q" id="md"></p></div>
+  <p class="lock" id="lockw" hidden><svg width="11" height="12" viewBox="0 0 11 12"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span></span></p>
+  <div class="ctl" id="c-az"><div class="l">Direction <button type="button" class="k-i" data-tip="az" aria-label="About light direction">i</button><output id="o-az"></output></div><input type="range" id="az" min="0" max="180" step="1"></div>
+  <div class="ctl" id="c-el"><div class="l">Height <button type="button" class="k-i" data-tip="el" aria-label="About light height">i</button><output id="o-el"></output></div><input type="range" id="el" min="3" max="75" step="1"></div>
+  <div class="ctl" id="c-so"><div class="l">Hard or soft <button type="button" class="k-i" data-tip="so" aria-label="About hard and soft light">i</button><output id="o-so"></output></div><input type="range" id="so" min="0" max="100" step="1"></div>
+  <div class="ctl" id="c-lk"><div class="l">Colour of the light <button type="button" class="k-i" data-tip="lk" aria-label="About the colour of light">i</button><output id="o-lk"></output></div><div class="chips" id="lk"></div></div>
+  <div class="ctl" id="c-wb"><div class="l">White balance <button type="button" class="k-i" data-tip="wb" aria-label="About white balance">i</button><output id="o-wb"></output></div><input type="range" id="wb" class="wb" min="2000" max="10000" step="100"></div>
+  <div class="chk" id="chk"></div>
+  <div class="out" id="out"></div>
+ </div>
 </div>
+<p class="k-foot">Simulated light for training purposes. Real scenes vary.</p>
 </div>
-<p class="foot">Simulated light for training purposes. Real scenes vary.</p>
-</div>
-<div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sh3"><h3 id="sh3">Tonight's light</h3><p class="sub" id="sdate"></p><div class="lr"><select id="city" aria-label="Town"></select><button type="button" class="btn" id="geo">Use my location</button></div><p class="sub" id="gmsg" hidden></p><div class="times" id="times"></div><p class="sub" style="margin-top:10px">Golden hour: sun between 6 degrees up and 4 below the horizon. Blue hour: 4 to 6 below. Arrive 20 to 30 minutes early.</p><div style="margin-top:12px;text-align:right"><button type="button" class="btn" id="shx">Close</button></div></div></div>
+<div class="sheet" id="sheet" hidden><div role="dialog" aria-modal="true" aria-labelledby="sh3"><h3 id="sh3">Tonight's light</h3><p class="sub" id="sdate"></p><div class="lr"><select id="city" aria-label="Town"></select><button type="button" class="k-btn" id="geo" style="min-height:42px;font-size:14px">Use my location</button></div><p class="sub" id="gmsg" hidden></p><div class="times" id="times"></div><p class="sub" style="margin-top:10px">Arrive 20 to 30 minutes early. <button type="button" class="k-i" data-tip="gh" aria-label="About golden and blue hour">i</button></p><div class="k-row" style="margin-top:14px"><button type="button" class="k-btn pri" id="shx">Done</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* Photo Liftoff tool kit: progress, i-tips, hints, result marks, completion sheet */
+const K=(()=>{
+ const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}};
+ function progress(host,n){host.innerHTML=`<span class="k-ptxt"></span><span class="k-segs">${"<i></i>".repeat(n)}</span>`;
+  const segs=[...host.querySelectorAll("i")],txt=host.querySelector(".k-ptxt");
+  return{set(cur,res){segs.forEach((s,i)=>{s.className=res[i]===true?"ok":res[i]===false?"on":i===cur?"now":""});const d=res.filter(r=>r!==undefined).length;txt.textContent=d>=n?"Done":`${Math.min(cur+1,n)} of ${n}`}}}
+ let pop=null,popFor=null;
+ function tip(btn,title,text){if(!pop){pop=el('<div class="k-pop" role="tooltip"></div>');document.body.appendChild(pop)}
+  if(popFor===btn&&pop.classList.contains("on")){hideTip();return}
+  pop.innerHTML=`<b>${title}</b>${text}`;const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-24);
+  let x=Math.min(Math.max(12,r.left-10),innerWidth-W-12),y=r.bottom+8;pop.style.width=W+"px";pop.style.left=x+"px";pop.style.top=y+"px";
+  pop.classList.add("on");const ph=pop.offsetHeight;if(y+ph>innerHeight-12){pop.style.top=Math.max(12,r.top-ph-8)+"px";pop.style.transformOrigin="bottom left"}else pop.style.transformOrigin="top left";popFor=btn}
+ function hideTip(){if(pop)pop.classList.remove("on");popFor=null}
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-tip]");if(b){e.stopPropagation();const t=(window.TIPS||{})[b.dataset.tip];if(t)tip(b,t[0],t[1]);return}if(pop&&!e.target.closest(".k-pop"))hideTip()},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+ addEventListener("scroll",hideTip,{passive:true});addEventListener("resize",hideTip);
+ const iBtn=(k,label)=>`<button type="button" class="k-i" data-tip="${k}" aria-label="More about ${label||k}">i</button>`;
+ function hint(host,t){let h=host.querySelector(".k-hint");if(!h){h=el('<div class="k-hint" aria-live="polite"></div>');host.appendChild(h)}h.textContent=t||""}
+ let mt;function mark(host,ok){let m=host.querySelector(".k-mark");if(!m){m=el('<div class="k-mark"><svg viewBox="0 0 96 96"><circle class="c" cx="48" cy="48" r="44"/><path/></svg></div>');host.appendChild(m)}
+  m.querySelector("path").setAttribute("d",ok?"M29 49l13 13 26-27":"M34 34l28 28M62 34L34 62");m.className="k-mark"+(ok?"":" no");void m.offsetWidth;m.classList.add("on");if(ok)buzz();
+  clearTimeout(mt);mt=setTimeout(()=>{m.classList.add("out");setTimeout(()=>m.className="k-mark"+(ok?"":" no"),400)},1100)}
+ const resHtml=(ok,title,line,tipKey)=>`<div class="k-res ${ok?"":"no"}"><span class="dot"><svg viewBox="0 0 14 14"><path d="${ok?"M3 7.5l2.6 2.6L11 4.5":"M4 4l6 6M10 4l-6 6"}"/></svg></span><div><b>${title}</b><p>${line}</p>${tipKey?" "+iBtn(tipKey,title):""}</div></div>`;
+ function done(o){const d=el(`<div class="k-done" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sh"><svg class="k-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38"/><path d="M27 43l10 10 21-22"/></svg><h2>${o.title}</h2><p>${o.line||""}</p>${o.stats?`<div class="k-stats">${o.stats.map(s=>`<div><b>${s[1]}</b><span>${s[0]}</span></div>`).join("")}</div>`:""}<div class="k-row"><button type="button" class="k-btn" data-a="again">${o.againText||"Go again"}</button><button type="button" class="k-btn pri" data-a="close">${o.doneText||"Done"}</button></div></div></div>`);
+  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add("on");buzz()}));
+  const close=a=>{d.classList.remove("on");setTimeout(()=>d.remove(),300);if(a==="again")o.again&&o.again();else{o.close&&o.close();try{parent!==window&&parent.postMessage({type:"plt-tool-done"},"*")}catch(_){}}};
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)close(b.dataset.a)});d.querySelector(".pri").focus()}
+ function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
+ return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz}})();
+
 {
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{return JSON.parse(localStorage.getItem("ll_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("ll_"+k,JSON.stringify(v))}catch(_){}}};
-const LK=[["Candle",1900],["Lamp",2800],["Golden hour",3500],["Daylight",5500],["Shade",7500],["Blue hour",10000]];
-const TIP={az:["Direction","Front light (from behind you) is flat. Side light shows shape and texture. Back light makes edges glow and can turn subjects into silhouettes."],el:["Height","Low light, near sunrise and sunset, is long and warm and rakes across texture. High noon light comes from above and makes harsh shadows under eyes and rocks."],so:["Hard or soft","Hard light comes from a small source, like the sun on a clear day: crisp shadows. Soft light comes from a big source, like cloud or a window: gentle shadows. Bigger and closer means softer."],lk:["Colour of light","Light has a colour, measured in kelvin. Candles and lamps are orange, noon is neutral, shade and blue hour are blue. Your eyes adjust to it; your camera doesn't always."],wb:["White balance","Tells the camera what colour the light is, so whites come out white. Match it to the light to remove a colour cast, or set it to daylight to keep a sunset's warmth."]};
+const store=K.store("ll2_");
+const LK=[["Candle",1900],["Lamp",2800],["Golden",3500],["Daylight",5500],["Shade",7500],["Blue",10000]];
+window.TIPS={az:["Direction","Front light is flat. Side light shows shape and texture. Back light makes edges glow."],el:["Height","Low light, near sunrise and sunset, rakes across texture. High noon light makes harsh shadows."],so:["Hard or soft","Hard light comes from a small source, like clear sun: crisp shadows. Soft light comes from a big source, like cloud or a window: gentle shadows."],lk:["Colour of light","Candles and lamps are orange, noon is neutral, shade and blue hour are blue. Your eyes adjust. Your camera doesn't always."],wb:["White balance","Tells the camera what colour the light is so whites come out white. Match it to remove a cast, or set daylight to keep a sunset warm."],gh:["Golden and blue hour","Golden hour: the sun is between 6 degrees up and 4 below the horizon. Blue hour: 4 to 6 below. Times are worked out on your device."]};
 const M=[
- {t:"Show the texture",d:"Make the rock's bumps pop. Light from the side, and keep it hard.",s:{az:15,el:40,so:70,lk:5500,wb:5500},lock:["lk","wb"],why:"Colour isn't part of this one.",c:[["Light from the side",v=>v.az>=65&&v.az<=115],["Low enough to rake across",v=>v.el<=35],["Hard light",v=>v.so<=30]]},
- {t:"Flattering soft light",d:"The classic portrait light: from the front corner, soft and gentle.",s:{az:95,el:15,so:5,lk:5500,wb:5500},lock:["lk","wb"],why:"Colour isn't part of this one.",c:[["From the front corner (about 45 degrees)",v=>v.az>=30&&v.az<=60],["A bit above the subject",v=>v.el>=20&&v.el<=50],["Soft light",v=>v.so>=65]]},
- {t:"Make it glow",d:"Put the light behind the subject, low like a setting sun, so the edges light up.",s:{az:30,el:50,so:20,lk:3500,wb:5500},lock:["lk","wb"],why:"Golden hour colour is set for you.",c:[["Light from behind",v=>v.az>=145],["Low, like sunset",v=>v.el<=15],["Hard enough to rim the edges",v=>v.so<=40]]},
- {t:"Fix the orange kitchen",d:"Lamp light turned everything orange. Set white balance so the mug is white again.",s:{az:60,el:35,so:55,lk:2800,wb:5500},lock:["az","el","so","lk"],why:"Only white balance matters here.",c:[["The mug looks white",v=>Math.abs(v.wb-v.lk)<=300]]},
- {t:"Keep the sunset warm",d:"Golden hour light. Your camera's auto mode wants to make it neutral. Keep the warmth you saw.",s:{az:110,el:8,so:25,lk:3500,wb:3500},lock:["az","el","so","lk"],why:"Only white balance matters here.",c:[["Warm, like you saw it (daylight white balance)",v=>v.wb>=5000&&v.wb<=6000]]}];
-let mi=store.get("m",0),done=store.get("done",{}),VS=store.get("vs",{}),V={};
-
-/* ---------- kelvin to rgb ---------- */
+ {t:"Show the texture",d:"Make the rock's bumps pop.",s:{az:15,el:40,so:70,lk:5500,wb:5500},lock:["lk","wb"],why:"Colour isn't part of this one.",c:[["Light from the side",v=>v.az>=65&&v.az<=115],["Low, raking across",v=>v.el<=35],["Hard light",v=>v.so<=30]]},
+ {t:"Flattering soft light",d:"The classic portrait light.",s:{az:95,el:15,so:5,lk:5500,wb:5500},lock:["lk","wb"],why:"Colour isn't part of this one.",c:[["From the front corner",v=>v.az>=30&&v.az<=60],["A bit above",v=>v.el>=20&&v.el<=50],["Soft light",v=>v.so>=65]]},
+ {t:"Make it glow",d:"Light the edges like a setting sun.",s:{az:30,el:50,so:20,lk:3500,wb:5500},lock:["lk","wb"],why:"Golden hour colour is set for you.",c:[["Light from behind",v=>v.az>=145],["Low, like sunset",v=>v.el<=15],["Hard enough to rim the edges",v=>v.so<=40]]},
+ {t:"Fix the orange kitchen",d:"Lamp light turned it orange. Make the mug white.",s:{az:60,el:35,so:55,lk:2800,wb:5500},lock:["az","el","so","lk"],why:"Only white balance matters here.",c:[["The mug looks white",v=>Math.abs(v.wb-v.lk)<=300]]},
+ {t:"Keep the sunset warm",d:"Don't let the camera neutralise the sunset.",s:{az:110,el:8,so:25,lk:3500,wb:3500},lock:["az","el","so","lk"],why:"Only white balance matters here.",c:[["Warm, like you saw it",v=>v.wb>=5000&&v.wb<=6000]]}];
+let mi=0,res=[],V={};
+const prog=K.progress($("prog"),M.length);
 function k2rgb(k){const t=k/100;let r,g,b;
  if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04}else{r=329.7*Math.pow(t-60,-.1332);g=288.12*Math.pow(t-60,-.0755);b=255}
  return[r,g,b].map(x=>Math.min(255,Math.max(0,x))/255)}
 function cast(lk,wb){const L=k2rgb(lk),W=k2rgb(wb),c=L.map((x,i)=>x/Math.max(W[i],.05));const m=Math.max(...c);return c.map(x=>x/m)}
-
-/* ---------- scene ---------- */
-let R,S,C,sun,hemi,fill,CS=[],ok3=false;
+/* ---------- scene: a seamless studio sweep, so shadows read cleanly ---------- */
+const NS=8;let SUNS=[];const RIM={value:null};
+/* back light: a thin glow on the edges facing away from the camera */
+function rim(m){m.onBeforeCompile=sh=>{sh.uniforms.uRimC=RIM;sh.fragmentShader='uniform vec3 uRimC;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n float fr=1.0-abs(dot(normalize(vNormal),normalize(vViewPosition)));totalEmissiveRadiance+=uRimC*pow(fr,2.5)*smoothstep(-.2,.6,normalize(vNormal).y+.3);')};return m}let R,S,C,hemi,fill,CS=[],ok3=false;
+function sweep(){const W=14,segX=2,prof=[];for(let z=7;z>-1.5;z-=.5)prof.push([0,z]);const r=2.6,cz=-1.5;for(let i=1;i<=16;i++){const a=i/16*Math.PI/2;prof.push([r-r*Math.cos(a),cz-r*Math.sin(a)])}for(let y=r+.5;y<=9;y+=.75)prof.push([y,cz-r]);
+ const pos=[],idx=[];prof.forEach(([y,z])=>{pos.push(-W,y,z,W,y,z)});for(let i=0;i<prof.length-1;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g}
+function smooth(g){const p=g.attributes.position,n=g.attributes.normal,m={},k=i=>Math.round(p.getX(i)*1e4)+","+Math.round(p.getY(i)*1e4)+","+Math.round(p.getZ(i)*1e4);
+ for(let i=0;i<p.count;i++){const q=k(i),a=m[q]||(m[q]=[0,0,0]);a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i)}
+ for(let i=0;i<p.count;i++){const a=m[k(i)],l=Math.hypot(...a)||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}n.needsUpdate=true}
 function build(){if(!window.THREE){$("ld").textContent="This needs a connection to load the 3D scene.";return}
- const st=$("stage");R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.85;
+ const st=$("stage");R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.8;
  st.prepend(R.domElement);$("ld").remove();
- S=new THREE.Scene();C=new THREE.PerspectiveCamera(32,1.5,.1,100);C.position.set(0,1.55,5.6);C.lookAt(0,.45,0);
- const backdrop=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x8d857a,roughness:.95}));backdrop.rotation.x=-Math.PI/2;backdrop.receiveShadow=true;S.add(backdrop);
- const wall=new THREE.Mesh(new THREE.PlaneGeometry(30,12),new THREE.MeshStandardMaterial({color:0x6f685f,roughness:1}));wall.position.set(0,6,-4.5);wall.receiveShadow=true;S.add(wall);
- /* rock */
- const rg=new THREE.IcosahedronGeometry(.62,4),p=rg.attributes.position,vv=new THREE.Vector3();
- for(let i=0;i<p.count;i++){vv.fromBufferAttribute(p,i);const n=Math.sin(vv.x*9)*Math.cos(vv.y*11)*.05+Math.sin(vv.z*17+vv.x*5)*.035+Math.sin(vv.y*23)*.02;vv.multiplyScalar(1+n);vv.y=Math.max(vv.y*.72,-.25);p.setXYZ(i,vv.x,vv.y,vv.z)}rg.computeVertexNormals();
- const rock=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x8a7f72,roughness:.92,flatShading:true}));rock.position.set(-1.05,.245,0);rock.castShadow=rock.receiveShadow=true;S.add(rock);
- /* mug */
+ S=new THREE.Scene();C=new THREE.PerspectiveCamera(30,1.5,.1,100);C.position.set(0,1.45,5.9);C.lookAt(0,.42,0);
+ const bd=new THREE.Mesh(sweep(),new THREE.MeshStandardMaterial({color:0xa8a198,roughness:1,side:THREE.DoubleSide}));bd.receiveShadow=true;S.add(bd);
+ /* rock: smooth, many small bumps */
+ const rg=new THREE.IcosahedronGeometry(.6,6),p=rg.attributes.position,vv=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){vv.fromBufferAttribute(p,i);const n=Math.sin(vv.x*7)*Math.cos(vv.y*9)*.06+Math.sin(vv.z*13+vv.x*5)*.04+Math.abs(Math.sin(vv.y*23+vv.z*11))*.035+Math.abs(Math.sin(vv.x*31-vv.y*19+vv.z*7))*.025+Math.sin(vv.x*47+vv.z*29)*.012+Math.cos(vv.z*61-vv.y*37)*.008;vv.multiplyScalar(1+n);vv.y=Math.max(vv.y*.72,-.24);p.setXYZ(i,vv.x,vv.y,vv.z)}rg.computeVertexNormals();smooth(rg);
+ const rock=new THREE.Mesh(rg,rim(new THREE.MeshStandardMaterial({color:0x6f665c,roughness:.95})));rock.position.set(-1.1,.24,.55);rock.castShadow=rock.receiveShadow=true;S.add(rock);
  const prof=[[0,0],[.34,0],[.36,.02],[.36,.86],[.33,.86],[.31,.06],[0,.06]].map(a=>new THREE.Vector2(a[0],a[1]));
- const mug=new THREE.Mesh(new THREE.LatheGeometry(prof,64),new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:.35}));mug.position.set(.25,-.005,.35);mug.castShadow=mug.receiveShadow=true;S.add(mug);
- const h=new THREE.Mesh(new THREE.TorusGeometry(.2,.05,16,40,Math.PI*1.2),mug.material);h.position.set(.6,.45,.35);h.rotation.z=-Math.PI*.6;h.castShadow=true;S.add(h);
- /* ball */
- const ball=new THREE.Mesh(new THREE.SphereGeometry(.36,48,32),new THREE.MeshStandardMaterial({color:0xe5662a,roughness:.55}));ball.position.set(1.35,.345,-.25);ball.castShadow=ball.receiveShadow=true;S.add(ball);
- sun=new THREE.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-4;sc.right=4;sc.top=4;sc.bottom=-4;sc.near=1;sc.far=30;sun.shadow.bias=-.0004;sun.shadow.normalBias=.006;S.add(sun);S.add(sun.target);sun.target.position.set(0,.3,0);
- /* contact shadows: the dark line where things touch the table, which shadow maps miss */
- const cs=document.createElement("canvas");cs.width=cs.height=128;const cg=cs.getContext("2d"),gr=cg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(.7,"rgba(0,0,0,.9)");gr.addColorStop(1,"rgba(0,0,0,0)");cg.fillStyle=gr;cg.fillRect(0,0,128,128);
- const ctex=new THREE.CanvasTexture(cs);CS=[];[[-1.05,0,1.35,1.1,.8],[.25,.35,.84,.84,.85],[1.35,-.25,.5,.5,1.4]].forEach(([x,z,w,d,o])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:ctex,transparent:true,depthWrite:false,opacity:o}));m.rotation.x=-Math.PI/2;m.position.set(x,.003,z);m.renderOrder=1;m.userData.o=o;S.add(m);CS.push(m)});
- hemi=new THREE.HemisphereLight(0xffffff,0x8c857c,.3);S.add(hemi);
- fill=new THREE.AmbientLight(0xffffff,.08);S.add(fill);
- ok3=true;new ResizeObserver(size).observe(st);size()}
+ const mm=rim(new THREE.MeshStandardMaterial({color:0xf2f1ee,roughness:.3}));const mug=new THREE.Mesh(new THREE.LatheGeometry(prof,72),mm);mug.position.set(.2,0,-.45);mug.castShadow=mug.receiveShadow=true;S.add(mug);
+ const h=new THREE.Mesh(new THREE.TorusGeometry(.2,.05,16,40,Math.PI*1.2),mm);h.position.set(.55,.45,-.45);h.rotation.z=-Math.PI*.6;h.castShadow=true;S.add(h);
+ const ball=new THREE.Mesh(new THREE.SphereGeometry(.36,64,40),rim(new THREE.MeshStandardMaterial({color:0xc96a3f,roughness:.5})));ball.position.set(1.3,.36,.2);ball.castShadow=ball.receiveShadow=true;S.add(ball);
+ /* soft light = many small suns spread over an area (like a window or cloud), each with its own shadow */
+ SUNS=[];for(let i=0;i<NS;i++){const l=new THREE.DirectionalLight(0xffffff,3/NS);l.castShadow=true;l.shadow.mapSize.set(1024,1024);const sc=l.shadow.camera;sc.left=-4;sc.right=4;sc.top=4;sc.bottom=-4;sc.near=1;sc.far=40;l.shadow.bias=-.0006;l.shadow.normalBias=.02;l.target.position.set(0,.3,0);S.add(l);S.add(l.target);SUNS.push(l)}
+ /* contact shadows where things touch the table */
+ const cs=document.createElement("canvas");cs.width=cs.height=128;const cg=cs.getContext("2d"),gr=cg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,"rgba(0,0,0,.9)");gr.addColorStop(.55,"rgba(0,0,0,.45)");gr.addColorStop(1,"rgba(0,0,0,0)");cg.fillStyle=gr;cg.fillRect(0,0,128,128);
+ const ctex=new THREE.CanvasTexture(cs);CS=[];[[-1.1,.55,1.5,1.25,.55],[.2,-.45,.95,.95,.6],[1.3,.2,.62,.62,.75]].forEach(([x,z,w,d,o])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:ctex,transparent:true,depthWrite:false,opacity:o}));m.rotation.x=-Math.PI/2;m.position.set(x,.004,z);m.renderOrder=1;m.userData.o=o;S.add(m);CS.push(m)});
+ hemi=new THREE.HemisphereLight(0xffffff,0x9a938a,.3);S.add(hemi);fill=new THREE.AmbientLight(0xffffff,.08);S.add(fill);
+ RIM.value=new THREE.Color(0,0,0);ok3=true;new ResizeObserver(size).observe(st);size()}
 function size(){if(!ok3)return;const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();render()}
-function render(){if(!ok3)return;const az=V.az*Math.PI/180,el=V.el*Math.PI/180,d=12,s=V.so/100;
- /* az 0 = from behind the camera, 90 = from the side, 180 = from behind the subject */
- sun.position.set(Math.sin(az)*Math.cos(el)*d,Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);
- const col=cast(V.lk,V.wb);sun.color.setRGB(...col);hemi.color.setRGB(...col);fill.color.setRGB(...col);
- sun.intensity=2.6*(1-s*.75);hemi.intensity=.12+s*.8;fill.intensity=.03+s*.18;
- sun.shadow.radius=1+s*14;CS.forEach(m=>m.material.opacity=Math.min(1,m.userData.o*(.65+s*.35)));sun.shadow.mapSize.set(2048,2048);
- R.render(S,C)}
-
+let rq=0;function render(){if(!ok3||rq)return;rq=requestAnimationFrame(()=>{rq=0;const az=V.az*Math.PI/180,el=V.el*Math.PI/180,d=14,s=V.so/100;
+ const q=Math.max(0,s-.2)/.8,sp=q*q*.42,ej=.25+.75*Math.min(1,el/.6);SUNS.forEach((l,i)=>{const t=i/NS*Math.PI*2,r=i?Math.sqrt((i+.5)/NS):0,a2=az+Math.cos(t)*r*sp*1.4,e2=Math.max(.03,el+Math.sin(t)*r*sp*ej);
+  l.position.set(Math.sin(a2)*Math.cos(e2)*d,Math.sin(e2)*d,Math.cos(a2)*Math.cos(e2)*d)});
+ const col=cast(V.lk,V.wb);SUNS.forEach(l=>{l.color.setRGB(...col);l.intensity=2.7*(1-s*.45)/NS});hemi.color.setRGB(...col);fill.color.setRGB(...col);
+ const bk=Math.max(0,-Math.cos(az)),rk=bk*bk*(1-s)*Math.max(0,1-el/.6)*3.2;RIM.value.setRGB(col[0]*rk,col[1]*rk,col[2]*rk);hemi.intensity=.16+s*.42;fill.intensity=.04+s*.1;
+ CS.forEach(m=>m.material.opacity=m.userData.o*(.55+s*.6));
+ R.render(S,C)})}
 /* ---------- controls ---------- */
-$("lk").innerHTML=LK.map(l=>`<button type="button" data-k="${l[1]}">${l[0]}</button>`).join("");
+$("lk").innerHTML=LK.map(l=>{const c=k2rgb(l[1]).map(x=>Math.round(x*255));return `<button type="button" data-k="${l[1]}"><i style="background:rgb(${c})"></i>${l[0]}</button>`}).join("");
 const dirName=a=>a<25?"Front":a<65?"Front corner":a<115?"Side":a<155?"Back corner":"Behind";
-const softName=s=>s<25?"Hard, clear sun":s<60?"Thin cloud":"Soft, overcast";
-function out(){$("o-az").textContent=dirName(V.az);$("o-el").textContent=V.el<12?"Low, sunset":V.el<40?"Mid":"High, midday";$("o-so").textContent=softName(V.so);$("o-lk").textContent=V.lk+" K";$("o-wb").textContent=V.wb+" K";
+const softName=s=>s<25?"Hard":s<60?"Thin cloud":"Soft";
+function out(){$("o-az").textContent=dirName(V.az);$("o-el").textContent=V.el<12?"Low":V.el<40?"Mid":"High";$("o-so").textContent=softName(V.so);$("o-lk").textContent=V.lk+" K";$("o-wb").textContent=V.wb+" K";
  ["az","el","so","wb"].forEach(k=>$(k).value=V[k]);[...$("lk").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===V.lk));
- const lab=Math.abs(V.wb-V.lk)<=300?"Neutral: whites look white":V.wb>V.lk?"Warmer than real":"Cooler than real";$("tag").textContent=`${dirName(V.az)} light · ${softName(V.so).split(",")[0]} · ${lab}`}
-function lockUI(){const m=M[mi];["az","el","so","lk","wb"].forEach(k=>{const c=$("c-"+k),off=m.lock.includes(k);c.classList.toggle("off",off);c.querySelectorAll("input,button:not(.i)").forEach(x=>x.disabled=off)})}
+ const lab=Math.abs(V.wb-V.lk)<=300?"Neutral":V.wb>V.lk?"Warm cast":"Cool cast";$("tag").textContent=`${dirName(V.az)} · ${softName(V.so)} · ${lab}`}
+function lockUI(){const m=M[mi];["az","el","so","lk","wb"].forEach(k=>{const c=$("c-"+k),off=m.lock.includes(k);c.classList.toggle("off",off);c.querySelectorAll("input,button:not(.k-i)").forEach(x=>x.disabled=off)});
+ $("lockw").hidden=!m.lock.length;$("lockw").querySelector("span").textContent=m.why}
+const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
 let won=false;
-function check(){const m=M[mi],r=m.c.map(c=>c[1](V));$("chk").innerHTML=m.c.map((c,i)=>`<div class="row ${r[i]?"ok":""}"><span class="ic">${r[i]?"✓":""}</span><b>${c[0]}</b></div>`).join("");
- if(r.every(Boolean)&&!won){won=true;if(!done[mi]){done[mi]=true;store.set("done",done)}const f=$("flash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on");setTimeout(()=>f.classList.remove("on"),900);mlist()}
- if(!r.every(Boolean))won=false}
-let svT;function upd(){out();render();check();VS[mi]={...V};clearTimeout(svT);svT=setTimeout(()=>store.set("vs",VS),250)}
+function rows(){const m=M[mi];$("chk").innerHTML=m.c.map(c=>`<div class="row"><span class="c">${ck}</span>${c[0]}</div>`).join("")}
+function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forEach((el,i)=>el.classList.toggle("ok",r[i]));
+ if(r.every(Boolean)&&!won){won=true;if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
+  $("out").innerHTML=K.resHtml(true,"Nice light",m.c.length>1?"Every box ticked.":"That's the one.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}
+ if(!r.every(Boolean)&&won){won=false;$("out").innerHTML=""}}
+function upd(){out();render();check()}
 ["az","el","so","wb"].forEach(k=>$(k).addEventListener("input",e=>{V[k]=+e.target.value;upd()}));
 $("lk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;V.lk=+b.dataset.k;upd()});
-function mlist(){$("ms").innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===mi}"><span>Mission ${i+1}</span><b>${m.t}</b>${done[i]?'<span class="ck">✓</span>':""}</button>`).join("")}
-function load(i){mi=i;store.set("m",i);const m=M[i];V={...m.s,...(VS[i]||{})};m.lock.forEach(k=>V[k]=m.s[k]);won=false;$("mt").textContent=m.t;$("md").textContent=m.d+(m.lock.length?" "+m.why+" The greyed controls are locked for this mission.":"");$("flash").classList.remove("on");mlist();lockUI();upd()}
-$("ms").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(+b.dataset.i)});
-
-/* i popups */
-$("panel").addEventListener("click",e=>{const b=e.target.closest(".i"),p=$("pop");if(b){const t=TIP[b.dataset.k],pr=$("panel").getBoundingClientRect(),br=b.getBoundingClientRect();p.innerHTML=`<b>${t[0]}</b>${t[1]}`;p.hidden=false;p.style.top=Math.min(br.bottom-pr.top+8,pr.height-140)+"px";e.stopPropagation();return}if(!p.hidden&&!e.target.closest(".pop"))p.hidden=true});
-
+function load(i){mi=i;const m=M[i];V={...m.s};won=false;$("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";rows();lockUI();prog.set(mi,res);upd()}
+$("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
+function finish(){prog.set(M.length,res);K.done({title:"Light, mastered",line:"Side light for texture, soft light for faces, back light for glow, and white balance to set the mood.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
 /* ---------- tonight's light ---------- */
 const CITIES=[["Edmonton",53.546,-113.494,"America/Edmonton"],["Calgary",51.045,-114.072,"America/Edmonton"],["Banff",51.178,-115.571,"America/Edmonton"],["Jasper",52.873,-118.082,"America/Edmonton"],["Canmore",51.089,-115.359,"America/Edmonton"],["Red Deer",52.269,-113.811,"America/Edmonton"],["Lethbridge",49.694,-112.833,"America/Edmonton"],["Grande Prairie",55.171,-118.795,"America/Edmonton"],["Fort McMurray",56.726,-111.381,"America/Edmonton"],["Saskatoon",52.133,-106.67,"America/Regina"],["Regina",50.445,-104.619,"America/Regina"],["Winnipeg",49.895,-97.138,"America/Winnipeg"],["Vancouver",49.283,-123.121,"America/Vancouver"],["Victoria",48.428,-123.366,"America/Vancouver"],["Kelowna",49.888,-119.496,"America/Vancouver"],["Whitehorse",60.721,-135.057,"America/Whitehorse"],["Yellowknife",62.454,-114.372,"America/Yellowknife"],["Toronto",43.651,-79.383,"America/Toronto"],["Ottawa",45.421,-75.697,"America/Toronto"],["Montréal",45.502,-73.567,"America/Toronto"],["Québec City",46.813,-71.208,"America/Toronto"],["Halifax",44.649,-63.575,"America/Halifax"],["St. John's",47.561,-52.713,"America/St_Johns"]];
 function cityOpts(){const L=store.get("loc",null);$("city").innerHTML=(L?`<option value="here">My location</option>`:"")+CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");$("city").value=String(store.get("city",0));if(!$("city").value)$("city").value="0"}
@@ -181,18 +272,14 @@ function times(){const cv=$("city").value,L=store.get("loc",null),c=cv==="here"&
  const fmt=t=>new Intl.DateTimeFormat("en-CA",{timeZone:c[3],hour:"numeric",minute:"2-digit"}).format(new Date(t));
  let t0=Date.now()-36*36e5;while(fmtD.format(new Date(t0))!==today)t0+=6e4*10;while(fmtD.format(new Date(t0-6e4))===today)t0-=6e4;
  const ev={};let prev=elev(t0,c[1],c[2]);for(let m=1;m<=1440;m++){const t=t0+m*6e4,e=elev(t,c[1],c[2]);[[6,"g"],[-4,"b"],[-6,"e"]].forEach(([a,k])=>{if(prev<a&&e>=a)ev["r"+k]=ev["r"+k]||t;if(prev>=a&&e<a)ev["s"+k]=ev["s"+k]||t});prev=e}
- const box=(cl,lab,a,b)=>`<div class="${cl}"><b>${lab}</b><span>${a&&b?fmt(a)+" to "+fmt(b):"Not today"}</span></div>`;
+ const box=(cl,lab,a,b)=>`<div><b>${lab}</b><span>${a&&b?fmt(a)+" to "+fmt(b):"Not today"}</span></div>`;
  $("sdate").textContent=new Intl.DateTimeFormat("en-CA",{timeZone:c[3],weekday:"long",month:"long",day:"numeric"}).format(new Date())+", local time in "+c[0];
  $("times").innerHTML=box("blue","Morning blue hour",ev.re,ev.rb)+box("gold","Morning golden hour",ev.rb,ev.rg)+box("gold","Evening golden hour",ev.sg,ev.sb)+box("blue","Evening blue hour",ev.sb,ev.se)}
 $("city").addEventListener("change",times);
 $("tl").addEventListener("click",()=>{times();$("sheet").hidden=false;$("shx").focus()});
 $("shx").addEventListener("click",()=>$("sheet").hidden=true);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").hidden=true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("sheet").hidden=true;$("pop").hidden=true}});
-
-const mq=matchMedia("(max-width:860px)");
-function fit(){$("panel").style.minHeight=mq.matches?"":document.querySelector(".left").offsetHeight+"px"}
-new ResizeObserver(fit).observe(document.querySelector(".left"));mq.addEventListener("change",fit);
-build();load(mi);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sheet").hidden=true});
+build();load(0);
 }
 </script>
 </body></html>
