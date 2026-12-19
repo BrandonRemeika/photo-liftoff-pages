@@ -170,6 +170,7 @@ function close(){if(ov.hidden)return;ov.hidden=true;if(fr){fr.remove();fr=null}d
 document.getElementById('plt').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)open(c.getAttribute('data-t'),true)});
 document.getElementById('plt-x').addEventListener('click',function(){close()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close()});
+window.addEventListener('message',function(e){if(fr&&e.source===fr.contentWindow&&e.data&&e.data.type==='plt-tool-done')close()});
 window.addEventListener('hashchange',function(){var k=location.hash.slice(1);if(find(k)&&ov.hidden)open(k,false)});
 /* a link like your-page#focus-trainer opens that tool straight away */
 var h=location.hash.slice(1);if(find(h))open(h,false);
