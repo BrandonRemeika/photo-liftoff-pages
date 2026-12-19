@@ -1,100 +1,184 @@
 <!DOCTYPE html>
-<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perspective Lab</title>
 <meta name="claude:search" content="A lens and perspective trainer for beginner photographers. Change focal length from 14mm to 400mm and either walk back to keep the person the same size or zoom from where you stand, and watch the mountains behind grow or shrink. A top-down map shows where the camera is and what the lens sees. Five missions teach wide, normal and telephoto looks.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#1d1d1f;--mut:#707075;--line:#d2d2d7;--grey:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px}
+/* Photo Liftoff tool kit: one calm, iPhone-like look shared by every tool */
+:root{color-scheme:light;--ink:#1d1d1f;--mut:#6e6e73;--mut2:#8e8e93;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--fill2:#e9e9ee;--bg:#f5f5f7;--acc:#e5662a;--acc2:#c9531b;--bad:#d93a2b;--r:22px;--rs:14px;
+ --sh1:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);--sh2:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.07);--sh3:0 2px 6px rgba(0,0,0,.06),0 24px 60px rgba(0,0,0,.16);
+ --spring:cubic-bezier(.34,1.3,.64,1);--ease:cubic-bezier(.4,0,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--grey)}
-body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-.app{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw);display:flex;flex-direction:column;gap:12px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:22px;letter-spacing:-.025em;margin:0;line-height:1.1;font-weight:650}
-.top h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
-button{font:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid rgba(229,102,42,.45);outline-offset:2px}
-.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:14px;align-items:start}
-.left{display:flex;flex-direction:column;gap:10px}
-.stage{position:relative;border-radius:var(--r);overflow:hidden;background:#cfdbe6;aspect-ratio:3/2;box-shadow:0 30px 60px -34px rgba(0,0,0,.45)}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outline-offset:2px}
+/* header */
+.k-top{display:flex;align-items:center;gap:14px;min-height:44px}
+.k-title{font-size:21px;font-weight:650;letter-spacing:-.025em;line-height:1.1;margin:0}
+.k-title small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:3px}
+.k-prog{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.k-segs{display:flex;gap:4px}
+.k-segs i{width:22px;height:5px;border-radius:3px;background:var(--fill2);position:relative;overflow:hidden;transition:background .3s}
+.k-segs i:after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.k-segs i.on:after{transform:scaleX(1)}.k-segs i.ok:after{background:var(--acc);transform:scaleX(1)}.k-segs i.now{background:#d1d1d6}
+/* surfaces */
+.k-card{background:#fff;border-radius:var(--r);box-shadow:var(--sh2)}
+.k-stage{position:relative;border-radius:var(--r);overflow:hidden;background:#111;box-shadow:var(--sh2)}
+/* buttons */
+.k-btn{border:0;border-radius:999px;min-height:46px;padding:0 22px;font-size:16px;font-weight:600;background:var(--fill);color:var(--ink);transition:transform .15s var(--ease),background .2s,opacity .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.k-btn:active{transform:scale(.97)}
+.k-btn.pri{background:var(--ink);color:#fff}.k-btn.pri:hover{background:#000}
+.k-btn:not(.pri):hover{background:var(--fill2)}
+.k-btn[disabled]{opacity:.35;pointer-events:none}
+.k-row{display:flex;gap:8px;flex-wrap:wrap}.k-row .k-btn{flex:1}
+/* segmented control */
+.k-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:11px;padding:2px;position:relative}
+.k-seg button{border:0;background:none;border-radius:9px;min-height:34px;font-size:14px;font-weight:600;color:var(--mut);position:relative;z-index:1;transition:color .2s}
+.k-seg button[aria-pressed=true]{color:var(--ink);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04)}
+.k-seg button[disabled]{opacity:.4;cursor:not-allowed}
+/* labels and info */
+.k-lab{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.k-i{width:18px;height:18px;border-radius:50%;border:0;background:var(--fill2);color:var(--mut);font:700 11px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;padding:0;flex:none;transition:background .2s}
+.k-i:hover{background:#dcdce1;color:var(--ink)}
+.k-pop{position:fixed;z-index:50;max-width:300px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.45;color:var(--ink);box-shadow:var(--sh3),0 0 0 .5px rgba(0,0,0,.06);opacity:0;transform:scale(.94);transform-origin:top left;transition:opacity .18s,transform .25s var(--spring);pointer-events:none}
+.k-pop.on{opacity:1;transform:none;pointer-events:auto}
+.k-pop b{display:block;font-weight:650;margin-bottom:2px}
+/* hint pill on photos (the one place we use dark glass) */
+.k-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(28,28,30,.55);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .3s;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.k-hint:empty{opacity:0}
+/* big result mark */
+.k-mark{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;pointer-events:none;opacity:0;transform:scale(.6);z-index:6}
+.k-mark.on{opacity:1;transform:none;transition:opacity .2s,transform .5s var(--spring)}
+.k-mark.out{opacity:0;transform:scale(1.06);transition:opacity .35s,transform .35s}
+.k-mark svg{width:100%;height:100%;filter:drop-shadow(0 8px 20px rgba(0,0,0,.25))}
+.k-mark .c{fill:var(--acc)}.k-mark.no .c{fill:var(--bad)}
+.k-mark path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.k-mark.on path{stroke-dashoffset:0;transition:stroke-dashoffset .45s .12s var(--ease)}
+/* result line in panels */
+.k-res{display:flex;align-items:flex-start;gap:10px;animation:k-in .4s var(--ease) both}
+.k-res .dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--acc);margin-top:1px}
+.k-res.no .dot{background:var(--bad)}
+.k-res .dot svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.k-res b{display:block;font-size:17px;font-weight:650;letter-spacing:-.015em}
+.k-res p{margin:2px 0 0;font-size:14.5px;color:var(--mut);display:inline}
+@keyframes k-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* completion sheet */
+.k-done{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(245,245,247,.6);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);opacity:0;transition:opacity .3s}
+.k-done.on{opacity:1}
+.k-done .sh{width:min(400px,100%);background:#fff;border-radius:28px;box-shadow:var(--sh3);padding:30px 24px 22px;text-align:center;transform:translateY(16px) scale(.97);transition:transform .55s var(--spring)}
+.k-done.on .sh{transform:none}
+.k-done .k-ring{width:84px;height:84px;margin:0 auto 14px}
+.k-done .k-ring circle{fill:none;stroke:var(--acc);stroke-width:5;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transform:rotate(-90deg);transform-box:fill-box;transform-origin:center}
+.k-done .k-ring path{fill:none;stroke:var(--acc);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50}
+.k-done.on .k-ring circle{stroke-dashoffset:0;transition:stroke-dashoffset .8s .15s var(--ease)}
+.k-done.on .k-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .4s .8s var(--ease)}
+.k-done h2{font-size:24px;letter-spacing:-.025em;margin:0 0 6px;line-height:1.15}
+.k-done p{margin:0 auto 18px;color:var(--mut);font-size:15px;max-width:30ch}
+.k-stats{display:flex;justify-content:center;gap:8px;margin:0 0 20px}
+.k-stats div{background:var(--fill);border-radius:14px;padding:10px 14px;min-width:92px}
+.k-stats b{display:block;font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k-stats span{font-size:12px;font-weight:600;color:var(--mut)}
+.k-foot{font-size:12px;color:var(--mut2);text-align:center;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+.app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
+.stage{aspect-ratio:3/2;background:#cfdbe6;cursor:grab;touch-action:none}.stage.drag{cursor:grabbing}
 .stage>canvas.gl{display:block;width:100%!important;height:100%!important}
-.hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:14px;align-items:center;padding:9px 14px;border-radius:14px;background:rgba(20,20,22,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f5f5f7;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;flex-wrap:wrap}
-.hud span{white-space:nowrap}
-.map{position:absolute;right:10px;top:10px;width:clamp(110px,24%,180px);aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(0,0,0,.2)}
-.flash{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(.6);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:44px;font-weight:700;opacity:0;pointer-events:none;background:var(--acc);transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
-.flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:#556;font-size:14px}
-.ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.ms button{position:relative;border:0;border-radius:14px;background:#fff;padding:9px 10px;text-align:left;min-height:64px;box-shadow:0 0 0 1px rgba(0,0,0,.06);color:var(--ink)}
-.ms button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
-.ms b{display:block;font-size:13.5px;line-height:1.25;font-weight:650}
-.ms span{font-size:12px;color:var(--mut)}
-.ms .ck{position:absolute;right:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.panel{position:relative;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 30px 60px -34px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:12px;overflow:hidden}
-.panel h2{font-size:19px;letter-spacing:-.02em;margin:0;line-height:1.25}
-.sub{margin:0;font-size:14px;color:var(--mut)}
-.seg{display:flex;background:#e8e8ed;border-radius:999px;padding:3px}
-.seg button{flex:1;border:0;background:none;font-size:14px;font-weight:600;min-height:38px;padding:0 12px;border-radius:999px;color:var(--mut)}
-.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.ctl .l{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--mut)}
-.ctl .l output{margin-left:auto;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
-.ticks{position:relative;height:16px;font-size:12px;color:var(--mut);margin:-2px 9px 0}.ticks span{position:absolute;transform:translateX(-50%)}
-.pip{position:absolute;border:2px solid #fff;border-radius:10px;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
-.pip canvas.pv{display:block;width:100%;height:100%;border-radius:8px}
-.pip .crop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid var(--acc);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-.pip p{position:absolute;left:0;top:100%;margin:6px 0 0;width:max(100%,200px);font-size:12px;font-weight:600;color:#fff;background:rgba(20,20,22,.62);padding:5px 8px;border-radius:9px;line-height:1.3}
-.stage{cursor:grab;touch-action:none}.stage.drag{cursor:grabbing}
-.i{width:18px;height:18px;border-radius:50%;border:1.5px solid #b0b0b5;background:#fff;color:var(--mut);font:700 11px/1 Georgia,serif;font-style:italic;display:inline-grid;place-items:center;padding:0;flex:none}
-.pop{position:absolute;z-index:5;left:12px;right:12px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 14px 34px rgba(0,0,0,.3)}
-.pop b{display:block;margin-bottom:2px}
-.look{background:var(--grey);border-radius:14px;padding:10px 12px;font-size:14.5px;min-height:66px}
-.look b{display:block;font-size:13px;color:var(--mut);font-weight:650}
-.chk{display:grid;gap:5px;margin-top:auto}
-.row{display:flex;align-items:center;gap:10px;font-size:14px;padding:7px 10px;border-radius:12px;background:var(--grey);min-height:40px}
-.row .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:#c7c7cc}
-.row.ok .ic{background:var(--acc)}
-.row b{font-weight:600}
-.foot{text-align:center;font-size:13px;color:var(--mut);margin:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.hud{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud span{padding:5px 10px;border-radius:999px;background:rgba(28,28,30,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.map{position:absolute;right:12px;top:12px;width:clamp(96px,22%,160px);aspect-ratio:1;border-radius:16px;background:rgba(255,255,255,.9);box-shadow:var(--sh2)}
+.pip{position:absolute;border-radius:2px;box-shadow:var(--sh2);pointer-events:none;outline:2px solid #fff}
+.pip .crop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid var(--acc);border-radius:3px}
+.pip p{position:absolute;left:0;top:100%;margin:6px 0 0;width:max(100%,210px);font-size:12px;font-weight:600;color:#fff;background:rgba(28,28,30,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:5px 9px;border-radius:10px;line-height:1.3}
+.panel{padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:21px;letter-spacing:-.025em;margin:0;line-height:1.2}
+.q{margin:4px 0 0;color:var(--mut);font-size:15px}
+.mw{display:flex;align-items:center;gap:8px}.mw .k-seg{flex:1}
+.ctl .l{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550}
+.ctl .l output{margin-left:auto;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#d8d8dd}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#d8d8dd}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+.ticks{position:relative;height:16px;font-size:11.5px;color:var(--mut2);margin:-2px 11px 0;font-variant-numeric:tabular-nums}.ticks span{position:absolute;transform:translateX(-50%)}
+.look{font-size:14px;color:var(--mut);margin:0;min-height:42px}
+.chk{display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;padding:7px 10px;border-radius:12px;background:var(--fill)}
+.row .c{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #c7c7cc;display:grid;place-items:center;transition:background .25s,box-shadow .25s,transform .4s var(--spring)}
+.row .c svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s .05s}
+.row.ok .c{background:var(--acc);box-shadow:none;transform:scale(1.08)}
+.row.ok .c svg{stroke-dashoffset:0}
+.out:empty{display:none}.out{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{min-height:0!important}.ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.flash{transition:none}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
 </style></head><body>
 <div class="app">
-<div class="top"><h1>Perspective Lab<small>Day 5: Explore perspective</small></h1></div>
+<div class="k-top"><h1 class="k-title">Perspective Lab<small>Day 5: Explore perspective</small></h1><div class="k-prog" id="prog"></div></div>
 <div class="main">
-<div class="left"><div class="stage" id="stage"><div class="load" id="ld">Building the scene…</div><canvas class="map" id="map" width="360" height="360" aria-label="Top-down map of camera, person and mountains"></canvas><div class="pip" id="pip" hidden><div class="crop" id="crop"></div><p id="pipl"></p></div><div class="flash" id="flash">✓</div><div class="hud" id="hud"></div></div>
-<div class="ms" id="ms"></div></div>
-<div class="panel" id="panel">
-<div><h2 id="mt"></h2><p class="sub" id="md"></p></div>
-<div class="seg" role="group" aria-label="How you change the lens" id="mode"><button type="button" data-m="walk" aria-pressed="true">Move your feet</button><button type="button" data-m="zoom" aria-pressed="false">Zoom from here</button></div>
-<div class="ctl"><div class="l">Focal length <button type="button" class="i" data-k="f" aria-label="About focal length">i</button><output id="of"></output></div><input type="range" id="f" min="0" max="14" step="1" aria-label="Focal length"><div class="ticks" id="ticks"></div></div>
-<div class="look" id="look"></div>
+<div class="k-stage stage" id="stage"><div class="load" id="ld">Building the scene...</div><canvas class="map" id="map" width="360" height="360" aria-label="Top-down map of camera, person and mountains"></canvas><div class="pip" id="pip" hidden><div class="crop" id="crop"></div><p id="pipl"></p></div><div class="hud" id="hud"></div></div>
+<div class="k-card panel" id="panel">
+<div><h2 id="mt"></h2><p class="q" id="md"></p></div>
+<div class="mw"><div class="k-seg" role="group" aria-label="How you change the lens" id="mode"><button type="button" data-m="walk" aria-pressed="true">Move your feet</button><button type="button" data-m="zoom" aria-pressed="false">Zoom from here</button></div><button type="button" class="k-i" data-tip="mode" aria-label="About moving versus zooming">i</button></div>
+<div class="ctl"><div class="l">Focal length <button type="button" class="k-i" data-tip="f" aria-label="About focal length">i</button><output id="of"></output></div><input type="range" id="f" min="0" max="14" step="1" aria-label="Focal length"><div class="ticks" id="ticks"></div></div>
+<p class="look" id="look"></p>
 <div class="chk" id="chk"></div>
-<div class="pop" id="pop" hidden></div>
+<div class="out" id="out"></div>
 </div>
 </div>
-<p class="foot">Drag the picture to reframe. Simulated scene for training purposes. Focal lengths are full-frame equivalent.</p>
+<p class="k-foot">Drag the picture to reframe. Simulated scene. Focal lengths are full-frame equivalent.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* Photo Liftoff tool kit: progress, i-tips, hints, result marks, completion sheet */
+const K=(()=>{
+ const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+ const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}};
+ function progress(host,n){host.innerHTML=`<span class="k-ptxt"></span><span class="k-segs">${"<i></i>".repeat(n)}</span>`;
+  const segs=[...host.querySelectorAll("i")],txt=host.querySelector(".k-ptxt");
+  return{set(cur,res){segs.forEach((s,i)=>{s.className=res[i]===true?"ok":res[i]===false?"on":i===cur?"now":""});const d=res.filter(r=>r!==undefined).length;txt.textContent=d>=n?"Done":`${Math.min(cur+1,n)} of ${n}`}}}
+ let pop=null,popFor=null;
+ function tip(btn,title,text){if(!pop){pop=el('<div class="k-pop" role="tooltip"></div>');document.body.appendChild(pop)}
+  if(popFor===btn&&pop.classList.contains("on")){hideTip();return}
+  pop.innerHTML=`<b>${title}</b>${text}`;const r=btn.getBoundingClientRect(),W=Math.min(300,innerWidth-24);
+  let x=Math.min(Math.max(12,r.left-10),innerWidth-W-12),y=r.bottom+8;pop.style.width=W+"px";pop.style.left=x+"px";pop.style.top=y+"px";
+  pop.classList.add("on");const ph=pop.offsetHeight;if(y+ph>innerHeight-12){pop.style.top=Math.max(12,r.top-ph-8)+"px";pop.style.transformOrigin="bottom left"}else pop.style.transformOrigin="top left";popFor=btn}
+ function hideTip(){if(pop)pop.classList.remove("on");popFor=null}
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-tip]");if(b){e.stopPropagation();const t=(window.TIPS||{})[b.dataset.tip];if(t)tip(b,t[0],t[1]);return}if(pop&&!e.target.closest(".k-pop"))hideTip()},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")hideTip()});
+ addEventListener("scroll",hideTip,{passive:true});addEventListener("resize",hideTip);
+ const iBtn=(k,label)=>`<button type="button" class="k-i" data-tip="${k}" aria-label="More about ${label||k}">i</button>`;
+ function hint(host,t){let h=host.querySelector(".k-hint");if(!h){h=el('<div class="k-hint" aria-live="polite"></div>');host.appendChild(h)}h.textContent=t||""}
+ let mt;function mark(host,ok){let m=host.querySelector(".k-mark");if(!m){m=el('<div class="k-mark"><svg viewBox="0 0 96 96"><circle class="c" cx="48" cy="48" r="44"/><path/></svg></div>');host.appendChild(m)}
+  m.querySelector("path").setAttribute("d",ok?"M29 49l13 13 26-27":"M34 34l28 28M62 34L34 62");m.className="k-mark"+(ok?"":" no");void m.offsetWidth;m.classList.add("on");if(ok)buzz();
+  clearTimeout(mt);mt=setTimeout(()=>{m.classList.add("out");setTimeout(()=>m.className="k-mark"+(ok?"":" no"),400)},1100)}
+ const resHtml=(ok,title,line,tipKey)=>`<div class="k-res ${ok?"":"no"}"><span class="dot"><svg viewBox="0 0 14 14"><path d="${ok?"M3 7.5l2.6 2.6L11 4.5":"M4 4l6 6M10 4l-6 6"}"/></svg></span><div><b>${title}</b><p>${line}</p>${tipKey?" "+iBtn(tipKey,title):""}</div></div>`;
+ function done(o){const d=el(`<div class="k-done" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sh"><svg class="k-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38"/><path d="M27 43l10 10 21-22"/></svg><h2>${o.title}</h2><p>${o.line||""}</p>${o.stats?`<div class="k-stats">${o.stats.map(s=>`<div><b>${s[1]}</b><span>${s[0]}</span></div>`).join("")}</div>`:""}<div class="k-row"><button type="button" class="k-btn" data-a="again">${o.againText||"Go again"}</button><button type="button" class="k-btn pri" data-a="close">${o.doneText||"Done"}</button></div></div></div>`);
+  document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add("on");buzz()}));
+  const close=a=>{d.classList.remove("on");setTimeout(()=>d.remove(),300);if(a==="again")o.again&&o.again();else{o.close&&o.close();try{parent!==window&&parent.postMessage({type:"plt-tool-done"},"*")}catch(_){}}};
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)close(b.dataset.a)});d.querySelector(".pri").focus()}
+ function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
+ return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz}})();
+
 {
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{return JSON.parse(localStorage.getItem("pl_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("pl_"+k,JSON.stringify(v))}catch(_){}}};
-const TIP={f:["Focal length","Short numbers (14 to 24mm) are wide: they take in a lot and push the background away. Long numbers (200mm and up) are narrow: they pull the background in close and make it look huge. Phones: 0.5x is about 13mm, 1x about 24mm, 3x about 77mm."],walk:["Move your feet","You change lenses and walk to keep the person the same size. This is where perspective really changes."],zoom:["Zoom from here","You stand still and twist the zoom. The person gets bigger or smaller, but the relationship between them and the mountains stays the same, like cropping."]};
-/* the slider snaps to focal lengths you'll actually find on lenses */
+const store=K.store("pl2_");
+window.TIPS={f:["Focal length","Small numbers (14 to 24mm) are wide: they take in a lot and push the background away. Big numbers (200mm and up) pull the background in close. Phones: 0.5x is about 13mm, 1x about 24mm, 3x about 77mm."],mode:["Feet or zoom","Move your feet: change lens and walk so the person stays the same size. This is what changes perspective. Zoom from here: stand still and zoom. The person and mountains grow together, like a crop."]};
 const FL=[14,16,18,20,24,28,35,50,70,85,100,135,200,300,400];
 const f2s=f=>{let b=0;FL.forEach((v,i)=>{if(Math.abs(Math.log(v/f))<Math.abs(Math.log(FL[b]/f)))b=i});return b},s2f=s=>FL[s];
 const D50=8;/* metres from the person at 50mm in walk mode */
 const M=[
- {t:"Show the whole place",d:"Get the person and the whole valley, mountains and trees in one frame.",s:{f:100,m:"walk"},c:[["Wide lens (24mm or wider)",v=>v.f<=24],["Person still fills a good part of the frame",v=>v.m==="walk"]]},
+ {t:"Show the whole place",d:"Fit the person and the whole valley in one frame.",s:{f:100,m:"walk"},c:[["Wide lens (24mm or wider)",v=>v.f<=24],["Walked in to keep them the same size",v=>v.m==="walk"]]},
  {t:"Make the mountains huge",d:"Make the peaks tower right behind the person.",s:{f:24,m:"walk"},c:[["Long lens (200mm or more)",v=>v.f>=200],["Walked back to keep them the same size",v=>v.m==="walk"]]},
- {t:"A natural portrait",d:"The focal length most portrait photographers use: no stretched faces, background a little closer.",s:{f:16,m:"walk"},c:[["Between 50mm and 100mm",v=>v.f>=50&&v.f<=100]]},
- {t:"Zoom isn't walking",d:"Switch to zoom from here and go to 200mm. The person fills the frame, but do the mountains grow behind them?",s:{f:35,m:"walk"},c:[["Zoom from here",v=>v.m==="zoom"],["200mm or more",v=>v.f>=200]],after:"Notice the mountains didn't get bigger compared with the person. Only moving your feet changes that."},
- {t:"Hide the messy background",d:"Too many trees and distractions? Narrow the background behind the person to a small slice.",s:{f:20,m:"walk"},c:[["Long lens (135mm or more)",v=>v.f>=135],["Walked back to keep them the same size",v=>v.m==="walk"]]}];
-let mi=store.get("m",0),done=store.get("done",{}),V={f:50,m:"walk",zd:D50,yaw:0,pitch:0};
-
+ {t:"A natural portrait",d:"The range most portrait photographers use.",s:{f:16,m:"walk"},c:[["Between 50mm and 100mm",v=>v.f>=50&&v.f<=100]]},
+ {t:"Zoom isn't walking",d:"Zoom to 200mm without moving. Do the mountains grow behind them?",s:{f:35,m:"walk"},c:[["Zoom from here",v=>v.m==="zoom"],["200mm or more",v=>v.f>=200]],after:"The mountains didn't grow next to the person. Only your feet change that."},
+ {t:"Hide the messy background",d:"Shrink the background to a small, clean slice.",s:{f:20,m:"walk"},c:[["Long lens (135mm or more)",v=>v.f>=135],["Walked back to keep them the same size",v=>v.m==="walk"]]}];
+let mi=0,res=[],V={f:50,m:"walk",zd:D50,yaw:0,pitch:0};
+const prog=K.progress($("prog"),M.length);
 /* ---------- scene ---------- */
 let R,R2=null,S,C,C2,ok3=false,trees=[],peaks=[];
 function rnd(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
@@ -151,10 +235,10 @@ function render(){const d=dist();
  if(ok3){const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.clear();aim(C,V.f,d);R.render(S,C);
   const pip=$("pip"),showPip=V.m==="zoom"&&V.zf!==V.f;pip.hidden=!showPip;
   if(showPip){const wide=Math.min(V.f,V.zf),nar=Math.max(V.f,V.zf),pw=Math.round(w*.3),phh=Math.round(pw/C.aspect);
-   if(!R2){R2=new THREE.WebGLRenderer({antialias:true});R2.setPixelRatio(Math.min(devicePixelRatio,2));R2.outputEncoding=THREE.sRGBEncoding;R2.domElement.className="pv";pip.prepend(R2.domElement)}
-   R2.setSize(pw,phh,false);C2.aspect=C.aspect;aim(C2,wide,d);R2.render(S,C2);
+   /* the wide view is drawn into a corner of the same canvas (one WebGL context only) */
+   aim(C2,wide,d);C2.aspect=C.aspect;C2.updateProjectionMatrix();R.setScissorTest(true);R.setViewport(12,h-12-phh,pw,phh);R.setScissor(12,h-12-phh,pw,phh);R.clear();R.render(S,C2);R.setScissorTest(false);R.setViewport(0,0,w,h);
    const fr=Math.tan(vfov(nar)*Math.PI/360)/Math.tan(vfov(wide)*Math.PI/360);
-   Object.assign(pip.style,{left:"10px",top:"10px",width:pw+"px",height:phh+"px"});Object.assign($("crop").style,{width:fr*100+"%",height:fr*100+"%"});
+   Object.assign(pip.style,{left:"12px",top:"12px",width:pw+"px",height:phh+"px"});Object.assign($("crop").style,{width:fr*100+"%",height:fr*100+"%"});
    $("pipl").textContent=V.f>V.zf?`${V.zf}mm view. The box is your ${V.f}mm shot: the same picture, cropped.`:`${V.f}mm view. The box was your ${V.zf}mm shot: the same picture, cropped.`}}
  drawMap(d)}
 function drawMap(d){const c=$("map"),x=c.getContext("2d"),W=c.width;x.clearRect(0,0,W,W);
@@ -168,39 +252,37 @@ function drawMap(d){const c=$("map"),x=c.getContext("2d"),W=c.width;x.clearRect(
  x.fillStyle="#1d1d1f";x.fillRect(cx-9,camY-6,18,12);x.font="600 22px Inter,system-ui";x.textAlign="center";x.fillText("you",cx,Math.min(camY+30,W-6))}
 
 /* ---------- ui ---------- */
+const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
 function look(){const f=V.f,d=dist(),mag=(f/50).toFixed(1);let t;
- if(V.m==="zoom")t=`The person got ${f>V.zf?"bigger":"smaller"}, but the mountains changed by exactly the same amount. It's the same photo, cropped.`;
- else if(f<=24)t="Wide: the person stays the same size, but the background shrinks and spreads out. You see the whole place.";
- else if(f<=40)t="Wide-normal: close to how the scene felt in person, with a little extra room.";
- else if(f<=100)t="Normal to short tele: a flattering, natural look. The background starts to feel closer.";
- else if(f<=200)t="Telephoto: the background is pulled in tight behind the person. Fewer distractions.";
- else t="Long telephoto: the mountains tower right behind them. You're standing a long way back.";
- $("look").innerHTML=`<b>What changed</b>${t}`;
- $("hud").innerHTML=`<span>${f}mm</span><span>${d<10?d.toFixed(1):Math.round(d)} m from the person</span><span>Mountains look ${V.m==="walk"?mag+"x":"the same relative"} size</span>`;
+ if(V.m==="zoom")t="Same view, just cropped. The mountains grew exactly as much as the person.";
+ else if(f<=24)t="Wide: the background shrinks and spreads out.";
+ else if(f<=40)t="Close to how the scene felt in person.";
+ else if(f<=100)t="Natural and flattering. The background starts to come closer.";
+ else if(f<=200)t="The background is pulled in tight. Fewer distractions.";
+ else t="The mountains tower behind them. You're standing far back.";
+ $("look").textContent=t;
+ $("hud").innerHTML=`<span>${f}mm</span><span>${d<10?d.toFixed(1):Math.round(d)} m away</span><span>Mountains ${V.m==="walk"?mag+"x":"same as person"}</span>`;
  $("of").textContent=f+"mm"}
 let won=false;
-function check(){const m=M[mi],r=m.c.map(c=>c[1](V));$("chk").innerHTML=m.c.map((c,i)=>`<div class="row ${r[i]?"ok":""}"><span class="ic">${r[i]?"✓":""}</span><b>${c[0]}</b></div>`).join("")+(r.every(Boolean)&&m.after?`<p class="sub" style="margin:4px 2px 0">${m.after}</p>`:"");
- const all=r.every(Boolean);if(all&&!won){won=true;if(!done[mi]){done[mi]=true;store.set("done",done)}const fl=$("flash");fl.classList.remove("on");void fl.offsetWidth;fl.classList.add("on");setTimeout(()=>fl.classList.remove("on"),900);mlist()}if(!all)won=false}
+function rows(){const m=M[mi];$("chk").innerHTML=m.c.map(c=>`<div class="row"><span class="c">${ck}</span>${c[0]}</div>`).join("")}
+function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forEach((el,i)=>el.classList.toggle("ok",r[i]));const all=r.every(Boolean);
+ if(all&&!won){won=true;if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
+  $("out").innerHTML=K.resHtml(true,"Got it",m.after||"Every box ticked.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}
+ if(!all&&won){won=false;$("out").innerHTML=""}}
 function upd(){render();look();check()}
 $("f").addEventListener("input",e=>{V.f=s2f(+e.target.value);clampPan();upd()});
 $("ticks").innerHTML=[14,24,50,100,200,400].map(v=>`<span style="left:${FL.indexOf(v)/14*100}%">${v}</span>`).join("");
-/* drag the photo to reframe: turn the camera a little left, right, up or down */
 function clampPan(){const v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*1.5),ly=Math.min(h*.45,.35),lp=Math.min(v*.4,.2);V.yaw=Math.max(-ly,Math.min(ly,V.yaw||0));V.pitch=Math.max(-lp*.5,Math.min(lp,V.pitch||0))}
-let pd=null;const stg=$("stage");
+let pd=null,praf=0;const stg=$("stage");
 stg.addEventListener("pointerdown",e=>{if(!ok3)return;pd={x:e.clientX,y:e.clientY,yaw:V.yaw||0,pitch:V.pitch||0};stg.setPointerCapture(e.pointerId);stg.classList.add("drag")});
 stg.addEventListener("pointermove",e=>{if(!pd)return;const r=stg.getBoundingClientRect(),v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*r.width/r.height);V.yaw=pd.yaw+(e.clientX-pd.x)/r.width*h;V.pitch=pd.pitch+(e.clientY-pd.y)/r.height*v;clampPan();if(!praf)praf=requestAnimationFrame(()=>{praf=0;render()})});
-let praf=0;const pend=()=>{pd=null;stg.classList.remove("drag")};stg.addEventListener("pointerup",pend);stg.addEventListener("pointercancel",pend);
+const pend=()=>{pd=null;stg.classList.remove("drag")};stg.addEventListener("pointerup",pend);stg.addEventListener("pointercancel",pend);
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m==="zoom"&&V.m!=="zoom"){V.zd=dist();V.zf=V.f}V.m=b.dataset.m;[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd()});
-function mlist(){$("ms").innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===mi}"><span>Mission ${i+1}</span><b>${m.t}</b>${done[i]?'<span class="ck">✓</span>':""}</button>`).join("")}
-function load(i){mi=i;store.set("m",i);const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=true;/* don't celebrate the start state */
- $("mt").textContent=m.t;$("md").textContent=m.d;$("f").value=f2s(V.f);[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===V.m));$("flash").classList.remove("on");mlist();upd();won=M[mi].c.every(c=>c[1](V))}
-$("ms").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(+b.dataset.i)});
-$("panel").addEventListener("click",e=>{const b=e.target.closest(".i"),p=$("pop");if(b){const t=TIP[b.dataset.k],pr=$("panel").getBoundingClientRect(),br=b.getBoundingClientRect();p.innerHTML=`<b>${t[0]}</b>${t[1]}<br><br><b>${TIP.walk[0]}</b>${TIP.walk[1]}<br><br><b>${TIP.zoom[0]}</b>${TIP.zoom[1]}`;p.hidden=false;p.style.top=Math.min(br.bottom-pr.top+8,pr.height-260)+"px";e.stopPropagation();return}if(!p.hidden&&!e.target.closest(".pop"))p.hidden=true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pop").hidden=true});
-const mq=matchMedia("(max-width:860px)");
-function fit(){$("panel").style.minHeight=mq.matches?"":document.querySelector(".left").offsetHeight+"px"}
-new ResizeObserver(fit).observe(document.querySelector(".left"));mq.addEventListener("change",fit);
-build();load(mi);
+function load(i){mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;
+ $("mt").textContent=m.t;$("md").textContent=m.d;$("f").value=f2s(V.f);[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===V.m));$("out").innerHTML="";rows();prog.set(mi,res);upd()}
+$("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
+function finish(){prog.set(M.length,res);K.done({title:"Perspective, sorted",line:"Zooming only crops. To change how big the background looks, change lens and move your feet.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
+build();load(0);
 }
 </script>
 </body></html>
