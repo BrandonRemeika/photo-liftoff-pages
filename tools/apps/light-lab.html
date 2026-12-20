@@ -136,12 +136,13 @@ input.wb{--tr:linear-gradient(90deg,#e8b77a,#d8d8dd 45%,#9db6d6)}
 .times span{font-size:15px;white-space:nowrap;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .sub{margin:0;font-size:13.5px;color:var(--mut)}
 [hidden]{display:none!important}
-@media(max-width:860px){.chips i{display:none}.chips button{font-size:12px;padding:0 4px}.k-top .k-btn{min-height:32px;font-size:13px}.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 8px var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:10px}.k-segs i{width:14px}.app{gap:10px}.k-top{flex-wrap:wrap}}
+@media(max-width:860px){.chips i{display:none}.chips button{font-size:12px;padding:0 4px}.k-top .k-btn{min-height:32px;font-size:13px}.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 0 var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:10px}.k-segs i{width:14px}.app{gap:10px}.k-top{flex-wrap:wrap}}
+#lk button{font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 0;min-height:42px;min-width:0;white-space:nowrap}#lk button i{margin:0!important}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Light Lab<small>Day 3: Adapt to the light</small></h1><div class="k-prog" id="prog"></div><button type="button" class="k-btn" id="tl">Tonight's light</button></div>
 <div class="main">
- <div class="k-stage stage" id="stage"><div class="load" id="ld">Setting up the light...</div><div class="tag" id="tag"></div></div>
+ <div class="k-stage stage" id="stage" data-flex><div class="load" id="ld">Setting up the light...</div><div class="tag" id="tag"></div></div>
  <div class="k-card panel" id="panel">
   <div><h2 id="mt"></h2><p class="q" id="md"></p></div>
   <p class="lock" id="lockw" hidden><svg width="11" height="12" viewBox="0 0 11 12"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span></span></p>
@@ -198,7 +199,14 @@ const K=(()=>{
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!(pop&&pop.classList.contains("on"))&&!document.querySelector(".k-done"))shut()})}
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
- return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart}})();
+ /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+   panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
+   for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
+   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px"}
+   if(panel.offsetHeight<stage.offsetHeight)panel.style.minHeight=stage.offsetHeight+"px"};
+  const go=()=>{if(!raf)raf=requestAnimationFrame(f)};addEventListener("resize",go);f();return f}
+ return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart,pair}})();
 
 {
 const $=id=>document.getElementById(id);
@@ -292,7 +300,7 @@ function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forE
 function upd(){out();render();check()}
 let mvT;["az","el","so","wb"].forEach(k=>$(k).addEventListener("input",e=>{V[k]=+e.target.value;moving=true;clearTimeout(mvT);mvT=setTimeout(()=>{moving=false},180);upd()}));
 $("lk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;V.lk=+b.dataset.k;upd()});
-function load(i){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={...m.s};won=false;$("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";rows();lockUI();prog.set(mi,res);upd()}
+function load(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={...m.s};won=false;$("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";rows();lockUI();prog.set(mi,res);upd()}
 $("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
 function finish(){prog.set(M.length,res);K.done({title:"Light, mastered",line:"Side light for texture, soft light for faces, back light for glow, and white balance to set the mood.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
 /* ---------- tonight's light ---------- */
@@ -321,6 +329,7 @@ $("tl").addEventListener("click",()=>{times();$("sheet").hidden=false;$("shx").f
 $("shx").addEventListener("click",()=>$("sheet").hidden=true);$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sheet").hidden=true});
 build();load(0);
+window.__rp=K.pair(document.querySelector(".main"),$("stage"),$("panel"),330);
 K.onRestart(()=>{res=[];load(0)});
 }
 </script>

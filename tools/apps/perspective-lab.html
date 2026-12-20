@@ -127,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .row.ok .c svg{stroke-dashoffset:0}
 .out:empty{display:none}.out{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 8px var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 0 var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Perspective Lab<small>Day 5: Explore perspective</small></h1><div class="k-prog" id="prog"></div></div>
@@ -185,7 +185,14 @@ const K=(()=>{
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!(pop&&pop.classList.contains("on"))&&!document.querySelector(".k-done"))shut()})}
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
- return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart}})();
+ /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+   panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
+   for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
+   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px"}
+   if(panel.offsetHeight<stage.offsetHeight)panel.style.minHeight=stage.offsetHeight+"px"};
+  const go=()=>{if(!raf)raf=requestAnimationFrame(f)};addEventListener("resize",go);f();return f}
+ return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart,pair}})();
 
 {
 const $=id=>document.getElementById(id);
@@ -301,11 +308,12 @@ stg.addEventListener("pointerdown",e=>{if(!ok3)return;pd={x:e.clientX,y:e.client
 stg.addEventListener("pointermove",e=>{if(!pd)return;const r=stg.getBoundingClientRect(),v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*r.width/r.height);V.yaw=pd.yaw+(e.clientX-pd.x)/r.width*h;V.pitch=pd.pitch+(e.clientY-pd.y)/r.height*v;clampPan();if(!praf)praf=requestAnimationFrame(()=>{praf=0;render()})});
 const pend=()=>{pd=null;stg.classList.remove("drag")};stg.addEventListener("pointerup",pend);stg.addEventListener("pointercancel",pend);
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m==="zoom"&&V.m!=="zoom"){V.zd=dist();V.zf=V.f}V.m=b.dataset.m;[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd()});
-function load(i){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;$("f").disabled=false;[...$("mode").children].forEach(x=>x.disabled=false);
+function load(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;$("f").disabled=false;[...$("mode").children].forEach(x=>x.disabled=false);
  $("mt").textContent=m.t;$("md").textContent=m.d;$("f").value=f2s(V.f);[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===V.m));$("out").innerHTML="";rows();prog.set(mi,res);upd()}
 $("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
 function finish(){prog.set(M.length,res);K.done({title:"Perspective, sorted",line:"Zooming only crops. To change how big the background looks, change lens and move your feet.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
 build();load(0);
+window.__rp=K.pair(document.querySelector(".main"),$("stage"),$("panel"));
 K.onRestart(()=>{res=[];load(0)});
 }
 </script>
