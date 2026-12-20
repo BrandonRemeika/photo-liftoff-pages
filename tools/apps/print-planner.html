@@ -113,7 +113,7 @@ textarea{width:100%;font:inherit;font-size:14px;border:0;background:var(--fill);
 .panel{position:relative;background:#fff;border-radius:24px;padding:16px 20px;box-shadow:var(--sh2);display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .panel h2{font-size:21px;letter-spacing:-.025em;margin:0;line-height:1.2}
 .sub{margin:0;font-size:14px;color:var(--mut)}
-.scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.scroll{flex:1;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{border:0;border-radius:999px;min-height:34px;padding:0 14px;background:var(--fill);color:var(--ink);font-size:14px;font-weight:550;transition:background .2s,color .2s}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -312,7 +312,7 @@ document.addEventListener("change",e=>{if(e.target.id!=="pf")return;const fs=[..
 document.addEventListener("click",e=>{if(e.target.id==="rp"){resetPick();render()}});
 /* 4 finish: crop + print size */
 const SIZES=[[4,6],[5,7],[8,10],[8,12],[11,14],[12,18],[16,20],[16,24],[20,30],[24,36]];
-let size=store.get("size","8x10"),box=null,orient=null;
+let size=store.get("size","8x10"),box=null,orient=null,crop=null;
 function V3(P){if(!pics.length){go(3);return}const pic=pics[champ];if(orient===null)orient=pic.w>=pic.h?"l":"p";
  const [a,b]=size.split("x").map(Number),R=orient==="l"?b/a:a/b,ir=pic.w/pic.h;
  const cw=R>ir?pic.w:pic.h*R,ch=R>ir?pic.w/R:pic.h,lost=Math.round((1-cw*ch/(pic.w*pic.h))*100);
@@ -327,7 +327,7 @@ function V3(P){if(!pics.length){go(3);return}const pic=pics[champ];if(orient===n
  $("vis").innerHTML=`<div class="cropw" id="cw"><img id="ci" src="${pic.src}" alt="Your photo"><div class="box" id="bx"></div></div>`;
  const im=$("ci");const place=()=>{const r=im.getBoundingClientRect(),W=$("cw").getBoundingClientRect();const bw=r.width*cw/pic.w,bh=r.height*ch/pic.h;
   box=box&&box.k===size+orient+champ?box:{k:size+orient+champ,x:(r.width-bw)/2,y:(r.height-bh)/2};box.x=Math.min(Math.max(box.x,0),r.width-bw);box.y=Math.min(Math.max(box.y,0),r.height-bh);
-  const bx=$("bx");Object.assign(bx.style,{left:r.left-W.left+box.x+"px",top:r.top-W.top+box.y+"px",width:bw+"px",height:bh+"px"});bx.style.setProperty("--w",bw);bx.style.setProperty("--h",bh);box.bw=bw;box.bh=bh;box.iw=r.width;box.ih=r.height};
+  const bx=$("bx");Object.assign(bx.style,{left:r.left-W.left+box.x+"px",top:r.top-W.top+box.y+"px",width:bw+"px",height:bh+"px"});bx.style.setProperty("--w",bw);bx.style.setProperty("--h",bh);box.bw=bw;box.bh=bh;box.iw=r.width;box.ih=r.height;crop={k:box.k,fx:box.x/r.width,fy:box.y/r.height,fw:bw/r.width,fh:bh/r.height}};
  im.complete?place():im.onload=place;
  let d=null;const bx=$("bx");bx.onpointerdown=e=>{d=[e.clientX,e.clientY,box.x,box.y];bx.setPointerCapture(e.pointerId);bx.style.cursor="grabbing"};
  bx.onpointermove=e=>{if(!d)return;box.x=d[2]+e.clientX-d[0];box.y=d[3]+e.clientY-d[1];place()};bx.onpointerup=()=>{d=null;bx.style.cursor=""};
@@ -340,7 +340,10 @@ function V4(P){const pic=pics.length?pics[champ]:null;S.done[4]=S.done[4]||!!pic
  P.innerHTML=`<h2>Print it, then share it</h2><p class="sub">The last step is the one people skip. Don't.</p>
  <div class="scroll"><ul class="list">${[["p1","Order the print",`${size.replace("x"," x ")} on matte or lustre paper. Matte hides glare on a wall.`],["p2","Hang it, then post a photo of it on your wall","That photo is your finish line for the course."],["p3","Bring it to the live session","We'll look at prints together and pick one thing to work on next."]].map(x=>`<li class="${S.chk[x[0]]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk[x[0]]}" data-c="${x[0]}" aria-label="${x[1]}">${CK}</button><div><b>${x[1]}</b><small>${x[2]}</small></div></li>`).join("")}</ul>
  <p class="q" style="margin-top:12px">Your next 4 weeks</p><ul class="list">${WEEKS.map((w,i)=>`<li class="${S.chk["w"+i]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk["w"+i]}" data-c="w${i}" aria-label="${w[0]}">${CK}</button><div><b>${w[0]}</b><small>${w[1]}</small></div></li>`).join("")}</ul></div>`;
- $("vis").innerHTML=pic?`<div class="card" style="align-items:center;background:#ecebe7"><div style="background:#fff;padding:clamp(14px,3vw,30px);box-shadow:0 20px 40px -18px rgba(0,0,0,.45);max-width:78%;max-height:82%;display:flex"><img src="${pic.src}" alt="Your photo, framed" style="max-width:100%;max-height:100%;object-fit:contain;display:block;min-height:0"></div><div class="sub">Your photo, on your wall.</div></div>`:`<div class="card"><p class="t">Pick a photo first.</p><div class="act"><button type="button" class="btn pri">Go to Pick</button></div></div>`;
+ let cr=null;if(pic){if(orient===null)orient=pic.w>=pic.h?"l":"p";const [a,b]=size.split("x").map(Number),R=orient==="l"?b/a:a/b,ir=pic.w/pic.h,cw=R>ir?pic.w:pic.h*R,ch=R>ir?pic.w/R:pic.h;
+  cr=crop&&crop.k===size+orient+champ?crop:{fw:cw/pic.w,fh:ch/pic.h,fx:(1-cw/pic.w)/2,fy:(1-ch/pic.h)/2};cr.R=cw/ch}
+ $("vis").innerHTML=pic?`<div class="card" style="align-items:center;background:#ecebe7"><div id="pf" style="background:#fff;padding:clamp(14px,3vw,30px);box-shadow:0 20px 40px -18px rgba(0,0,0,.45)"><div id="pc" style="position:relative;overflow:hidden;aspect-ratio:${cr.R}"><img src="${pic.src}" alt="Your photo, cropped and framed" style="position:absolute;display:block;max-width:none;width:${100/cr.fw}%;height:${100/cr.fh}%;left:${-cr.fx/cr.fw*100}%;top:${-cr.fy/cr.fh*100}%"></div></div><div class="sub">Your photo, cropped to ${size.replace("x"," x ")}, on your wall.</div></div>`:`<div class="card"><p class="t">Pick a photo first.</p><div class="act"><button type="button" class="btn pri">Go to Pick</button></div></div>`;
+ if(pic){const fitP=()=>{const v=$("vis").getBoundingClientRect(),pc=$("pc");if(!pc)return;const w=Math.min(v.width*.62,v.height*.62*cr.R);pc.style.width=w+"px"};fitP();window.__place=fitP}
  const g=$("vis").querySelector(".btn");if(g&&!pic)g.onclick=()=>go(3)}
 
 /* shared handlers */
@@ -355,7 +358,7 @@ function finishAll(){S.done[5]=true;save();steps();K.done({title:"You made a pri
 
 /* panel matches the photo's height on wide screens */
 const mq=matchMedia("(max-width:860px)");
-function fit(){$("panel").style.minHeight=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step===4)window.__place()}
+function fit(){$("panel").style.minHeight=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=4)window.__place()}
 const ro=new ResizeObserver(fit);ro.observe($("vis"));mq.addEventListener("change",fit);
 render();
 K.onRestart(()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;save();render()});
