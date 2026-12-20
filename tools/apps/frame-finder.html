@@ -169,11 +169,6 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .vf.lock{cursor:default}.vf.lock .rz{display:none}
 .rule{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
 .why{font-size:14.5px;line-height:1.45;margin:0;color:var(--ink)}
-.rot .l{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550}.rot output{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:650}
-.rot input{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
-.rot input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#d8d8dd}.rot input::-moz-range-track{height:4px;border-radius:2px;background:#d8d8dd}
-.rot input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
-.rot input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .duo button{position:relative;border:0;padding:0;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:3/2;box-shadow:var(--sh2);transition:transform .3s var(--spring),box-shadow .25s}
 .duo button:active{transform:scale(.97)}
@@ -183,6 +178,9 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .duo .dim{opacity:.55}
 .duo .mk{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;animation:pop .45s var(--spring)}
 .duo .mk svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.row .tg{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc);margin-left:8px;vertical-align:1px}
+.opt{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:46px;transition:transform .25s var(--spring),opacity .25s}.opt:active{transform:scale(.98)}.opt:disabled{cursor:default}.opt.dim{opacity:.45}
+.duo .qimg{grid-column:1/-1;border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:#111;box-shadow:var(--sh2)}.duo .qimg canvas{width:100%;height:100%;display:block}
 .fin-n{font-size:13px;color:var(--mut);font-weight:600}
 @media(max-width:860px){.duo{gap:8px}.duo .lb{left:6px;top:6px;font-size:11px;padding:2px 7px}.duo .mk{right:6px;top:6px;width:24px;height:24px}.why{font-size:14px}}
 </style></head><body>
@@ -193,7 +191,6 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 <div class="duo" id="duo" hidden></div></div>
 <div class="k-card panel" id="panel">
 <div><p class="rule" id="rule"></p><h2 id="ttl"></h2><p class="q" id="brief"></p></div>
-<div class="rot ctl" id="rot" hidden><div class="l">Straighten <output id="ro"></output></div><input type="range" id="rr" min="-8" max="8" step="0.1" aria-label="Straighten"></div>
 <div class="chk" id="chk"></div>
 <div class="k-row" id="help"><button type="button" class="k-btn" id="gh">Show me</button></div>
 <div class="out" id="out"></div>
@@ -261,92 +258,95 @@ const IMG={"moraine": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/6xaJSl
 const $=id=>document.getElementById(id);
 const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>',xx='<svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg>';
 const PH={moraine:[1600,898],upper:[1600,1066],tonquin:[1600,1066],ohara:[1600,1067]};
-const third=u=>Math.min(Math.abs(u-1/3),Math.abs(u-2/3));
-/* six lessons: each photo opens badly framed, with one thing to fix */
+/* what's in each photo: horizon height and the things that must never be sliced */
+const PIC={
+ moraine:{hz:.675,box:{canoes:[.46,.71,1,.88],"sunlit peaks":[.73,.19,.88,.33],"big peak":[.47,.08,.6,.22]}},
+ upper:{hz:.5,sym:1,box:{peak:[.3,.13,.52,.32],island:[.47,.35,.92,.5]}},
+ tonquin:{hz:.69,ground:1,box:{}},
+ ohara:{hz:null,box:{"far peak":[.53,.07,.68,.22],lake:[.62,.37,.995,.55],feet:[.39,.6,.66,.97]}}};
+const near=a=>Math.min(Math.abs(a-1/3),Math.abs(a-2/3));
+const ovl=(b,f,h)=>{const ix=Math.max(0,Math.min(b[2],f.x+f.w)-Math.max(b[0],f.x)),iy=Math.max(0,Math.min(b[3],f.y+h)-Math.max(b[1],f.y));return ix*iy/((b[2]-b[0])*(b[3]-b[1]))};
+/* every frame is judged on every rule; a lesson only changes which one it teaches */
+function rules(m,f,h){const P=PIC[m.k],[nm,sx,sy]=m.sub,Nm=nm[0].toUpperCase()+nm.slice(1),R=[];
+ const u=(sx-f.x)/f.w,v=(sy-f.y)/h,inF=u>0&&u<1&&v>0&&v<1;
+ R.push({id:"s",n:"Subject",...(!inF?{ok:0,t:Nm+" out of frame",s:"Keep "+nm+" in the photo"}:f.w<.32?{ok:0,t:"Too tight",s:"Give "+nm+" some room"}:{ok:1,t:Nm+" in frame",s:"Clear subject with room to breathe"})});
+ R.push({id:"o",n:"Placement",u,v,...(!inF?{ok:0,t:"Placement",s:"Get "+nm+" in the frame first"}:(near(u)<.075||(!m.pu&&near(v)<.075))?{ok:1,t:Nm+" on a third",s:"Gives the eye somewhere to travel"}:(Math.abs(u-.5)<.12&&Math.abs(v-.5)<.2)?{ok:0,t:Nm+" dead centre",s:"Move "+nm+" onto a third line"}:{ok:0,t:Nm+" floating",s:"Line "+nm+" up with a third line"})});
+ if(P.hz!==null){const hv=(P.hz-f.y)/h;
+  R.push({id:"z",n:"Horizon",hv,...(hv<=0||hv>=1?(P.ground&&hv>=1?{ok:0,t:"No land",s:"Keep a strip of peaks to anchor the sky"}:{ok:1,t:"No horizon in frame",s:"Nothing to place"}):P.sym?(Math.abs(hv-.5)<.045?{ok:1,t:"Waterline centred",s:"A perfect mirror"}:{ok:0,t:"Reflection unbalanced",s:"Put the waterline on the middle line"}):Math.abs(hv-.5)<.1?{ok:0,t:"Horizon cuts it in half",s:"Move it toward a third line"}:P.ground&&hv<.58?{ok:0,t:"Too much ground",s:"The sky is the subject. Give it more room"}:P.ground&&hv>.76?{ok:0,t:"Hardly any land",s:"Put the peaks on the bottom third line"}:{ok:1,t:"Horizon off the middle",s:hv<.5?"More foreground than sky":"More sky than foreground"})})}
+ const cut=Object.entries(P.box).find(([,b])=>{const o=ovl(b,f,h);return o>.05&&o<.9});
+ R.push({id:"e",n:"Edges",...(cut?{ok:0,t:"The "+cut[0]+" sliced at the edge",s:"Keep it whole, or leave it out"}:{ok:1,t:"Clean edges",s:"Nothing important sliced"})});
+ if(m.lead){const ok=f.y+h>.95&&ovl(P.box.feet,f,h)>.5;R.push({id:"l",n:"Way in",...(ok?{ok:1,t:"A way in",s:"Your feet lead down the river"}:{ok:0,t:"No way in",s:"Bring your feet in at the bottom edge"})})}
+ const i=R.findIndex(r=>r.id===m.focus);if(i>0)R.unshift(R.splice(i,1)[0]);return R}
+/* four photos, each opens framed badly in two or three ways. Every check must pass. */
 const L=[
- {k:"moraine",rule:"Rule of thirds",t:"Move the canoes off centre",b:"The canoes sit dead centre, so the photo feels static. Slide the frame so they sit on a third line.",
-  s:{x:.54,y:.52,w:.4},g:{x:.473,y:.52,w:.4},
-  test:(f,h)=>{const u=(.74-f.x)/f.w;if(u<0||u>1)return[0,"Keep the canoes in the frame",""];const d=third(u);return d<.06?[1,"Canoes on a third","A third line gives the eye somewhere to travel"]:Math.abs(u-.5)<.08?[0,"Canoes dead centre","Slide the frame left or right"]:[0,"Nearly","Line the canoes up with a third line"]},lines:"v",
-  why:"Off centre, the canoes lead your eye into the rest of the scene. Dead centre, the eye lands and stops."},
- {k:"moraine",rule:"Clean edges",t:"Don't slice the canoes",b:"The right edge cuts the canoes in half. Move or resize the frame so you keep them whole or leave them out.",
-  s:{x:.3,y:.42,w:.45},g:{x:.42,y:.42,w:.45},
-  test:(f,h)=>{const b=[.46,.72,.86,.87],ix=Math.max(0,Math.min(b[2],f.x+f.w)-Math.max(b[0],f.x)),iy=Math.max(0,Math.min(b[3],f.y+h)-Math.max(b[1],f.y)),o=ix*iy/((b[2]-b[0])*(b[3]-b[1]));
-   return o>.9?[1,"Canoes kept whole","Nothing important cut at the edge"]:o<.04?[1,"Canoes left out cleanly","Nothing important cut at the edge"]:[0,"Canoes sliced at the edge","Take them all in, or leave them out"]},lines:"",
-  why:"Scan the edges before you press the shutter. A half-cut subject looks like a mistake. Keep it whole or cut it cleanly."},
- {k:"upper",rule:"Straight horizon",t:"Level the lake",b:"The camera was tilted, so the lake looks like it's draining out one side. Straighten it.",
-  s:{x:.15,y:.14,w:.7,r:6},g:{x:.15,y:.14,w:.7},rot:1,
-  test:(f,h,r)=>Math.abs(r)<.35?[1,"Horizon level","Water always sits flat"]:[0,"Horizon tilted "+Math.abs(r).toFixed(1)+"°","Use the third lines as a level"],lines:"h",
-  why:"A tilted horizon is the most common beginner mistake. Water is always flat, so viewers notice instantly. Turn on your camera's level or grid."},
- {k:"upper",rule:"Break the rule",t:"Centre the reflection",b:"Here the horizon is low and the reflection is cut off. This is the one time a middle horizon wins.",
-  s:{x:.15,y:.07,w:.6},g:{x:.15,y:.2,w:.6},
-  test:(f,h)=>{const v=(.5-f.y)/h;return Math.abs(v-.5)<.045?[1,"Horizon in the middle","A perfect mirror"]:[0,v>.5?"Horizon too low":"Horizon too high","Put the waterline on the middle line"]},lines:"m",
-  why:"Rules are defaults, not laws. A still reflection doubles the scene, and a centred horizon makes it a perfect mirror."},
- {k:"tonquin",rule:"Horizon placement",t:"Give the sky room",b:"Half of this frame is dark mountains. The Milky Way is the star, so give it more of the frame.",
-  s:{x:.2,y:.39,w:.6},g:{x:.2,y:.29,w:.6},
-  test:(f,h)=>{const v=(.69-f.y)/h;return v>.97?[0,"No land left","Keep a slice of mountains to anchor the sky"]:Math.abs(v-2/3)<.055?[1,"Horizon on the bottom third","Two thirds sky"]:[0,v<.6?"Too much ground":"Nearly","Put the horizon on the bottom third line"]},lines:"h",
-  why:"Give the frame to whatever is more interesting. Here that's the sky, so it gets two thirds, and the peaks anchor it."},
- {k:"ohara",rule:"Lead-in",t:"Pull the viewer in",b:"This frame floats in the distance. Bring your feet in at the bottom so they lead the eye down the river to the lake.",
-  s:{x:.45,y:.04,w:.5},g:{x:.18,y:.33,w:.66},
-  test:(f,h)=>{const inF=f.x<.48&&f.x+f.w>.6,bot=f.y+h>.95,lake=f.x+f.w>.8;return inF&&bot&&lake?[1,"Feet lead to the lake","A path for the eye"]:!bot||!inF?[0,"No way in","Include your feet at the bottom edge"]:[0,"Lake cut off","Keep the lake as the destination"]},lines:"",
-  why:"Something close at the bottom of the frame gives the viewer a way in. Lines like rivers, trails and shores then carry the eye to the subject."}];
-/* finale: two crops of the same photo, pick the one you'd hang */
-const Q=[["moraine",{x:.54,y:.5,w:.4},{x:.3,y:.12,w:.62},"Off-centre canoes with the peaks above give your eye a path through the photo."],
- ["tonquin",{x:.2,y:.39,w:.6},{x:.2,y:.29,w:.6},"The sky is the subject here, so it gets two thirds of the frame."],
- ["ohara",{x:.45,y:.04,w:.5},{x:.18,y:.33,w:.66},"Your feet give a way in, and the river leads the eye to the lake."],
- ["upper",{x:.15,y:.07,w:.6},{x:.15,y:.2,w:.6},"A mirror reflection is the one time a centred horizon wins."],
- ["moraine",{x:.3,y:.42,w:.45},{x:.42,y:.42,w:.45},"Nothing important sliced at the edge."]];
-const SIDE=[1,0,1,1,0];/* which side the stronger crop sits on */
-let li=0,res=[],help=false,f={x:0,y:0,w:.5},rot=0,won=false,touched=false,qi=0,qok=0,picked=false;
+ {k:"moraine",sub:["the sunlit peaks",.8,.26],focus:"o",rule:"Rule of thirds",t:"Frame the sunlit peaks",b:"The last light on the peaks is the photo. Put them on a third line, and fix everything else that's wrong with this frame.",
+  s:{x:.32,y:.25,w:.6},g:{x:.45,y:.06,w:.5},
+  why:"Off centre, the glowing peaks pull your eye across the frame. Dropping the canoes and the half-and-half horizon leaves one clear story."},
+ {k:"upper",sub:["the peak",.41,.2],focus:"z",rule:"Break the rule",t:"Make a perfect mirror",b:"A still reflection is the one time a middle horizon wins. Centre the waterline, keep the peak on a third and keep the island whole.",
+  s:{x:.17,y:.13,w:.58},g:{x:.16,y:.11,w:.72},
+  why:"Rules are defaults, not laws. A still reflection doubles the scene, and a centred waterline makes it a mirror. The other rules still apply."},
+ {k:"tonquin",sub:["the Milky Way",.56,.6],pu:1,focus:"z",rule:"Horizon placement",t:"Give the sky room",b:"This frame is all dark mountains. The Milky Way is the star, so give it two thirds of the frame and put it on a vertical third.",
+  s:{x:.05,y:.5,w:.45},g:{x:.19,y:.27,w:.62},
+  why:"Give the frame to whatever is more interesting. Here that's the sky, so it gets two thirds, and the peaks anchor it at the bottom."},
+ {k:"ohara",sub:["the lake",.8,.46],lead:1,focus:"l",rule:"Lead-in",t:"Pull the viewer in",b:"Use your feet at the bottom edge as a way in, and let the river carry the eye to the lake. Keep the lake whole and on a third.",
+  s:{x:.4,y:.38,w:.48},g:{x:.3,y:.29,w:.68},
+  why:"Something close at the bottom of the frame gives the viewer a way in. The river then carries the eye to the lake, which sits whole on a third."}];
+/* finale: each frame breaks exactly one rule (checked by the same rules() as the lessons) */
+const OPT=[["o","Subject dead centre"],["z","Horizon in the wrong spot"],["e","Something sliced at the edge"]];
+const Q=[["moraine",{x:.6,y:.03,w:.4},"o","The sunlit peaks sit dead centre. Slide them onto a third line."],
+ ["upper",{x:.32,y:.09,w:.4},"e","The island is cut in half at the right edge. Keep it whole or leave it out."],
+ ["tonquin",{x:.19,y:.42,w:.54},"z","The ridge splits the frame in half. Give the sky two thirds."],
+ ["upper",{x:.31,y:.01,w:.68},"z","In a reflection the waterline belongs on the middle line. Here the mirror is cut short."],
+ ["moraine",{x:.39,y:.08,w:.6},"e","The canoes are sliced along the bottom edge. Take them all in, or leave them out."]];
+let li=0,res=[],help=false,f={x:0,y:0,w:.5},won=false,touched=false,qi=0,qok=0,picked=false;
 const prog=K.progress($("prog"),L.length+1,"Step");
 const stage=$("stage"),vf=$("vf"),ph=$("ph");
 const PW=()=>PH[L[li].k][0],PHh=()=>PH[L[li].k][1];
 const fh=()=>f.w*PW()/PHh()/1.5;
 function clamp(){f.w=Math.max(.2,Math.min(f.w,1,PHh()*1.5/PW()));const h=fh();f.x=Math.max(0,Math.min(1-f.w,f.x));f.y=Math.max(0,Math.min(1-h,f.y))}
-function cover(r){const a=PW()/PHh(),t=Math.abs(r)*Math.PI/180;return Math.cos(t)+Math.sin(t)*Math.max(a,1/a)}
 function place(el,g){const h=g.w*PW()/PHh()/1.5;Object.assign(el.style,{left:g.x*100+"%",top:g.y*100+"%",width:g.w*100+"%",height:h*100+"%"})}
-function draw(){clamp();place(vf,f);ph.style.transform=`rotate(${rot}deg) scale(${cover(rot)})`;judge()}
-function judge(){const m=L[li],r=m.test(f,fh(),rot),ok=r[0]===1;
- const show=ok||touched;$("chk").innerHTML=`<div class="row ${ok?"ok":""}"><span class="c">${ok?ck:""}</span><div><b>${show?r[1]:"Your fix"}</b><small>${show?r[2]:m.rule}</small></div></div>`;
+function draw(){clamp();place(vf,f);judge()}
+function judge(){const m=L[li],R=rules(m,f,fh()),all=R.every(r=>r.ok);
+ $("chk").innerHTML=R.map(r=>{const st=touched||all?(r.ok?"ok":"no"):"";return`<div class="row ${st}"><span class="c">${st==="ok"?ck:st==="no"?xx:""}</span><div><b>${st?r.t:r.n}${r.id===m.focus?'<em class="tg">Today</em>':""}</b><small>${st?r.s:"Move the frame to check"}</small></div></div>`}).join("");
  ["h1","h2","v1","v2","hm","vm"].forEach(id=>$(id).classList.remove("on"));
- if(ok){if(m.lines==="v"){const u=(.74-f.x)/f.w;$(Math.abs(u-1/3)<Math.abs(u-2/3)?"v1":"v2").classList.add("on")}if(m.lines==="h")$(m.rot?"h2":"h2").classList.add("on");if(m.lines==="m")$("hm").classList.add("on")}
- if(ok&&!won)win()}
-function win(){won=true;const m=L[li];res[li]=!help;prog.set(li,res);vf.classList.add("lock","snapto");$("rr").disabled=true;
- if(!m.rot){f={...m.g};place(vf,f)}else{rot=0;ph.classList.remove("live");ph.style.transform="rotate(0deg) scale(1)";$("rr").value=0;$("ro").textContent="0.0°"}
- $("ghost").classList.remove("on");setTimeout(()=>vf.classList.remove("snapto"),600);K.mark(stage,true);K.buzz();$("help").hidden=true;
+ if(all){const o=R.find(r=>r.id==="o"),z=R.find(r=>r.id==="z");
+  if(near(o.u)<.075)$(Math.abs(o.u-1/3)<Math.abs(o.u-2/3)?"v1":"v2").classList.add("on");else $(Math.abs(o.v-1/3)<Math.abs(o.v-2/3)?"h1":"h2").classList.add("on");
+  if(z&&z.hv>0&&z.hv<1)$(PIC[m.k].sym?"hm":z.hv<.5?"h1":"h2").classList.add("on");
+  if(!won)win()}}
+function win(){won=true;const m=L[li];res[li]=!help;prog.set(li,res);vf.classList.add("lock");
+ $("ghost").classList.remove("on");K.mark(stage,true);K.buzz();$("help").hidden=true;
  $("out").innerHTML=`<p class="why">${m.why}</p><div class="k-row"><button type="button" class="k-btn pri" id="next">${li===L.length-1?"Final round":"Next photo"}</button></div>`}
 function load(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});
  li=i;const m=L[i];won=false;help=false;touched=false;stage.hidden=false;$("duo").hidden=true;$("chk").hidden=false;$("help").hidden=false;
  ph.src=IMG[m.k];stage.style.aspectRatio=PW()+"/"+PHh();stage.style.width=`min(100%, calc(64vh * ${PW()/PHh()}))`;
- f={x:m.s.x,y:m.s.y,w:m.s.w};rot=m.s.r||0;vf.classList.remove("lock","snapto");if(m.rot)vf.classList.add("lock");$("rot").hidden=!m.rot;$("rr").disabled=false;$("rr").value=rot;$("ro").textContent=rot.toFixed(1)+"°";
- place($("ghost"),m.g);$("ghost").classList.remove("on");$("gh").textContent=m.rot?"Show me":"Show me the frame";
- $("rule").textContent=m.rule;$("ttl").textContent=m.t;$("brief").textContent=m.b;$("out").innerHTML="";$("foot").textContent=m.rot?"Drag the slider to level the horizon.":"Drag the frame to move it. Drag the corner to resize.";
+ f={x:m.s.x,y:m.s.y,w:m.s.w};vf.classList.remove("lock");
+ place($("ghost"),m.g);$("ghost").classList.remove("on");$("gh").textContent="Show me a frame";
+ $("rule").textContent=m.rule;$("ttl").textContent=m.t;$("brief").textContent=m.b;$("out").innerHTML="";$("foot").textContent="Drag the frame to move it. Drag the corner to resize. Every check has to pass.";
  prog.set(i,res);draw()}
 /* drag + resize */
 let d=null,raf=0;
 function pt(e){const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
-vf.addEventListener("pointerdown",e=>{if(won||L[li].rot)return;const[x,y]=pt(e);d={rz:!!e.target.closest("#rz"),x,y,f:{...f}};vf.setPointerCapture(e.pointerId);vf.classList.add("drag");e.preventDefault()});
+vf.addEventListener("pointerdown",e=>{if(won)return;const[x,y]=pt(e);d={rz:!!e.target.closest("#rz"),x,y,f:{...f}};vf.setPointerCapture(e.pointerId);vf.classList.add("drag");e.preventDefault()});
 vf.addEventListener("pointermove",e=>{if(!d)return;touched=true;const[x,y]=pt(e);
  if(d.rz){const ar=PW()/PHh()/1.5,byX=d.f.w+(x-d.x),byY=(d.f.w*ar+(y-d.y))/ar;f.x=d.f.x;f.y=d.f.y;f.w=Math.min(Math.max(byX,byY),1-f.x,(1-f.y)/ar)}
  else{f.x=d.f.x+x-d.x;f.y=d.f.y+y-d.y}
  if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})});
 const up=()=>{d=null;vf.classList.remove("drag")};vf.addEventListener("pointerup",up);vf.addEventListener("pointercancel",up);vf.addEventListener("lostpointercapture",up);
-document.addEventListener("keydown",e=>{const k={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[e.key];if(k&&!won&&!L[li].rot&&!stage.hidden){touched=true;f.x+=k[0];f.y+=k[1];draw();e.preventDefault()}});
-$("rr").addEventListener("input",e=>{touched=true;rot=+e.target.value;ph.classList.add("live");$("ro").textContent=rot.toFixed(1)+"°";draw()});
-$("gh").addEventListener("click",()=>{help=true;const m=L[li];if(m.rot){K.hint(stage,rot>0?"Drag the slider left, toward 0°":"Drag the slider right, toward 0°");setTimeout(()=>K.hint(stage,""),2400);return}$("ghost").classList.toggle("on")});
+document.addEventListener("keydown",e=>{const k={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[e.key];if(k&&!won&&!stage.hidden){touched=true;f.x+=k[0];f.y+=k[1];draw();e.preventDefault()}});
+$("gh").addEventListener("click",()=>{help=true;$("ghost").classList.toggle("on")});
 $("out").addEventListener("click",e=>{const id=e.target.id;if(id==="next"){li<L.length-1?load(li+1):quiz(0)}if(id==="qn"){qi<Q.length-1?quiz(qi+1):finish()}});
-/* finale */
-function crop(k,g,cv){const W=PH[k][0],H=PH[k][1],h=g.w*W/H/1.5,c=cv.getContext("2d"),im=new Image();cv.width=480;cv.height=320;im.onload=()=>c.drawImage(im,g.x*W,g.y*H,g.w*W,h*H,0,0,480,320);im.src=IMG[k]}
+/* finale: spot the mistake */
+function crop(k,g,cv){const W=PH[k][0],H=PH[k][1],h=g.w*W/H/1.5,c=cv.getContext("2d"),im=new Image();cv.width=960;cv.height=640;im.onload=()=>c.drawImage(im,g.x*W,g.y*H,g.w*W,h*H,0,0,960,640);im.src=IMG[k]}
 function quiz(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});
- qi=i;if(i===0)qok=0;picked=false;prog.set(L.length,res);stage.hidden=true;$("duo").hidden=false;$("rot").hidden=true;$("chk").hidden=true;$("help").hidden=true;
- const q=Q[i],good=SIDE[i],A=good?q[1]:q[2],B=good?q[2]:q[1];
- $("duo").innerHTML=[A,B].map((g,j)=>`<button type="button" data-s="${j}" aria-label="Photo ${j?"B":"A"}"><canvas></canvas><span class="lb">${j?"B":"A"}</span></button>`).join("");
- const cs=$("duo").querySelectorAll("canvas");crop(q[0],A,cs[0]);crop(q[0],B,cs[1]);
- $("rule").textContent="Final round";$("ttl").textContent="Which would you hang?";$("brief").innerHTML=`<span class="fin-n">${i+1} of ${Q.length}</span> · Trust your gut, then see why.`;$("out").innerHTML="";$("foot").textContent="Tap the stronger photo.";}
-$("duo").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(!b||picked)return;picked=true;const good=SIDE[qi],right=+b.dataset.s===good;if(right)qok++;
- const bs=[...$("duo").children];bs.forEach((x,j)=>{if(j===good){x.classList.add("ok");x.insertAdjacentHTML("beforeend",`<span class="mk" style="background:var(--acc)">${ck}</span>`)}else if(x===b){x.classList.add("bad");x.insertAdjacentHTML("beforeend",`<span class="mk" style="background:var(--bad)">${xx}</span>`)}else x.classList.add("dim")});
- K.buzz();$("out").innerHTML=`${K.resHtml(right,right?"Good eye":"Not quite",Q[qi][3])}<div class="k-row"><button type="button" class="k-btn pri" id="qn">${qi===Q.length-1?"Finish":"Next pair"}</button></div>`});
+ qi=i;if(i===0)qok=0;picked=false;prog.set(L.length,res);stage.hidden=true;$("duo").hidden=false;$("chk").hidden=false;$("help").hidden=true;
+ $("duo").innerHTML=`<div class="qimg"><canvas></canvas></div>`;crop(Q[i][0],Q[i][1],$("duo").querySelector("canvas"));
+ $("chk").innerHTML=OPT.map(o=>`<button type="button" class="row opt" data-o="${o[0]}"><span class="c"></span><div><b>${o[1]}</b></div></button>`).join("");
+ $("rule").textContent="Final round";$("ttl").textContent="Spot the mistake";$("brief").innerHTML=`<span class="fin-n">${i+1} of ${Q.length}</span> · Each frame breaks one rule. Which one?`;$("out").innerHTML="";$("foot").textContent="Tap the rule this frame breaks.";}
+$("chk").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b||picked)return;picked=true;const q=Q[qi],right=b.dataset.o===q[2];if(right)qok++;
+ $("chk").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.o===q[2]){x.classList.add("ok");x.querySelector(".c").innerHTML=ck}else if(x===b){x.classList.add("no");x.querySelector(".c").innerHTML=xx}else x.classList.add("dim")});
+ K.buzz();$("out").innerHTML=`${K.resHtml(right,right?"Good eye":"Not quite",q[3])}<div class="k-row"><button type="button" class="k-btn pri" id="qn">${qi===Q.length-1?"Finish":"Next frame"}</button></div>`});
 function finish(){prog.set(L.length+1,res);const n=res.filter(Boolean).length;
- K.done({title:qok===Q.length&&n===L.length?"A composer's eye":"Composition, sorted",line:"Thirds, clean edges, a level horizon, room for the subject and a way in. Check them before you press the shutter.",stats:[["Fixed alone",n+"/"+L.length],["Final round",qok+"/"+Q.length]],again:()=>{res=[];load(0)}})}
+ K.done({title:qok===Q.length&&n===L.length?"A composer's eye":"Composition, sorted",line:"Subject on a third, horizon off the middle, clean edges and a way in. Check them all before you press the shutter.",stats:[["Fixed alone",n+"/"+L.length],["Mistakes spotted",qok+"/"+Q.length]],again:()=>{res=[];load(0)}})}
 window.__ffset=(x,y,w)=>{if(won)return;touched=true;f={x,y,w};draw()};
 load(0);
 window.__rp=K.pair(document.querySelector(".main"),$("left"),$("panel"));
