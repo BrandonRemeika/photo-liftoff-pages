@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
-.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
@@ -127,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .row.ok .c svg{stroke-dashoffset:0}
 .out:empty{display:none}.out{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 8px var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Perspective Lab<small>Day 5: Explore perspective</small></h1><div class="k-prog" id="prog"></div></div>
@@ -195,11 +195,11 @@ const FL=[14,16,18,20,24,28,35,50,70,85,100,135,200,300,400];
 const f2s=f=>{let b=0;FL.forEach((v,i)=>{if(Math.abs(Math.log(v/f))<Math.abs(Math.log(FL[b]/f)))b=i});return b},s2f=s=>FL[s];
 const D50=8;/* metres from the person at 50mm in walk mode */
 const M=[
- {t:"Show the whole place",d:"Fit the person and the whole valley in one frame.",s:{f:100,m:"walk"},c:[["Wide lens (24mm or wider)",v=>v.f<=24],["Walked in to keep them the same size",v=>v.m==="walk"]]},
- {t:"Make the mountains huge",d:"Make the peaks tower right behind the person.",s:{f:24,m:"walk"},c:[["Long lens (200mm or more)",v=>v.f>=200],["Walked back to keep them the same size",v=>v.m==="walk"]]},
+ {t:"Show the whole place",d:"Fit the person and the whole valley in one frame.",s:{f:100,m:"walk"},c:[["Wide lens (24mm or wider)",v=>v.f<=24],["Walked in to keep them the same size",v=>v.m==="walk"&&v.f<=24]]},
+ {t:"Make the mountains huge",d:"Make the peaks tower right behind the person.",s:{f:24,m:"walk"},c:[["Long lens (200mm or more)",v=>v.f>=200],["Walked back to keep them the same size",v=>v.m==="walk"&&v.f>=200]]},
  {t:"A natural portrait",d:"The range most portrait photographers use.",s:{f:16,m:"walk"},c:[["Between 50mm and 100mm",v=>v.f>=50&&v.f<=100]]},
  {t:"Zoom isn't walking",d:"Zoom to 200mm without moving. Do the mountains grow behind them?",s:{f:35,m:"walk"},c:[["Zoom from here",v=>v.m==="zoom"],["200mm or more",v=>v.f>=200]],after:"The mountains didn't grow next to the person. Only your feet change that."},
- {t:"Hide the messy background",d:"Shrink the background to a small, clean slice.",s:{f:20,m:"walk"},c:[["Long lens (135mm or more)",v=>v.f>=135],["Walked back to keep them the same size",v=>v.m==="walk"]]}];
+ {t:"Hide the messy background",d:"Shrink the background to a small, clean slice.",s:{f:20,m:"walk"},c:[["Long lens (135mm or more)",v=>v.f>=135],["Walked back to keep them the same size",v=>v.m==="walk"&&v.f>=135]]}];
 let mi=0,res=[],V={f:50,m:"walk",zd:D50,yaw:0,pitch:0};
 const prog=K.progress($("prog"),M.length,"Mission");
 /* ---------- scene ---------- */
@@ -289,7 +289,7 @@ function look(){const f=V.f,d=dist(),mag=(f/50).toFixed(1);let t;
 let won=false;
 function rows(){const m=M[mi];$("chk").innerHTML=m.c.map(c=>`<div class="row"><span class="c">${ck}</span>${c[0]}</div>`).join("")}
 function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forEach((el,i)=>el.classList.toggle("ok",r[i]));const all=r.every(Boolean);
- if(all&&!won){won=true;if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
+ if(all&&!won){won=true;$("f").disabled=true;[...$("mode").children].forEach(x=>x.disabled=true);if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
   $("out").innerHTML=K.resHtml(true,"Got it",m.after||"Every box ticked.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}
  if(!all&&won){won=false;$("out").innerHTML=""}}
 function upd(){render();look();check()}
@@ -301,7 +301,7 @@ stg.addEventListener("pointerdown",e=>{if(!ok3)return;pd={x:e.clientX,y:e.client
 stg.addEventListener("pointermove",e=>{if(!pd)return;const r=stg.getBoundingClientRect(),v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*r.width/r.height);V.yaw=pd.yaw+(e.clientX-pd.x)/r.width*h;V.pitch=pd.pitch+(e.clientY-pd.y)/r.height*v;clampPan();if(!praf)praf=requestAnimationFrame(()=>{praf=0;render()})});
 const pend=()=>{pd=null;stg.classList.remove("drag")};stg.addEventListener("pointerup",pend);stg.addEventListener("pointercancel",pend);
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m==="zoom"&&V.m!=="zoom"){V.zd=dist();V.zf=V.f}V.m=b.dataset.m;[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd()});
-function load(i){mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;
+function load(i){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;$("f").disabled=false;[...$("mode").children].forEach(x=>x.disabled=false);
  $("mt").textContent=m.t;$("md").textContent=m.d;$("f").value=f2s(V.f);[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===V.m));$("out").innerHTML="";rows();prog.set(mi,res);upd()}
 $("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
 function finish(){prog.set(M.length,res);K.done({title:"Perspective, sorted",line:"Zooming only crops. To change how big the background looks, change lens and move your feet.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}

@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
-.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
@@ -104,6 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .ref img{display:block;width:100%}
 .ref span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:650;color:#fff;background:rgba(28,28,30,.55);padding:2px 7px;border-radius:999px}
 .stage.cmp .ref,.stage.cmp .tag.you{opacity:0}
+.scc{display:none;font-style:normal}.tag.you.won{background:var(--acc,#f26b1d)}
 .tag.tg{opacity:0}.stage.cmp .tag.tg{opacity:1}
 .panel{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
 .meter{display:flex;align-items:center;gap:14px}
@@ -131,12 +132,13 @@ input.tint{--tr:linear-gradient(90deg,#a9c9a0,#d8d8dd 50%,#cfa8cd)}
 .acts{display:flex;gap:8px}
 .acts .k-btn{flex:1;min-height:42px;font-size:15px}
 .note{font-size:13.5px;color:var(--mut);min-height:20px;margin:-4px 0 0}
-@media (max-width:860px){.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5}.panel{padding:14px 16px;gap:10px}.sl{grid-template-columns:78px 1fr 42px;padding:1px 6px}.meter svg{width:48px;height:48px}.meter b{font-size:22px}.k-segs i{width:14px}.app{gap:10px}}
+@media (max-width:860px){.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 8px var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:10px}.sl{grid-template-columns:78px 1fr 42px;padding:1px 6px}.meter svg{width:48px;height:48px}.scc{display:inline}.meter b{font-size:22px}.k-segs i{width:14px}.app{gap:10px}}
+.sl input:disabled{opacity:.55;cursor:default}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Edit Match<small>Day 6: Improve it in the edit</small></h1><div class="k-prog" id="prog"></div></div>
 <div class="main">
- <div class="k-stage stage" id="stage"><canvas id="cv"></canvas><img class="full" id="full" alt="The target edit"><span class="tag you">Your edit</span><span class="tag tg">Target</span>
+ <div class="k-stage stage" id="stage"><canvas id="cv"></canvas><img class="full" id="full" alt="The target edit"><span class="tag you">Your edit<i class="scc" id="scc"></i></span><span class="tag tg">Target</span>
   <div class="ref" id="ref" title="Hold to compare"><img id="refimg" alt="Target edit"><span>Target</span></div></div>
  <div class="k-card panel" id="panel">
   <div class="meter" id="meter"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="26"/><circle class="fg" id="fg" cx="31" cy="31" r="26" style="stroke-dashoffset:163.4"/></svg><div><b id="pc">0%</b><span id="pl">Match the target photo</span></div></div>
@@ -218,7 +220,7 @@ function grab(im,w,h){const c=document.createElement("canvas");c.width=w;c.heigh
 function diff(p){apply(small,sOut,luts(p));const a=sOut.data,b=smallT.data;let s=0;for(let i=0;i<a.length;i+=4)s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return s/(a.length/4*3)}
 const pct=d=>Math.max(0,Math.min(100,100*(1-Math.max(0,d-dres)/Math.max(1,d0-dres))));
 function zero(){return{t:0,m:0,e:0,h:0,s:0,w:0,b:0}}
-async function scene(){const k=SC[si];solved=false;helped=false;P=zero();
+async function scene(){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});const k=SC[si];solved=false;helped=false;P=zero();
  const [pi,ti]=await Promise.all([load(IMG["prob_"+k]),load(IMG["tgt_"+k])]);if(SC[si]!==k)return;
  cv.width=pi.naturalWidth;cv.height=pi.naturalHeight;big=grab(pi,cv.width,cv.height);out=new ImageData(cv.width,cv.height);
  const sw=160,sh=Math.round(160*cv.height/cv.width);small=grab(pi,sw,sh);smallT=grab(ti,sw,sh);sOut=new ImageData(sw,sh);
@@ -229,11 +231,11 @@ function build(){const row=s=>`<div class="sl" data-k="${s[0]}"><label for="r_${
 function fmt(k,v){return k==="e"?(v>0?"+":"")+(+v).toFixed(2):(v>0?"+":"")+Math.round(v)}
 function show(k){$("o_"+k).textContent=fmt(k,P[k]);$("r_"+k).value=P[k]}
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;apply(big,out,luts(P));cx.putImageData(out,0,0);score()})}
-function score(){const p=Math.round(pct(diff(P)));$("pc").textContent=p+"%";$("fg").style.strokeDashoffset=163.4*(1-p/100);
+function score(){const p=Math.round(pct(diff(P)));$("pc").textContent=p+"%";$("scc").textContent=" · "+p+"%";document.querySelector(".tag.you").classList.toggle("won",p>=95);$("fg").style.strokeDashoffset=163.4*(1-p/100);
  const m=$("meter");m.classList.toggle("win",p>=95);
  if(!solved)$("pl").textContent=p>=95?"Matched":p>=85?"So close":p>=60?"Getting there":"Match the target photo";
  if(p>=95&&!solved)win()}
-function win(){solved=true;res[si]=!helped;prog.set(si,res);K.mark($("stage"),true);document.querySelectorAll(".sl").forEach(r=>r.classList.remove("hl"));
+function win(){solved=true;document.querySelectorAll(".sl input").forEach(i=>i.disabled=true);res[si]=!helped;prog.set(si,res);K.mark($("stage"),true);document.querySelectorAll(".sl").forEach(r=>r.classList.remove("hl"));
  $("pl").textContent=helped?"Matched with help":"Matched";note("");acts()}
 function acts(){const last=si===SC.length-1;$("acts").innerHTML=solved?`<button type="button" class="k-btn pri" id="next">${last?"Finish":"Next photo"}</button>`:`<button type="button" class="k-btn" id="hint">Hint</button><button type="button" class="k-btn" id="show">Show me</button>`}
 function note(t){$("note").textContent=t}
@@ -242,8 +244,8 @@ $("panel").addEventListener("dblclick",e=>{const r=e.target.closest(".sl");if(!r
 $("acts").addEventListener("click",e=>{const id=e.target.id;
  if(id==="next"){if(si===SC.length-1)finish();else{si++;scene()}}
  if(id==="hint")hint();if(id==="show")showMe()});
-function hint(){helped=true;hints[si]=(hints[si]||0)+1;const base=diff(P);let best=null;
- for(const k of ORDER){const s=SL.find(x=>x[0]===k),st=k==="e"?.25:12;for(const dir of[1,-1]){const q={...P};q[k]=Math.max(s[2],Math.min(s[3],q[k]+dir*st));const g=base-diff(q);if(g>(d0-dres)*.03&&(!best||ORDER.indexOf(k)<ORDER.indexOf(best.k)&&g>best.g*.5||g>best.g*2))best={k,dir,g}}}
+function hint(){helped=true;hints[si]=(hints[si]||0)+1;const a=ANS[SC[si]].ans,base=diff(P);let best=null;
+ for(const k of ORDER){const s=SL.find(x=>x[0]===k),st=k==="e"?.25:12,gap=a[k]-P[k];if(Math.abs(gap)<(k==="e"?.15:8))continue;const dir=Math.sign(gap);const q={...P};q[k]=Math.max(s[2],Math.min(s[3],q[k]+dir*Math.min(Math.abs(gap),st)));const g=base-diff(q);if(g>0){best={k,dir,g};break}}
  document.querySelectorAll(".sl").forEach(r=>r.classList.toggle("hl",best&&r.dataset.k===best.k));
  if(best){const nm=SL.find(x=>x[0]===best.k)[1];note(`Try ${nm} ${best.k==="t"?(best.dir>0?"warmer":"cooler"):best.k==="m"?(best.dir>0?"toward magenta":"toward green"):(best.dir>0?"up":"down")}.`)}else note("Small tweaks now. Hold the photo to compare.")}
 function showMe(){helped=true;const a=ANS[SC[si]].ans,from={...P},t0=performance.now(),D=900;

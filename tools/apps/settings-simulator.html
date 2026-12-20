@@ -289,9 +289,11 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font
 .pls-win button:hover{background:#f2f2f7}
 .pls-win svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:600px){.pls-win button{padding:0 10px}.pls-win span{display:none}}
-.pls.emb.app .pls-card{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.pls.emb.app .pls-card{padding-top:max(14px,calc((100svh - 640px) / 2))}
 .pls.emb.app .pls-v1,.pls.emb.app .pls-v2,.pls.emb.app .pls-v3{margin:0;padding-bottom:0}
 .pls-ec{display:none!important}
+/* embedded: photo + panel exactly fill the 1200px frame, so their edges line up with the header */
+.pls.emb .pls-app3{--sh:min(calc(100svh - 120px),calc((min(100vw,1200px) - 48px - 376px) / 1.5),620px)}
 
 </style></head><body>
 <div class="wrap">
@@ -439,7 +441,7 @@ function mount(root){
  var coach=el("div","pls-coach",'<h3></h3><p></p>');
  coach.setAttribute("aria-live","polite");panel.appendChild(coach);
  var act=el("div","pls-act",'<button type="button" class="pls-btn sec pls-pick">Show me</button><button type="button" class="pls-btn sec pls-reset">Reset</button><button type="button" class="pls-btn sec pls-sheet">Cheat sheet</button><div class="pls-winb"><button type="button" class="pls-btn pri pls-again">Play again, new light</button><button type="button" class="pls-btn sec pls-next">Next photo</button></div>');panel.appendChild(act);
- root.__pls={st:st,update:update,win:function(){showMe();moves=3;update()},info:function(){return {lightOff:lightOff,bias:bias,round:round,moves:moves}}};
+ root.__pls={st:st,update:update,win:function(){showMe();picked=false;moves=3;update()},info:function(){return {lightOff:lightOff,bias:bias,round:round,moves:moves}}};
  act.querySelector(".pls-pick").addEventListener("click",function(){showMe();picked=true;roundMsg=null;update()});
  act.querySelector(".pls-reset").addEventListener("click",function(){var lo=lightOff;newRound(false);lightOff=lo;update()});
  act.querySelector(".pls-sheet").addEventListener("click",function(e){openPop('<a class="pls-dl" href="'+base+'photo-liftoff-camera-settings-cheat-sheet.pdf" target="_blank" rel="noopener" download>'+ICO.dl+'Download PDF</a>'+SHEET,e.currentTarget)});
@@ -473,7 +475,7 @@ function mount(root){
     roundMsg=["Round "+round+". Tricky light.",sc.trick.m+(st.m==="M"?" Trust the photo, not the meter.":" Use the ± next to Auto to fix it.")]}
    else{bias=0;if(st.m==="M"||lo===null){var opts=[-2,-1,1,2].filter(function(o){return o!==lightOff});lightOff=opts[Math.floor(Math.random()*opts.length)]}else lightOff=lo;
     roundMsg=["Round "+round+". "+(toM?"Now try Manual.":"The light changed."),(toM?"Auto can't judge the night sky, so night shooters use Manual. ":"")+"It's "+(Math.abs(lightOff)>1?"a lot ":"")+(lightOff>0?"brighter":"darker")+" now. "+(st.m==="M"?"Same goal: "+sc.goal.toLowerCase():"The camera follows, but what it picks won't work anymore.")]}
-   if(verdicts(sc,sim(lightOff,bias,comp,st.ti,st.fi,st.ii)).good){apply(sc.start);st.m=toM?"M":m}}
+   if(verdicts(sc,sim(lightOff,bias,comp,st.ti,st.fi,st.ii)).good){apply(sc.start);st.m=toM?"M":m;if(st.m!=="M"&&roundMsg)roundMsg[1]=roundMsg[1].replace("The camera follows, but what it picks won't work anymore.","Your settings are back at the start. Get it right again in this light.")}}
   else{round=1;roundMsg=null;lightOff=0;bias=0}}
  function saveWin(){var p=prog[st.scene]||{};p.prev=p.best||0;p.isBest=round===1&&(!p.best||moves<p.best);if(round===1)p.best=p.best?Math.min(p.best,moves):moves;else p.best=p.best||0;p.rounds=Math.max(p.rounds||1,round);p.modes=p.modes||{};p.modes[st.m]=1;prog[st.scene]=p;var r={best:p.best,prev:p.prev,isBest:p.isBest};delete p.prev;delete p.isBest;try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}return r}
  function paintProgress(){var done=ORDER.filter(function(k){return prog[k]}).length;
@@ -514,7 +516,7 @@ function mount(root){
   if(best){st.ti=best[0];st.fi=best[1];st.ii=best[2]}}
  function okAt(lo,ti,fi,ii){var V=verdicts(SC[st.scene],sim(lo,0,0,ti,fi,ii),true);return V.good}
  /* darkest-useful light for A/S: your winning settings fail, but raising ISO (6400 max) can save it */
- function hardLight(){var c=[];for(var d=-1;d>=-7;d--){if(okAt(d,st.ti,st.fi,st.ii))continue;
+ function hardLight(){var c=[];for(var d=-1;d>=-4;d--){if(okAt(d,st.ti,st.fi,st.ii))continue;
    var fix=false;for(var k=st.ii+1;k<=6&&!fix;k++)for(var j=0;j<F.length&&!fix;j++)for(var q=0;q<T.length&&!fix;q++){if(okAt(d,q,j,k))fix=true;if(st.m==="A")break}
    if(fix)c.push(d);if(c.length===2)break}
   return c.length?c[Math.floor(Math.random()*c.length)]:null}

@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
-.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
@@ -220,8 +220,8 @@ const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>',x
 /* scene notes: subjects [name,x,y,weight], horizon y, boxes that shouldn't be cut [name,x0,y0,x1,y1] (fractions of the photo) */
 const SC=[
  {k:"moraine",t:"Canoes at sunrise",w:1600,h:898,sub:[["the canoes",.74,.78,2],["the sunlit peaks",.8,.26,2],["the big peak",.53,.14,1]],hz:.675,box:[["the canoes",.46,.72,.86,.87],["the sunlit peaks",.73,.19,.88,.33]]},
- {k:"upper",sym:1,t:"Mountain reflection",w:1600,h:1066,sub:[["the peak",.41,.2,2],["the island",.71,.43,1],["the reflection",.41,.8,1]],hz:.5,box:[["the peak",.13,.15,.67,.5],["the island",.47,.35,.92,.5]]},
- {k:"tonquin",t:"Milky Way",w:1600,h:1066,sub:[["the Milky Way",.56,.38,2],["the tallest peaks",.44,.66,1]],hz:.69,box:[["the tallest peaks",.37,.62,.52,.73]]},
+ {k:"upper",sym:1,t:"Mountain reflection",w:1600,h:1066,sub:[["the peak",.41,.2,2],["the island",.71,.43,2],["the reflection",.41,.8,1]],hz:.5,box:[["the peak",.3,.13,.52,.32],["the island",.47,.35,.92,.5]]},
+ {k:"tonquin",ground:1,t:"Milky Way",w:1600,h:1066,sub:[["the Milky Way",.56,.38,2],["the tallest peaks",.44,.66,1]],hz:.69,box:[["the tallest peaks",.37,.62,.52,.73]]},
  {k:"ohara",t:"Feet over the lake",w:1600,h:1067,sub:[["your feet",.52,.74,2],["the lake",.8,.46,1],["the far peak",.6,.12,1]],hz:null,box:[["the far peak",.53,.07,.68,.22],["the lake",.62,.37,.995,.55]]}];
 window.TIPS={s:["One clear subject","Every good photo is about something. If you can't name it in two words, the frame is too busy or too empty."],o:["On a third","Put the main subject on a third line, where the orange lines light up. The exception is symmetry: a mirror reflection can sit dead centre."],z:["Horizon","A horizon through the middle splits the photo in two. Put it on a third line: top third for more foreground, bottom third for more sky. Mirror reflections are the exception."],e:["Clean edges","Scan all four edges before you press. Nothing important should be sliced in half."],ar:["Frame shape","3:2 is your camera's shape. 4:5 is the Instagram portrait crop. 1:1 is square. Try each: the same scene can work very differently."]};
 const NAME={s:"Clear subject",o:"Subject on a third",z:"Horizon off the middle",e:"Clean edges"};
@@ -234,15 +234,15 @@ const fh=()=>f.w*ratio()/ar;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const done=k=>(good[k]||[]).length>=3;
 function clamp(){f.w=Math.min(Math.max(f.w,.18),Math.min(1,ar/ratio()));const h=fh();f.x=Math.min(Math.max(f.x,0),1-f.w);f.y=Math.min(Math.max(f.y,0),1-h)}
-function draw(){clamp();Object.assign(vf.style,{left:f.x*100+"%",top:f.y*100+"%",width:f.w*100+"%",height:fh()*100+"%"});judge()}
+function draw(){clamp();if(hT){clearTimeout(hT);hT=0;K.hint(stage,"")}Object.assign(vf.style,{left:f.x*100+"%",top:f.y*100+"%",width:f.w*100+"%",height:fh()*100+"%"});judge()}
 
 /* the four checks, live */
-let last=null,lastH="";
+let last=null,lastH="",hT=0;
 function judge(){const s=cur(),h=fh();
  const inF=p=>p[1]>=f.x&&p[1]<=f.x+f.w&&p[2]>=f.y&&p[2]<=f.y+h;
  const main=s.sub.filter(inF).sort((a,b)=>b[3]-a[3])[0];
  const r={};
- r.s=!main?[0,"Nothing to look at yet"]:[1,`It's about ${main[0]}`];
+ r.s=!main?[0,"Nothing to look at yet"]:f.w<.3?[0,"Too tight: show more of the scene"]:s.ground&&f.y+h<s.hz+.04?[0,"Add some land to anchor the sky"]:main[3]<2?[0,`${cap(main[0])} is too small to carry it`]:[1,`It's about ${main[0]}`];
  const L={h1:0,h2:0,v1:0,v2:0,hm:0,vm:0};let pp=null;
  if(main){const u=(main[1]-f.x)/f.w,v=(main[2]-f.y)/h,c=Math.abs(u-.5)<.07&&(s.sym||Math.abs(v-.5)<.11);
   const ou=[1/3,2/3].findIndex(t=>Math.abs(u-t)<.09),ov=[1/3,2/3].findIndex(t=>Math.abs(v-t)<.09);
@@ -288,7 +288,7 @@ function shoot(){const s=cur();if(done(s.k))return;const sn=$("snap");sn.classLi
  G.push({f:fr,img:crop()});store.set("good",good);K.mark(stage,true);K.hint(stage,"");
  rollDraw();strip();judge();
  if(done(s.k))sceneDone()}
-let hT;
+
 function sceneDone(){const all=SC.every(x=>done(x.k)),last=SC.findIndex(x=>!done(x.k));
  prog.set(si,res());
  $("out").innerHTML=K.resHtml(true,"Scene done","Three strong frames from one photo.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${all?"Finish":"Next photo"}</button></div>`;
@@ -298,7 +298,7 @@ $("sht").addEventListener("click",shoot);
 function rollDraw(){const G=good[cur().k]||[];$("roll").innerHTML=Array.from({length:3},(_,i)=>G[i]?`<div><img src="${G[i].img}" alt="Frame ${i+1}"><span>${ck}</span></div>`:"<div></div>").join("");
  $("rlab").textContent=`${G.length} of 3 strong frames`}
 function strip(){$("strip").innerHTML=SC.map((s,i)=>{const n=(good[s.k]||[]).length;return `<button type="button" data-i="${i}" class="${n>=3?"dn":""}" aria-pressed="${i===si}" aria-label="${s.t}"><img src="${IMG[s.k]}" alt="">${n>=3?`<span class="ck">${ck}</span>`:n?`<span class="pc">${n} of 3</span>`:""}</button>`}).join("")}
-function load(i){si=i;store.set("scene",si);const s=cur();ph.src=IMG[s.k];stage.style.aspectRatio=s.w+"/"+s.h;stage.style.width=`min(100%, calc(64vh * ${s.w/s.h}))`;
+function load(i){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});si=i;store.set("scene",si);const s=cur();ph.src=IMG[s.k];stage.style.aspectRatio=s.w+"/"+s.h;stage.style.width=`min(100%, calc(64vh * ${s.w/s.h}))`;
  f={x:.2,y:.2,w:.5};tries=0;$("ttl").textContent=s.t;$("out").innerHTML="";$("sht").disabled=false;K.hint(stage,"");
  draw();rollDraw();strip();prog.set(si,res());if(done(s.k))sceneDone()}
 $("strip").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(+b.dataset.i)});

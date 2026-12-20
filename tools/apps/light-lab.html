@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
-.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .k-top .k-btn{min-height:36px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh1)}
@@ -136,7 +136,7 @@ input.wb{--tr:linear-gradient(90deg,#e8b77a,#d8d8dd 45%,#9db6d6)}
 .times span{font-size:15px;white-space:nowrap;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .sub{margin:0;font-size:13.5px;color:var(--mut)}
 [hidden]{display:none!important}
-@media(max-width:860px){.chips i{display:none}.chips button{font-size:12px;padding:0 4px}.k-top .k-btn{min-height:32px;font-size:13px}.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5}.panel{padding:14px 16px;gap:10px}.k-segs i{width:14px}.app{gap:10px}.k-top{flex-wrap:wrap}}
+@media(max-width:860px){.chips i{display:none}.chips button{font-size:12px;padding:0 4px}.k-top .k-btn{min-height:32px;font-size:13px}.main{grid-template-columns:1fr}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 8px var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:10px}.k-segs i{width:14px}.app{gap:10px}.k-top{flex-wrap:wrap}}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Light Lab<small>Day 3: Adapt to the light</small></h1><div class="k-prog" id="prog"></div><button type="button" class="k-btn" id="tl">Tonight's light</button></div>
@@ -247,14 +247,31 @@ function build(){if(!window.THREE){$("ld").textContent="This needs a connection 
  const ctex=new THREE.CanvasTexture(cs);CS=[];[[-1.1,.55,1.5,1.25,.55],[.2,-.45,.95,.95,.6],[1.3,.2,.62,.62,.75]].forEach(([x,z,w,d,o])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:ctex,transparent:true,depthWrite:false,opacity:o}));m.rotation.x=-Math.PI/2;m.position.set(x,.004,z);m.renderOrder=1;m.userData.o=o;S.add(m);CS.push(m)});
  hemi=new THREE.HemisphereLight(0xffffff,0x9a938a,.3);S.add(hemi);fill=new THREE.AmbientLight(0xffffff,.08);S.add(fill);
  RIM.value=new THREE.Color(0,0,0);ok3=true;new ResizeObserver(size).observe(st);size()}
-function size(){if(!ok3)return;const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();render()}
-let rq=0;function render(){if(!ok3||rq)return;rq=requestAnimationFrame(()=>{rq=0;const az=V.az*Math.PI/180,el=V.el*Math.PI/180,d=14,s=V.so/100;
- const q=Math.max(0,s-.2)/.8,sp=q*q*.42,ej=.25+.75*Math.min(1,el/.6);SUNS.forEach((l,i)=>{const t=i/NS*Math.PI*2,r=i?Math.sqrt((i+.5)/NS):0,a2=az+Math.cos(t)*r*sp*1.4,e2=Math.max(.03,el+Math.sin(t)*r*sp*ej);
+/* soft shadows the way a real window or cloud makes them: each frame samples a fresh spread of points across the light
+   and frames are averaged (progressive accumulation), so penumbras blend smoothly instead of showing copies */
+let RT=[],QS=null,QC=null,QM=null,DM=null,acc=0,fr=0,lastPx=null;const NMAX=40;
+function mkRT(w,h){const t=R.capabilities.isWebGL2||R.extensions.has("OES_texture_half_float")?THREE.HalfFloatType:THREE.UnsignedByteType;
+ return new THREE.WebGLRenderTarget(w,h,{type:t,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:true})}
+function size(){if(!ok3)return;const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();
+ const pr=R.getPixelRatio(),W=Math.max(1,Math.round(w*pr)),H=Math.max(1,Math.round(h*pr));
+ if(!QS){QS=new THREE.Scene();QC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);QM=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
+  DM=new THREE.MeshBasicMaterial({depthTest:false,depthWrite:false});QS.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),QM))}
+ RT.forEach(r=>r.dispose());RT=[mkRT(W,H),mkRT(W,H)];DM.map=RT[1].texture;DM.needsUpdate=true;lastPx=[W,H];acc=0;render()}
+let rq=0,moving=false;
+function render(){if(!ok3)return;acc=Math.min(acc,moving?2:0);if(!rq)rq=requestAnimationFrame(step)}
+function step(){rq=0;if(!ok3)return;const az=V.az*Math.PI/180,el=V.el*Math.PI/180,d=14,s=V.so/100;fr++;
+ const q=Math.max(0,s-.2)/.8,sp=q*q*.42,ej=.25+.75*Math.min(1,el/.6),j1=acc?Math.random():.5,j2=acc?Math.random():.5,rot=acc?Math.random()*Math.PI*2:0;
+ SUNS.forEach((l,i)=>{const t=(i+j1)/NS*Math.PI*2+rot,r=Math.sqrt((i+j2)/NS),a2=az+Math.cos(t)*r*sp*1.4,e2=Math.max(.08,el+Math.sin(t)*r*sp*ej);
   l.position.set(Math.sin(a2)*Math.cos(e2)*d,Math.sin(e2)*d,Math.cos(a2)*Math.cos(e2)*d)});
  const col=cast(V.lk,V.wb);SUNS.forEach(l=>{l.color.setRGB(...col);l.intensity=2.7*(1-s*.45)/NS});hemi.color.setRGB(...col);fill.color.setRGB(...col);
  const bk=Math.max(0,-Math.cos(az)),rk=bk*bk*(1-s)*Math.max(0,1-el/.6)*3.2;RIM.value.setRGB(col[0]*rk,col[1]*rk,col[2]*rk);hemi.intensity=.16+s*.42;fill.intensity=.04+s*.1;
  CS.forEach(m=>m.material.opacity=m.userData.o*(.55+s*.6));
- R.render(S,C)})}
+ /* sub-pixel camera jitter: accumulation also smooths jagged edges */
+ const [W,H]=lastPx;if(acc){C.setViewOffset(W,H,Math.random()-.5,Math.random()-.5,W,H)}else C.clearViewOffset();
+ R.setRenderTarget(RT[0]);R.render(S,C);C.clearViewOffset();
+ QM.map=RT[0].texture;QM.opacity=1/(acc+1);QM.needsUpdate=true;R.autoClear=false;R.setRenderTarget(RT[1]);R.render(QS,QC);R.autoClear=true;
+ QS.children[0].material=DM;DM.map=RT[1].texture;R.setRenderTarget(null);R.render(QS,QC);QS.children[0].material=QM;
+ acc++;if(acc<NMAX)rq=requestAnimationFrame(step)}
 /* ---------- controls ---------- */
 $("lk").innerHTML=LK.map(l=>{const c=k2rgb(l[1]).map(x=>Math.round(x*255));return `<button type="button" data-k="${l[1]}"><i style="background:rgb(${c})"></i>${l[0]}</button>`}).join("");
 const dirName=a=>a<25?"Front":a<65?"Front corner":a<115?"Side":a<155?"Back corner":"Behind";
@@ -268,13 +285,14 @@ const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
 let won=false;
 function rows(){const m=M[mi];$("chk").innerHTML=m.c.map(c=>`<div class="row"><span class="c">${ck}</span>${c[0]}</div>`).join("")}
 function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forEach((el,i)=>el.classList.toggle("ok",r[i]));
- if(r.every(Boolean)&&!won){won=true;if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
+ if(r.every(Boolean)&&!won){won=true;if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);
+  /* nailed: freeze the controls so the win can't be undone by accident */["az","el","so","lk","wb"].forEach(k=>$("c-"+k).querySelectorAll("input,button:not(.k-i)").forEach(x=>x.disabled=true));const last=mi===M.length-1;
   $("out").innerHTML=K.resHtml(true,"Nice light",m.c.length>1?"Every box ticked.":"That's the one.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}
  if(!r.every(Boolean)&&won){won=false;$("out").innerHTML=""}}
 function upd(){out();render();check()}
-["az","el","so","wb"].forEach(k=>$(k).addEventListener("input",e=>{V[k]=+e.target.value;upd()}));
+let mvT;["az","el","so","wb"].forEach(k=>$(k).addEventListener("input",e=>{V[k]=+e.target.value;moving=true;clearTimeout(mvT);mvT=setTimeout(()=>{moving=false},180);upd()}));
 $("lk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;V.lk=+b.dataset.k;upd()});
-function load(i){mi=i;const m=M[i];V={...m.s};won=false;$("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";rows();lockUI();prog.set(mi,res);upd()}
+function load(i){if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={...m.s};won=false;$("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";rows();lockUI();prog.set(mi,res);upd()}
 $("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
 function finish(){prog.set(M.length,res);K.done({title:"Light, mastered",line:"Side light for texture, soft light for faces, back light for glow, and white balance to set the mood.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
 /* ---------- tonight's light ---------- */

@@ -93,7 +93,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
-.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+.k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .part{font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--mut2);margin:0 0 2px}
@@ -162,7 +162,7 @@ li.done b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.3)}
 .file{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 [hidden]{display:none!important}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{height:auto!important}.pf .panel{order:-1}.card .g{grid-template-columns:1fr}.vis{aspect-ratio:auto;min-height:62vw}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{height:auto!important;min-height:0!important}.pf .panel{order:-1}.card .g{grid-template-columns:1fr}.vis{aspect-ratio:auto;min-height:62vw}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style></head><body>
 <div class="app">
@@ -233,7 +233,7 @@ const GEAR={camera:"Camera",phone:"Phone"};
 function plan(){const w=S.who,inside=S.where==="in",ph=S.gear==="phone";
  const moving=w==="pet"||w==="wild",land=w==="place";
  const set=ph?{mode:"Pro or Portrait mode",ap:land?"Main lens (1x)":"Portrait mode, or 2x lens",sh:moving?"Burst: hold the button":"Tap to focus, then hold still",iso:"Auto"}
-  :{mode:land?"Aperture priority (A or Av)":moving?"Shutter priority (S or Tv)":"Aperture priority (A or Av)",ap:land?"f/8":moving?"Camera picks":"f/2.8 to f/4",sh:land?(S.light==="night"?"Tripod, 2-second timer":"Camera picks"):moving?(w==="wild"?"1/1000":"1/500"):"Auto ISO, min 1/250",iso:S.light==="night"?"1600 to 3200":land?"100":"Auto"};
+  :{mode:land?"Aperture priority (A or Av)":moving?"Shutter priority (S or Tv)":"Aperture priority (A or Av)",ap:land?"f/8":moving?"Camera picks":"f/2.8 to f/4",sh:land?(S.light==="night"?"Tripod, 2-second timer":"Camera picks"):moving?(w==="wild"?"1/1000":"1/500"):"Camera picks (keep it 1/250 or faster)",iso:S.light==="night"?"1600 to 3200":land?"100":"Auto"};
  const light={golden:land?"Shoot the side of the scene the sun is lighting. Arrive 30 minutes early and stay for blue hour.":"Put the sun behind or beside them, not behind you. Backlight makes hair and fur glow.",
   cloud:land?"Skip the grey sky. Frame forests, waterfalls and close details, where soft light shines.":"Cloud is a giant softbox. Anywhere works, faces won't squint.",
   window:"Put them about 1 m from the window, turned 45 degrees toward it. Turn the room lights off so colours stay clean.",
@@ -241,7 +241,7 @@ function plan(){const w=S.who,inside=S.where==="in",ph=S.gear==="phone";
  const comp=land?["Put the horizon on a third, not the middle.","Find a line (shore, trail, ridge) that leads into the frame.","Add scale: a person, tree or boat."]:["Eyes on the top third line.","Simplify: one subject, a clean background.","Scan the edges before you press."];
  const lens=land?(ph?"Try 0.5x for big foregrounds, 2x to pull mountains closer.":"Wide (16 to 35mm) and get low, close to something in the foreground."):w==="pet"&&inside?(ph?"1x, down at their eye level.":"35 to 50mm, down at their eye level."):moving?(ph?"Get closer instead of zooming past 2x.":"Longest lens you have, and step back to fill the frame."):(ph?"Use 2x and step back. Faces look more natural.":"50 to 85mm. Step back rather than going wide up close.");
  return[
-  {k:"set",h:"Settings",l:"Lessons 1 and 2",b:Object.entries({Mode:set.mode,Aperture:set.ap,Shutter:set.sh,ISO:set.iso}).map(([a,b])=>`${a}: ${b}`).join(". ")+".",i:"Start here and adjust: brighter or darker with exposure compensation, faster shutter if anything is blurry."},
+  {k:"set",h:"Settings",l:"Lessons 1 and 2",b:Object.entries({Mode:set.mode,Aperture:set.ap,Shutter:set.sh,ISO:set.iso}).map(([a,b])=>`${a}: ${b}`).join(". ")+".",i:"Start here and adjust. Too dark: raise ISO. Anything blurry: faster shutter."},
   {k:"foc",h:"Focus",l:"Lesson 2",b:land?"Single point, a third into the scene. Zoom in on the screen to check.":moving?"Continuous focus (AF-C or AI Servo) on the eye, and shoot bursts.":"Single point on the nearest eye.",i:"Eyes for anything alive. A third in for landscapes. Check at 100% before you leave."},
   {k:"lig",h:"Light",l:"Lesson 3",b:light,i:"Ask: where is the light coming from, is it hard or soft, what colour is it?"},
   {k:"com",h:"Composition",l:"Lesson 4",b:comp.join(" "),i:"Pick one trick per photo. Three at once usually fights itself."},
@@ -256,10 +256,10 @@ function shots(){const w=S.who;const L={
 let pop=null;
 function steps(){prog.set(S.step,STEPS.map((_,i)=>S.done[i]?true:undefined))}
 const head=()=>`<div class="prow">${S.step?`<button type="button" class="back" id="bk"><svg viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>Back</button>`:""}<p class="part" style="margin:0 ${S.step?"0 0 auto":"auto 0 0"}">${S.step<3?"Part 1":"Part 2"} · ${STEPS[S.step]}</p></div>`;
-function go(i){S.step=i;save();render()}
+function go(i){S.step=i;save();render();scrollTo(0,0)}
 function chips(key,obj){return `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${S[key]===k}">${v}</button>`).join("")}</div>`}
 function next(label){return `<div class="act" style="margin-top:auto"><button type="button" class="btn pri" id="nx">${label}</button></div>`}
-function render(){$("main").classList.toggle("pf",[0,1,2,5].includes(S.step));steps();$("vis").innerHTML="";const P=$("panel");pop=null;stopTimer();K.hideTip();[V0,V1,V_share,V2,V3,V4][Math.min(S.step,5)](P);P.insertAdjacentHTML("afterbegin",head());fit()}
+function render(){$("main").classList.toggle("pf",[0,2].includes(S.step));steps();$("vis").innerHTML="";const P=$("panel");pop=null;stopTimer();K.hideTip();[V0,V1,V_share,V2,V3,V4][Math.min(S.step,5)](P);P.insertAdjacentHTML("afterbegin",head());fit()}
 
 /* 1 plan */
 function V0(P){const p=plan();
@@ -285,7 +285,7 @@ function V_share(P){if(!sPics)sPics=Object.keys(IMG).map((k,i)=>({src:IMG[k],sam
  const p=plan(),cap=`Day 7 shoot: ${WHO[S.who].toLowerCase()}, ${LIGHT[S.light].toLowerCase()}.\nSettings: ${p[0].b}\nWhat I was going for: \nOne thing I'd change next time: `;
  P.innerHTML=`<h2>Share one from today</h2><p class="sub">Not the one you'll print. This one proves you went out and did it, timer and all.</p>
  <div class="scroll"><div class="act"><label class="btn file">Load today's photos<input type="file" id="sf" accept="image/*" multiple></label></div>
- <p class="q" style="margin-top:12px">${fav===null?"Tap your favourite on the left.":"Your caption, ready to paste"}</p>
+ <p class="q" style="margin-top:12px">${fav===null?"Tap your favourite photo.":"Your caption, ready to paste"}</p>
  ${fav===null?`<p class="sub">${sPics[0].sample?"Practising with sample photos. Load yours from today's shoot.":sPics.length+" photos from today"}</p>`:`<textarea id="capt" rows="5" aria-label="Caption">${esc(cap)}</textarea><div class="act" style="margin-top:8px"><button type="button" class="btn" id="cpy">Copy caption</button></div>
  <ul class="list" style="margin-top:10px"><li class="${S.chk.sh?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk.sh}" data-c="sh" aria-label="Posted it">${CK}</button><div><b>Posted it in the community</b><small>Fill in the two blanks first. Saying what you'd change is how the next one gets better.</small></div></li></ul>`}</div>
  ${next("Start part 2: frame it")}`;
@@ -300,7 +300,7 @@ function V2(P){if(!pics.length)pics=Object.keys(IMG).map((k,i)=>({src:IMG[k],w:6
  const total=pics.length-1,doneN=chal-1,fin=chal>=pics.length;
  P.innerHTML=`<h2>Pick your best from the week</h2><p class="sub">${fin?"You picked your winner.":"Load your favourites from every lesson, today's shoot included. Tap the better photo; the winner stays and meets the next one."}</p><div class="bar"><i style="width:${total?doneN/total*100:100}%"></i></div>
  <div class="scroll"><p class="q">${pics[0].sample?"Practising with sample photos. Load yours to pick for real.":pics.length+" of your photos loaded"}</p>
- <div class="act"><label class="btn file">Load my photos<input type="file" id="pf" accept="image/*" multiple></label>${doneN?`<button type="button" class="btn" id="rp">Start over</button>`:""}</div>
+ <div class="act"><label class="btn file">Load my photos<input type="file" id="pf" accept="image/*" multiple></label>${doneN?`<button type="button" class="btn" id="rp">Pick again</button>`:""}</div>
  ${fin?`<p style="margin:14px 0 6px;font-size:14.5px"><b>Runners-up</b> (worth a second look)</p><div class="thumbs">${wins.slice(-4).reverse().filter(i=>i!==champ).map(i=>`<img src="${pics[i].src}" alt="">`).join("")}</div>`:`<p class="sub" style="margin-top:14px">Judge in two seconds: which one would you rather hang? Sharpness, light and one clear subject beat everything else.</p>`}</div>
  ${fin?next("Finish this one"):""}`;
  if(fin){$("vis").innerHTML=`<div class="vs" style="grid-template-columns:1fr"><button type="button" tabindex="-1"><img src="${pics[champ].src}" alt="Your winning photo"><span class="lbl">Your pick</span></button></div>`;return}
@@ -358,7 +358,7 @@ function finishAll(){S.done[5]=true;save();steps();K.done({title:"You made a pri
 
 /* panel matches the photo's height on wide screens */
 const mq=matchMedia("(max-width:860px)");
-function fit(){$("panel").style.minHeight=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=4)window.__place()}
+function fit(){$("panel").style.height=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=4)window.__place()}
 const ro=new ResizeObserver(fit);ro.observe($("vis"));mq.addEventListener("change",fit);
 render();
 K.onRestart(()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;save();render()});
