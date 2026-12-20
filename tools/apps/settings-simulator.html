@@ -278,6 +278,10 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font
 .pls-done .stats span{font-size:12px;font-weight:600;color:var(--mut)}
 .pls-done .row{display:flex;gap:8px}.pls-done .pls-btn{min-height:46px;font-size:15px}
 
+.pls-wash{position:absolute;inset:0;z-index:2;background:#fff;opacity:0;pointer-events:none}
+.pls-hint.lt{background:rgba(28,28,30,.55);box-shadow:none}
+.pls.emb .pls-over,.pls.emb .pls-close{display:none!important}
+
 </style></head><body>
 <div class="wrap">
   <div class="head">
@@ -347,11 +351,13 @@ function noiseTile(dark){
 function mount(root){
  var base=root.getAttribute("data-base")||"img/sim/";
  var st={scene:"move",m:"M",ti:36,fi:10,ii:0};
- var view=1,lightOff=0,moves=0,won=false,winMoves=0,winTitle="",picked=false,roundMsg=null,round=1,lay={},bias=0,comp=0;
+ var view=1,lightOff=0,moves=0,dirs={},won=false,winMoves=0,winTitle="",picked=false,roundMsg=null,round=1,lay={},bias=0,comp=0;
  var uid=Math.random().toString(36).slice(2,7);
  var tileL=noiseTile(false),tileD=noiseTile(true);
  var KEY="pl-sim-v1",prog={};try{prog=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){prog={}}
- root.innerHTML="";
+ root.innerHTML="";if(window.parent!==window)root.classList.add("emb");
+ try{if(window.parent!==window&&ORDER.every(function(k){return prog[k]}))parent.postMessage({type:"plt-tool-complete"},"*")}catch(e){}
+ try{window.addEventListener("message",function(e){if(e.source===window.parent&&e.data&&e.data.type==="plt-restart"){closePop();go(1)}})}catch(e){}
  var card=el("div","pls-card");root.appendChild(card);
 
  /* top bar */
@@ -388,6 +394,7 @@ function mount(root){
  var world=el("div","pls-world");stage.appendChild(world);
  var noise=el("div","pls-noise");stage.appendChild(noise);
  var goal=el("div","pls-goal");stage.appendChild(goal);
+ var wash=el("div","pls-wash");stage.appendChild(wash);
  var hint=el("div","pls-hint");stage.appendChild(hint);
  var hud=el("div","pls-hud",'<span class="v"></span><span class="v"></span><span class="v"></span><button type="button" class="pls-m" aria-label="What the meter means"><span class="pls-meter" aria-hidden="true"></span></button>');
  stage.appendChild(hud);
@@ -404,7 +411,7 @@ function mount(root){
   w.querySelector(".pls-ecm").addEventListener("click",function(){setComp(comp-1)});w.querySelector(".pls-ecp").addEventListener("click",function(){setComp(comp+1)});
   var inp=w.querySelector("input"),bs=w.querySelectorAll(".row .pls-step"),ib=w.querySelector(".pls-i");
   ib.addEventListener("click",function(){openPop(INFO[key],ib)});
-  function set(v){v=clamp(v,0,arr.length-1);if(v!==st[key]){moves++;st[key]=v;roundMsg=null}update()}
+  function set(v){v=clamp(v,0,arr.length-1);if(v!==st[key]){move(key,v>st[key]?1:-1);st[key]=v;roundMsg=null}update()}
   inp.addEventListener("input",function(){set(+inp.value)});
   bs[0].addEventListener("click",function(){set(st[key]-1)});
   bs[1].addEventListener("click",function(){set(st[key]+1)});
@@ -414,7 +421,7 @@ function mount(root){
  var coach=el("div","pls-coach",'<h3></h3><p></p>');
  coach.setAttribute("aria-live","polite");panel.appendChild(coach);
  var act=el("div","pls-act",'<button type="button" class="pls-btn sec pls-pick">Show me</button><button type="button" class="pls-btn sec pls-reset">Reset</button><button type="button" class="pls-btn sec pls-sheet">Cheat sheet</button><div class="pls-winb"><button type="button" class="pls-btn pri pls-again">Play again, new light</button><button type="button" class="pls-btn sec pls-next">Next photo</button></div>');panel.appendChild(act);
- root.__pls={st:st,update:update,win:function(){showMe();moves=3;update()},info:function(){return {lightOff:lightOff,bias:bias,round:round}}};
+ root.__pls={st:st,update:update,win:function(){showMe();moves=3;update()},info:function(){return {lightOff:lightOff,bias:bias,round:round,moves:moves}}};
  act.querySelector(".pls-pick").addEventListener("click",function(){showMe();picked=true;roundMsg=null;update()});
  act.querySelector(".pls-reset").addEventListener("click",function(){var lo=lightOff;newRound(false);lightOff=lo;update()});
  act.querySelector(".pls-sheet").addEventListener("click",function(e){openPop('<a class="pls-dl" href="'+base+'photo-liftoff-camera-settings-cheat-sheet.pdf" target="_blank" rel="noopener" download>'+ICO.dl+'Download PDF</a>'+SHEET,e.currentTarget)});
@@ -434,9 +441,11 @@ function mount(root){
   root.classList.toggle("app",on);document.documentElement.classList.toggle("pls-lock",on);
   if(!on){var r=root.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)root.scrollIntoView({block:"start"})}}
 
- function setComp(v){v=clamp(v,-9,9);if(v!==comp){comp=v;moves++;roundMsg=null}update()}
+ /* a move = picking a direction on a control. Going the same way again is the same move; turning back is a new one */
+ function move(key,d){if(dirs[key]!==d){moves++;dirs[key]=d}}
+ function setComp(v){v=clamp(v,-9,9);if(v!==comp){move("ec",v>comp?1:-1);comp=v;roundMsg=null}update()}
  function apply(p){st.m=p.m;st.ti=nearest(T,p.t);st.fi=nearest(F,p.f);st.ii=nearest(I,p.i)}
- function newRound(again){var m=st.m;if(!again||picked)apply(SC[st.scene].start);st.m=m;picked=false;moves=0;won=false;
+ function newRound(again){var m=st.m;if(!again||picked)apply(SC[st.scene].start);st.m=m;picked=false;moves=0;dirs={};won=false;
   comp=0;
   if(again){round++;var sc=SC[st.scene],toM=false,lo=null;
    if(st.scene==="night"&&st.m!=="M"){st.m="M";toM=true}
@@ -478,14 +487,14 @@ function mount(root){
   if(st.m==="A")ti=nearest(T,F[fi]*F[fi]/Math.pow(2,evc+isoS));
   if(st.m==="S")fi=nearest(F,Math.sqrt(T[ti]*Math.pow(2,evc+isoS)));
   var t=T[ti],N=F[fi],off=ev-(L2(N*N/t)-isoS);
-  return {ti:ti,fi:fi,t:t,N:N,iso:iso,off:off,offR:Math.abs(off)<.17?0:Math.round(off*3)/3,
+  return {ti:ti,fi:fi,ii:ii,t:t,N:N,iso:iso,off:off,offR:Math.abs(off)<.17?0:Math.round(off*3)/3,
    shake:(s.hand&&t>1/60)?Math.min(5,(t*60-1)*1.2+.8):0,motion:s.layers==="subj"?s.speed*t:0,trail:s.layers==="night"?Math.max(0,t-12)*.3:0,camOK:Math.abs(off-(cp/3-b))<.4}}
  function showMe(){var m=st.m,p=SC[st.scene].pick;apply(p);st.m=m;comp=st.m==="M"?0:bias*3;
-  var best=null,bs=1e9,pt=st.ti,pf=st.fi,pi=st.ii;
-  for(var k=0;k<I.length-1;k++)for(var j=0;j<F.length;j++)for(var q=0;q<T.length;q++){if(st.m==="S"&&j>0)break;var sc=Math.abs(k-pi)*3+(st.m==="S"?0:Math.abs(j-pf))+(st.m==="A"?0:Math.abs(q-pt)/3);if(sc>=bs){if(st.m==="A")break;continue}
+  var best=null,bs=1e9,pt=st.ti,pf=st.fi,pi=st.ii,k0=0;while(k0<I.length-2&&!passAt(lightOff,k0))k0++;
+  for(var k=k0;k<=k0;k++)for(var j=0;j<F.length;j++)for(var q=0;q<T.length;q++){if(st.m==="S"&&j>0)break;var sc=(st.m==="S"?0:Math.abs(j-pf))+(st.m==="A"?0:Math.abs(q-pt)/3);if(sc>=bs){if(st.m==="A")break;continue}
    if(okAt(lightOff,q,j,k)){bs=sc;best=[q,j,k]}if(st.m==="A")break}
   if(best){st.ti=best[0];st.fi=best[1];st.ii=best[2]}}
- function okAt(lo,ti,fi,ii){var V=verdicts(SC[st.scene],sim(lo,0,0,ti,fi,ii));return V.good}
+ function okAt(lo,ti,fi,ii){var V=verdicts(SC[st.scene],sim(lo,0,0,ti,fi,ii),true);return V.good}
  /* darkest-useful light for A/S: your winning settings fail, but raising ISO (6400 max) can save it */
  function hardLight(){var c=[];for(var d=-1;d>=-7;d--){if(okAt(d,st.ti,st.fi,st.ii))continue;
    var fix=false;for(var k=st.ii+1;k<=6&&!fix;k++)for(var j=0;j<F.length&&!fix;j++)for(var q=0;q<T.length&&!fix;q++){if(okAt(d,q,j,k))fix=true;if(st.m==="A")break}
@@ -497,9 +506,12 @@ function mount(root){
   var t=R.t,N=R.N,iso=R.iso,isoS=L2(iso/100),off=R.off,offR=R.offR,shake=R.shake,motion=R.motion,trail=R.trail,bgBlur=0,fgBlur=0,diff=0;
   var W=stage.clientWidth||800,sc=W/1000;
   if(s.layers==="subj")bgBlur=Math.max(0,s.dofK*(1/N-1/s.dofRef))*.62;
-  if(s.layers==="land"){fgBlur=Math.max(0,14*(1/N-1/11));diff=N>=20?.9:N>=16?.4:0}
+  if(s.layers==="land")fgBlur=Math.max(0,14*(1/N-1/11));
+  diff=N>=20?.9:N>=16?.45:0;
   var f="brightness("+Math.max(.09,Math.pow(2,off*(off<0?.42:.5))).toFixed(3)+")";
-  if(off>1.2)f+=" contrast("+Math.max(.78,1-(off-1.2)*.06).toFixed(3)+")";
+  if(off>1.2&&off<3)f+=" contrast("+Math.max(.88,1-(off-1.2)*.06).toFixed(3)+")";
+  /* way over: the photo burns out to pure white, like a real sensor */
+  wash.style.opacity=clamp((off-2.2)/2.3,0,1).toFixed(3);
   var gb=(shake+diff)*sc;if(gb>.05)f+=" blur("+gb.toFixed(2)+"px)";
   world.style.filter=f;world.style.transform=gb>.05?"scale("+(1+gb*6/W).toFixed(4)+")":"";
   if(lay.bg){var bb=bgBlur*sc;lay.bg.style.filter=bb>.05?"blur("+bb.toFixed(2)+"px)":"";lay.bg.style.transform=bb>.05?"scale("+(1+bb*4/W).toFixed(4)+")":""}
@@ -522,7 +534,7 @@ function mount(root){
   var V=verdicts(s,R);
   setSt(bri.querySelector(".pls-st"),V.b);setSt(cT.st,V.t);setSt(cF.st,V.f);setSt(cI.st,V.i);
   hint.textContent=off<-3.5?"Too dark to see. Let in more light: slower shutter, lower f-number, or higher ISO.":off>3?"Pure white. Too much light: faster shutter, higher f-number, or lower ISO.":"";
-  hint.classList.toggle("on",!!hint.textContent);
+  hint.classList.toggle("on",!!hint.textContent);hint.classList.toggle("lt",off>3);
   var title=V.title,body=V.body;
   if(roundMsg&&!V.good){title=roundMsg[0];body=roundMsg[1]}
   stage.setAttribute("data-chip",bias?SC[st.scene].trick.chip:lightOff?"Light "+(lightOff>0?"+":"−")+Math.abs(lightOff)+" stops":"");
@@ -536,14 +548,16 @@ function mount(root){
  }
  function setSt(e,v){e.textContent=v[0];e.setAttribute("data-s",v[1])}
 
- function verdicts(s,v){
+ function lowerISO(ii){for(var k=0;k<ii;k++)if(passAt(lightOff,k))return true;return false}
+ function passAt(lo,k){for(var j=0;j<F.length;j++){for(var q=0;q<T.length;q++){if(okAt(lo,q,j,k))return true;if(st.m==="A")break}if(st.m==="S")break}return false}
+ function verdicts(s,v,noLow){
   var a=Math.abs(v.offR),dark=v.off<-1,bright=v.off>1,iso=v.iso,night=s.layers==="night",key=null,good;
   var b=a<=.34?["Good","ok"]:v.off<-4.5?["Black","bad"]:[v.off<0?(a<=1?"A bit dark":"Too dark"):(a<=1?"A bit bright":"Too bright"),"bad"];
   var gi=night?(iso<=3200?["Fine for night","ok"]:["Grainy","bad"]):(iso<=1600?[iso<=400?"Clean":"Light grain","ok"]:["Grainy","bad"]);
   if(s.layers==="land"&&iso>400&&iso<=1600)gi=["Grainier than needed","bad"];
-  var gt,gf,shaky=v.shake>0;
+  var gt,gf,shaky=v.shake>0,DIFF=["Bright enough, but not as sharp.","Past about f/16, light spreads as it squeezes through the tiny hole (diffraction), so the whole photo softens. Use f/8 to f/11 instead."];
   if(st.scene==="move"){
-   gt=shaky?["Shaky","bad"]:v.motion<=1.6?["Frozen","ok"]:v.motion<=6?["Slightly soft","bad"]:["Blurred","bad"];gf=["Soft background","ok"];
+   gt=shaky?["Shaky","bad"]:v.motion<=1.6?["Frozen","ok"]:v.motion<=6?["Slightly soft","bad"]:["Blurred","bad"];gf=v.N>=16?["Diffraction: a bit soft","bad"]:["Soft background","ok"];
    if(v.motion>6)key=["The bird is a smear.","At "+tl(v.t)+" it moves while the shutter is open. Try 1/1000 or faster."];
    else if(v.motion>1.6)key=["Close. The wings are still soft.","A few clicks faster. Hummingbird wings are about as fast as it gets."];
    if(key&&st.m==="A")key=["The bird is a smear.","In A mode the camera sets the shutter. Lower the f-number or raise ISO to speed it up."];
@@ -558,9 +572,9 @@ function mount(root){
    good="Sharp face, soft background. Focus on the nearest eye: only a thin slice is sharp.";
   }
   if(st.scene==="land"){
-   gt=["On a tripod","ok"];gf=v.N>=20?["A bit soft overall","bad"]:v.N>=8?["Sharp front to back","ok"]:["Soft foreground","bad"];
+   gt=["On a tripod","ok"];gf=v.N>=16?["Diffraction: a bit soft","bad"]:v.N>=8?["Sharp front to back","ok"]:["Soft foreground","bad"];
    if(v.N<8)key=["The rocks up front are soft.",st.m==="S"?"In S mode the camera sets the f-number. A slower shutter makes it close down.":"Raise the f-number to f/8 to f/11 for sharp front to back."];
-   else if(v.N>=20)key=["Sharp, but soft overall.","Past about f/16 everything softens a little (diffraction). f/11 is sharper."];
+   else if(v.N>=16)key=DIFF;
    if(dark)key=["Too dark. You're on a tripod.","Use a slower shutter and keep ISO at 100. Nothing here moves."];
    if(!dark&&!key&&iso>400)key=["Grainier than it needs to be.","On a tripod, drop ISO to 100 and use a slower shutter instead."];
    good="On a tripod a slow shutter is fine, so ISO stays at 100 for the cleanest photo.";
@@ -576,8 +590,10 @@ function mount(root){
   if(bias&&a>.34&&v.off*bias<0&&(st.m==="M"||v.camOK)){var tk=s.trick;key=[tk.t,st.m==="M"?"Your meter says it's fine. The photo says it's too "+(bias>0?"dark":"bright")+". Go "+tk.fix+" than the meter says.":"Tap "+(bias>0?"+":"−")+" next to Auto. Exposure comp tells the camera to go "+tk.fix+"."]}
   if(!key&&a>.34)key=[v.off<0?"Almost. A little dark.":"Almost. A little bright.","One or two clicks on any setting. Get the meter marker to the middle."];
   if(!key&&gi[1]!=="ok")key=["Good, but grainy.","Lower the ISO and make up the light with the shutter or f-number."];
+  if(!key&&v.N>=16&&!night&&st.scene!=="portrait")key=DIFF;
   if(!key&&gf[1]!=="ok")key=night?["Open the lens all the way.","Use your lowest f-number. More starlight means ISO can come down."]:["Close.","Check the red item above."];
   if(!key&&gt[1]!=="ok")key=["Close.","Check the red item above."];
+  if(!key&&!noLow&&b[1]==="ok"&&gt[1]==="ok"&&gf[1]==="ok"&&gi[1]==="ok"&&v.ii>0&&lowerISO(v.ii)){gi=["Could be lower","bad"];key=["Good, but ISO could be lower.","You can get this same photo with less ISO. Lower ISO, then let in the light with the shutter or aperture. Lower ISO means a cleaner photo."]}
   var ok=!key&&b[1]==="ok"&&gt[1]==="ok"&&gf[1]==="ok"&&gi[1]==="ok";
   return {b:b,t:gt,f:gf,i:gi,title:key?key[0]:"Nailed it.",body:key?key[1]:good,good:ok};
  }
@@ -588,6 +604,7 @@ function mount(root){
  function doneSheet(){var tot=0,rnd=0;ORDER.forEach(function(k){tot+=prog[k].best||0;rnd+=(prog[k].rounds||1)});
   var d=el("div","pls-done",'<div class="sh" role="dialog" aria-modal="true" aria-label="All 4 nailed"><svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38"/><path d="M27 43l10 10 21-22"/></svg><h2>All 4 nailed.</h2><p>You know what shutter, aperture and ISO each do. Next, try it with your own camera.</p><div class="stats"><div><b>4</b><span>Photos</span></div><div><b>'+tot+'</b><span>Best moves</span></div><div><b>'+rnd+'</b><span>Rounds</span></div></div><div class="row"><button type="button" class="pls-btn sec" data-a="again">Play again</button><button type="button" class="pls-btn pri" data-a="close">Done</button></div></div>');
   root.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})});
+  try{if(parent!==window)parent.postMessage({type:"plt-tool-complete"},"*")}catch(x){}
   d.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;d.classList.remove("on");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},300);
    if(b.dataset.a==="again"){newRound(true);update()}else{setApp(false);go(1);try{if(parent!==window)parent.postMessage({type:"plt-tool-done"},"*")}catch(x){}}});
   d.querySelector(".pri").focus()}

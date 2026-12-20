@@ -143,10 +143,14 @@ const K=(()=>{
  const resHtml=(ok,title,line,tipKey)=>`<div class="k-res ${ok?"":"no"}"><span class="dot"><svg viewBox="0 0 14 14"><path d="${ok?"M3 7.5l2.6 2.6L11 4.5":"M4 4l6 6M10 4l-6 6"}"/></svg></span><div><b>${title}</b><p>${line}</p>${tipKey?" "+iBtn(tipKey,title):""}</div></div>`;
  function done(o){const d=el(`<div class="k-done" role="dialog" aria-modal="true" aria-label="${o.title}"><div class="sh"><svg class="k-ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38"/><path d="M27 43l10 10 21-22"/></svg><h2>${o.title}</h2><p>${o.line||""}</p>${o.stats?`<div class="k-stats">${o.stats.map(s=>`<div><b>${s[1]}</b><span>${s[0]}</span></div>`).join("")}</div>`:""}<div class="k-row"><button type="button" class="k-btn" data-a="again">${o.againText||"Go again"}</button><button type="button" class="k-btn pri" data-a="close">${o.doneText||"Done"}</button></div></div></div>`);
   document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.add("on");buzz()}));
+  try{parent!==window&&parent.postMessage({type:"plt-tool-complete"},"*")}catch(_){}
   const close=a=>{d.classList.remove("on");setTimeout(()=>d.remove(),300);if(a==="again")o.again&&o.again();else{o.close&&o.close();try{parent!==window&&parent.postMessage({type:"plt-tool-done"},"*")}catch(_){}}};
   d.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)close(b.dataset.a)});d.querySelector(".pri").focus()}
+ /* the tools page's Start over button: each tool sets K.restart; otherwise reload */
+ let restartFn=null;addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.type==="plt-restart"){hideTip();document.querySelectorAll(".k-done").forEach(x=>x.remove());if(restartFn)restartFn();else location.reload()}});
+ const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
- return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz}})();
+ return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart}})();
 
 {
 const $=id=>document.getElementById(id);
