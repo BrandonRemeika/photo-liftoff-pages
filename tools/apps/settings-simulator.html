@@ -146,7 +146,7 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font
 .pls-coach{flex:1;min-height:150px;padding:14px 0 0;overflow:hidden}
 .pls-coach h3{margin:0;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.015em}
 .pls-coach[data-s=good] h3{color:var(--ink);font-weight:700}.pls-coach[data-s=good] h3:before{content:"";display:inline-block;width:18px;height:18px;margin-right:7px;vertical-align:-3px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.2 4.7-5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
-.pls-coach p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}
+.pls-coach p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--mut);white-space:pre-line}
 .pls-winb{display:none;gap:6px;flex:1}.pls-winb .pls-btn{flex:1}.pls-act.win>.pls-btn{display:none}.pls-act.win .pls-winb{display:flex}.pls-act.win .pls-again{flex:1.4}
 .pls-btn{border:0;border-radius:999px;padding:10px 12px;font-size:13.5px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:background-color .2s;white-space:nowrap}
 .pls-btn.pri{background:var(--ink);color:#fff;flex:1}
@@ -581,10 +581,10 @@ function mount(root){
   }
   if(night){
    gt=v.trail>2.5?["Star trails","bad"]:["Pinpoint stars","ok"];gf=v.N<=2.8?["Wide open","ok"]:["Not wide open","bad"];
-   if(v.trail>2.5)key=["The stars are turning into lines.","The earth spins. With a wide lens, stay at about 20 seconds or less."];
+   if(v.trail>2.5)key=["The stars are turning into lines.","Use the 500 rule: 500 ÷ your focal length = the longest shutter in seconds. This is a 24mm lens, so about 20 seconds."];
    if(dark)key=v.off<-4.5?(st.m==="M"?["Black. Auto does this at night too.","Night needs the lowest f-number, about 15 seconds, and ISO near 3200."]:["Auto can't judge the night sky.","It runs out of shutter at 30 s. Raise ISO to about 3200, or pick Manual."]):["Getting there. Still too dark.","Lowest f-number, more seconds up to about 20, then raise ISO."];
    if(!dark&&!bright&&iso>3200)key=["Bright enough, but grainy.","Lower ISO. Use a lower f-number or a few more seconds instead."];
-   good="The one time high ISO is the right call. A longer shutter would trail the stars.";
+   good="Lowest f-number, about 20 seconds, then only as much ISO as you need. A longer shutter would trail the stars.";
   }
   if(bright)key=["Too bright. The sky is gone.","Blown-out white can't be fixed later. Faster shutter, higher f-number, or lower ISO."];
   if(bias&&a>.34&&v.off*bias<0&&(st.m==="M"||v.camOK)){var tk=s.trick;key=[tk.t,st.m==="M"?"Your meter says it's fine. The photo says it's too "+(bias>0?"dark":"bright")+". Go "+tk.fix+" than the meter says.":"Tap "+(bias>0?"+":"−")+" next to Auto. Exposure comp tells the camera to go "+tk.fix+"."]}
@@ -594,6 +594,13 @@ function mount(root){
   if(!key&&gf[1]!=="ok")key=night?["Open the lens all the way.","Use your lowest f-number. More starlight means ISO can come down."]:["Close.","Check the red item above."];
   if(!key&&gt[1]!=="ok")key=["Close.","Check the red item above."];
   if(!key&&!noLow&&b[1]==="ok"&&gt[1]==="ok"&&gf[1]==="ok"&&gi[1]==="ok"&&v.ii>0&&lowerISO(v.ii)){gi=["Could be lower","bad"];key=["Good, but ISO could be lower.","You can get this same photo with less ISO. Lower ISO, then let in the light with the shutter or aperture. Lower ISO means a cleaner photo."]}
+  /* more than one thing wrong: list each one */
+  var L=[];
+  if(b[1]!=="ok"&&a>1)L.push(v.off<0?"Too dark: let in more light.":"Too bright: let in less light.");
+  if(gt[1]!=="ok")L.push(night?"Star trails: 500 ÷ 24mm = about 20 seconds max.":shaky?"Shaky: go faster than 1/60.":"Subject blur: use a faster shutter.");
+  if(gf[1]!=="ok")L.push(gf[0]+": "+(night?"use your lowest f-number.":v.N>=16?"use f/8 to f/11.":st.scene==="portrait"?"lower the f-number.":"use f/8 to f/11."));
+  if(gi[1]!=="ok"&&gi[0]!=="Could be lower")L.push("Grainy: lower the ISO.");
+  if(L.length>1)key=[L.length+" things to fix.",L.join("\n")];
   var ok=!key&&b[1]==="ok"&&gt[1]==="ok"&&gf[1]==="ok"&&gi[1]==="ok";
   return {b:b,t:gt,f:gf,i:gi,title:key?key[0]:"Nailed it.",body:key?key[1]:good,good:ok};
  }
