@@ -21,6 +21,9 @@
 #plt .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
 #plt .card{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:14px;background:var(--grey);border-radius:28px;padding:26px 26px 24px;cursor:pointer;text-align:left;color:var(--ink);transition:background .4s cubic-bezier(.2,.8,.2,1),color .4s cubic-bezier(.2,.8,.2,1)}
 #plt .card .dy,#plt .card .ds,#plt .card .ar,#plt .card .dn{transition:color .4s cubic-bezier(.2,.8,.2,1)}
+#plt .card{isolation:isolate;overflow:hidden}
+#plt .card:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.13),transparent 60%);opacity:0;transition:opacity .4s}
+#plt .card:hover:before{opacity:1}
 #plt .card:hover{background:var(--ink);color:#fff}
 #plt .card:hover .dy,#plt .card:hover .ds{color:rgba(255,255,255,.62)}
 #plt .card:hover .ar{color:#ff8a52}
@@ -46,70 +49,69 @@
 #plt .ic{width:64px;height:64px;border-radius:18px;background:#fff;display:grid;place-items:center;flex:none}
 #plt .ic svg{width:42px;height:42px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #plt .ic .kf{fill:var(--ink);stroke:none}#plt .ic .wf{fill:#fff}#plt .ic .lt2{stroke-opacity:.3}#plt .ic .sh{fill:var(--ink);fill-opacity:.16;stroke:none}
-#plt .card.done .ic [class*="k-"]{animation:none!important}
 #plt .ic [class*="k-"]{transform-box:view-box;animation-duration:2.2s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-fill-mode:both;animation-iteration-count:1}
 #plt .ic text{font:700 7px Inter,system-ui,sans-serif;fill:var(--ink);stroke:none}
 #plt .dy{font-size:14px;font-weight:600;color:var(--mut)}
 
-@keyframes pk-rings{0%,15%{opacity:0}75%,100%{opacity:1}}@keyframes pk-soft{0%,15%{opacity:1}75%,100%{opacity:0}}
-@keyframes pk-brk{0%{transform:translate(7px,-6px) scale(1.3)}75%{transform:translate(-.3px,.3px) scale(.99)}100%{transform:none}}
-@keyframes pk-sun{0%{transform:rotate(60deg)}70%{transform:rotate(-48deg)}85%,100%{transform:rotate(-40deg)}}
-@keyframes pk-shade{0%{transform:rotate(60deg)}70%{transform:rotate(-48deg)}85%,100%{transform:rotate(-40deg)}}
-@keyframes pk-gs{0%{transform:translateX(-7px) scaleX(1.3)}70%{transform:translateX(6px) scaleX(1.1)}85%,100%{transform:translateX(5px) scaleX(1.15)}}
-@keyframes pk-dot{0%{transform:translate(-11px,8px)}38%{transform:translate(2.6px,-3px)}64%{transform:translate(-1.2px,1.3px)}84%{transform:translate(.35px,-.4px)}100%{transform:none}}
-@keyframes pk-xh{0%,80%{opacity:0}100%{opacity:1}}
-@keyframes pk-near{0%{transform:scale(.55)}70%{transform:scale(1.08)}85%,100%{transform:scale(1)}}
-@keyframes pk-far{0%{transform:scale(.86)}70%{transform:scale(1.02)}85%,100%{transform:scale(1)}}
-@keyframes pk-s1{0%{transform:translateX(-19px)}60%{transform:translateX(1.4px)}80%,100%{transform:none}}
-@keyframes pk-s2{0%{transform:translateX(18px)}60%{transform:translateX(-1.2px)}80%,100%{transform:none}}
-@keyframes pk-s3{0%{transform:translateX(-11px)}60%{transform:translateX(0.8px)}80%,100%{transform:none}}
-@keyframes pk-paper{0%{transform:translate(0,12.5px) scale(.7,0)}24%{transform:translate(0,18.5px) scale(.7)}42%{transform:translate(0,4px) scale(1.18) rotate(-9deg)}50%{transform:translate(0,3px) scale(1.2) rotate(-6deg)}58%{transform:translate(0,3.5px) scale(1.2) rotate(-7deg);animation-timing-function:cubic-bezier(.6,0,1,.5)}70%,100%{transform:none}}
-@keyframes pk-prn{0%,32%{opacity:1}46%,100%{opacity:0}}
-@keyframes pk-frm{0%,68.8%{opacity:0;transform:scale(1.06)}69%{opacity:1;transform:scale(1.04)}75%,100%{opacity:1;transform:none}}
-@keyframes pk-cloud{0%{transform:translateX(-4px)}55%{transform:translateX(10px)}75%,100%{transform:translateX(9px)}}
-@keyframes pk-chk{0%,50%{transform:scale(0)}72%{transform:scale(1.1)}86%,100%{transform:scale(1)}}
-@keyframes pk-q{0%{opacity:1;transform:translateY(-5px)}20%{transform:translateY(1px)}35%{transform:translateY(-3px)}50%{opacity:1;transform:none}62%,100%{opacity:0;transform:scale(.4)}}
-@keyframes pk-c{0%,58%{opacity:0;transform:scale(.3)}76%{opacity:1;transform:scale(1.08)}90%,100%{opacity:1;transform:none}}
+@keyframes pk-rings{0%{opacity:1}15%,35%{opacity:0}85%,100%{opacity:1}}@keyframes pk-soft{0%{opacity:0}15%,35%{opacity:1}85%,100%{opacity:0}}
+@keyframes pk-brk{0%{transform:none}22%{transform:translate(7px,-6px) scale(1.3)}82%{transform:translate(-.3px,.3px) scale(.99)}100%{transform:none}}
+@keyframes pk-sun{0%{transform:rotate(-40deg)}35%{transform:rotate(60deg)}80%{transform:rotate(-48deg)}92%,100%{transform:rotate(-40deg)}}
+@keyframes pk-shade{0%{transform:rotate(-40deg)}35%{transform:rotate(60deg)}80%{transform:rotate(-48deg)}92%,100%{transform:rotate(-40deg)}}
+@keyframes pk-gs{0%{transform:translateX(5px) scaleX(1.15)}35%{transform:translateX(-7px) scaleX(1.3)}80%{transform:translateX(6px) scaleX(1.1)}92%,100%{transform:translateX(5px) scaleX(1.15)}}
+@keyframes pk-dot{0%{transform:none}25%{transform:translate(-11px,8px)}54%{transform:translate(2.6px,-3px)}72%{transform:translate(-1.2px,1.3px)}88%{transform:translate(.35px,-.4px)}100%{transform:none}}
+@keyframes pk-xh{0%{opacity:1}12%,82%{opacity:0}100%{opacity:1}}
+@keyframes pk-near{0%{transform:none}32%{transform:scale(.55)}76%{transform:scale(1.08)}90%,100%{transform:none}}
+@keyframes pk-far{0%{transform:none}32%{transform:scale(.86)}76%{transform:scale(1.02)}90%,100%{transform:none}}
+@keyframes pk-s1{0%{transform:none}35%{transform:translateX(-12px)}75%{transform:translateX(1.4px)}90%,100%{transform:none}}
+@keyframes pk-s2{0%{transform:none}35%{transform:translateX(14px)}75%{transform:translateX(-1.2px)}90%,100%{transform:none}}
+@keyframes pk-s3{0%{transform:none}35%{transform:translateX(-10px)}75%{transform:translateX(.8px)}90%,100%{transform:none}}
+@keyframes pk-paper{0%,10%{transform:translate(0,7.5px)}24%{transform:translate(0,12.5px) scale(.7,0)}42%{transform:translate(0,18.5px) scale(.7)}56%{transform:translate(0,4px) scale(1.18) rotate(-9deg)}62%{transform:translate(0,3px) scale(1.2) rotate(-6deg)}68%{transform:translate(0,3.5px) scale(1.2) rotate(-7deg);animation-timing-function:cubic-bezier(.6,0,1,.5)}78%,100%{transform:translate(0,7.5px)}}
+@keyframes pk-prn{0%,8%{opacity:0}20%,48%{opacity:1}59%,100%{opacity:0}}
+@keyframes pk-frm{0%{opacity:1;transform:none}12%,76.6%{opacity:0;transform:scale(1.06)}76.8%{opacity:1;transform:scale(1.04)}82%,100%{opacity:1;transform:none}}
+@keyframes pk-cloud{0%{transform:translateX(9px)}32%{transform:translateX(-4px)}78%{transform:translateX(10px)}90%,100%{transform:translateX(9px)}}
+@keyframes pk-chk{0%{transform:none}14%,50%{transform:scale(0)}72%{transform:scale(1.1)}86%,100%{transform:none}}
+@keyframes pk-q{0%{opacity:0;transform:scale(.4)}14%{opacity:1;transform:translateY(-5px)}28%{transform:translateY(1px)}40%{transform:translateY(-3px)}54%{opacity:1;transform:none}64%,100%{opacity:0;transform:scale(.4)}}
+@keyframes pk-c{0%{opacity:1;transform:none}12%,62%{opacity:0;transform:scale(.3)}78%{opacity:1;transform:scale(1.08)}90%,100%{opacity:1;transform:none}}
 #plt .ic .k-rings{animation-duration:2.1s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-rings,#plt .card:focus-visible .ic .k-rings,#plt .card.play .ic .k-rings{animation-name:pk-rings}
+#plt .card.play .ic .k-rings{animation-name:pk-rings}
 #plt .ic .k-soft{opacity:0;animation-duration:2.1s}
-#plt .card:hover .ic .k-soft,#plt .card:focus-visible .ic .k-soft,#plt .card.play .ic .k-soft{animation-name:pk-soft}
+#plt .card.play .ic .k-soft{animation-name:pk-soft}
 #plt .ic .k-brk{transform-origin:24px 24px;animation-duration:2.1s;animation-timing-function:cubic-bezier(.45,0,.2,1);}
-#plt .card:hover .ic .k-brk,#plt .card:focus-visible .ic .k-brk,#plt .card.play .ic .k-brk{animation-name:pk-brk}
+#plt .card.play .ic .k-brk{animation-name:pk-brk}
 #plt .ic .k-sun{transform:rotate(-40deg);transform-origin:24px 25px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-sun,#plt .card:focus-visible .ic .k-sun,#plt .card.play .ic .k-sun{animation-name:pk-sun}
+#plt .card.play .ic .k-sun{animation-name:pk-sun}
 #plt .ic .k-shade{transform:rotate(-40deg);transform-origin:24px 25px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-shade,#plt .card:focus-visible .ic .k-shade,#plt .card.play .ic .k-shade{animation-name:pk-shade}
+#plt .card.play .ic .k-shade{animation-name:pk-shade}
 #plt .ic .k-gs{transform:translateX(5px) scaleX(1.15);transform-origin:24px 38px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-gs,#plt .card:focus-visible .ic .k-gs,#plt .card.play .ic .k-gs{animation-name:pk-gs}
+#plt .card.play .ic .k-gs{animation-name:pk-gs}
 #plt .ic .k-dot{animation-duration:2.4s;animation-timing-function:ease-in-out}
-#plt .card:hover .ic .k-dot,#plt .card:focus-visible .ic .k-dot,#plt .card.play .ic .k-dot{animation-name:pk-dot}
+#plt .card.play .ic .k-dot{animation-name:pk-dot}
 #plt .ic .k-xh{opacity:1;animation-duration:2.4s}
-#plt .card:hover .ic .k-xh,#plt .card:focus-visible .ic .k-xh,#plt .card.play .ic .k-xh{animation-name:pk-xh}
+#plt .card.play .ic .k-xh{animation-name:pk-xh}
 #plt .ic .k-near{transform-origin:14px 38px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-near,#plt .card:focus-visible .ic .k-near,#plt .card.play .ic .k-near{animation-name:pk-near}
+#plt .card.play .ic .k-near{animation-name:pk-near}
 #plt .ic .k-far{transform-origin:34px 38px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-far,#plt .card:focus-visible .ic .k-far,#plt .card.play .ic .k-far{animation-name:pk-far}
-#plt .ic .k-s1{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:0s}
-#plt .card:hover .ic .k-s1,#plt .card:focus-visible .ic .k-s1,#plt .card.play .ic .k-s1{animation-name:pk-s1}
-#plt .ic .k-s2{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:.75s}
-#plt .card:hover .ic .k-s2,#plt .card:focus-visible .ic .k-s2,#plt .card.play .ic .k-s2{animation-name:pk-s2}
-#plt .ic .k-s3{animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:1.5s}
-#plt .card:hover .ic .k-s3,#plt .card:focus-visible .ic .k-s3,#plt .card.play .ic .k-s3{animation-name:pk-s3}
-#plt .ic .k-paper{transform-origin:24px 19.5px;animation-duration:2.3s;animation-timing-function:cubic-bezier(.45,0,.3,1)}
-#plt .card:hover .ic .k-paper,#plt .card:focus-visible .ic .k-paper,#plt .card.play .ic .k-paper{animation-name:pk-paper}
-#plt .ic .k-prn{opacity:0;animation-duration:2.3s}
-#plt .card:hover .ic .k-prn,#plt .card:focus-visible .ic .k-prn,#plt .card.play .ic .k-prn{animation-name:pk-prn}
-#plt .ic .k-frm{transform-origin:24px 19.5px;animation-duration:2.3s;animation-timing-function:linear}
-#plt .card:hover .ic .k-frm,#plt .card:focus-visible .ic .k-frm,#plt .card.play .ic .k-frm{animation-name:pk-frm}
+#plt .card.play .ic .k-far{animation-name:pk-far}
+#plt .ic .k-s1{animation-duration:1.3s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:0s}
+#plt .card.play .ic .k-s1{animation-name:pk-s1}
+#plt .ic .k-s2{animation-duration:1.3s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:.45s}
+#plt .card.play .ic .k-s2{animation-name:pk-s2}
+#plt .ic .k-s3{animation-duration:1.3s;animation-timing-function:cubic-bezier(.45,0,.2,1);animation-delay:.9s}
+#plt .card.play .ic .k-s3{animation-name:pk-s3}
+#plt .ic .k-paper{transform:translate(0,7.5px);transform-origin:24px 19.5px;animation-duration:2.9s;animation-timing-function:cubic-bezier(.45,0,.3,1)}
+#plt .card.play .ic .k-paper{animation-name:pk-paper}
+#plt .ic .k-prn{opacity:0;animation-duration:2.9s}
+#plt .card.play .ic .k-prn{animation-name:pk-prn}
+#plt .ic .k-frm{transform-origin:24px 27px;animation-duration:2.9s;animation-timing-function:linear}
+#plt .card.play .ic .k-frm{animation-name:pk-frm}
 #plt .ic .k-cloud{transform:translateX(9px);animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-cloud,#plt .card:focus-visible .ic .k-cloud,#plt .card.play .ic .k-cloud{animation-name:pk-cloud}
+#plt .card.play .ic .k-cloud{animation-name:pk-cloud}
 #plt .ic .k-chk{transform-origin:36px 36px;animation-duration:2.27s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-chk,#plt .card:focus-visible .ic .k-chk,#plt .card.play .ic .k-chk{animation-name:pk-chk}
+#plt .card.play .ic .k-chk{animation-name:pk-chk}
 #plt .ic .k-q{opacity:0;transform-origin:39px 8px;animation-duration:2.45s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-q,#plt .card:focus-visible .ic .k-q,#plt .card.play .ic .k-q{animation-name:pk-q}
+#plt .card.play .ic .k-q{animation-name:pk-q}
 #plt .ic .k-c{transform-origin:39px 8px;animation-duration:2.45s;animation-timing-function:cubic-bezier(.65,0,.35,1);}
-#plt .card:hover .ic .k-c,#plt .card:focus-visible .ic .k-c,#plt .card.play .ic .k-c{animation-name:pk-c}
+#plt .card.play .ic .k-c{animation-name:pk-c}
 @media (prefers-reduced-motion:reduce){#plt .ic [class*="k-"]{animation:none!important}}
 /* full-screen tool view */
 #plt-ov{position:fixed;inset:0;z-index:2147483000;background:#f5f5f7;display:flex;flex-direction:column}
@@ -151,7 +153,7 @@ var T=[
 var B=[
  ['+','Make your own luck','conditions-check','Conditions Check','Sunrise, sunset or night sky: find out if it’s worth heading out.'],
  ['+','Gear','gear-guide','Gear Guide','Three questions to answer before you spend money on gear.']];
-var IC={"settings-simulator": "<g class=\"k-pop\"><path class=\"sh\" data-ap=\"fill\" fill-rule=\"evenodd\" style=\"fill-opacity:.12\"/><circle cx=\"24\" cy=\"24\" r=\"17\"/><path data-ap=\"blades\"/></g>", "focus-trainer": "<g class=\"k-pop\"><g class=\"k-soft\" style=\"stroke-opacity:.28\"><circle cx=\"24\" cy=\"24\" r=\"11\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"3.2\" class=\"kf\" style=\"fill-opacity:.3\"/></g><g class=\"k-rings\"><circle cx=\"24\" cy=\"24\" r=\"11\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\"/><circle cx=\"24\" cy=\"24\" r=\"2.6\" class=\"kf\"/></g><g class=\"k-brk\"><path d=\"M8 14v-6h6M34 8h6v6M40 34v6h-6M14 40H8v-6\" stroke-width=\"2.2\"/></g></g>", "light-lab": "<g class=\"k-pop\"><ellipse class=\"k-gs sh\" cx=\"24\" cy=\"38\" rx=\"9\" ry=\"2.2\"/><circle cx=\"24\" cy=\"25\" r=\"9\" class=\"wf\"/><path class=\"k-shade sh\" d=\"M15 25a9 9 0 0 0 18 0a9 3.5 0 0 1-18 0z\" style=\"fill-opacity:.28\"/><circle cx=\"24\" cy=\"25\" r=\"9\"/><g class=\"k-sun\"><circle cx=\"24\" cy=\"7\" r=\"3\"/><path d=\"M24 1.5v1M29.5 7h-1M19.5 7h-1M27.8 3.2l-.7.7M20.2 3.2l.7.7\" stroke-width=\"1.4\"/></g></g>", "frame-finder": "<g class=\"k-pop\"><rect x=\"5\" y=\"10\" width=\"38\" height=\"28\" rx=\"3.5\"/><path d=\"M17.7 10v28M30.3 10v28M5 19.3h38M5 28.7h38\" class=\"lt2\" style=\"stroke-opacity:.4\"/><path class=\"k-xh\" d=\"M30.3 10v28M5 19.3h38\" stroke-width=\"1.3\"/><circle class=\"k-dot kf\" cx=\"30.3\" cy=\"19.3\" r=\"2.8\"/></g>", "perspective-lab": "<g class=\"k-pop\"><path d=\"M3 38h42\"/><g class=\"k-far\"><path d=\"M34 38v-4M34 34l-3.5 0 3.5-7 3.5 7z\" stroke-width=\"1.5\"/></g><g class=\"k-near\"><path d=\"M14 38v-7\"/><path class=\"wf\" d=\"M14 8l-9 23h18z\"/></g></g>", "edit-match": "<g class=\"k-pop\"><path d=\"M24 7v34\" class=\"lt2\" stroke-dasharray=\"2 3\"/><path d=\"M7 13h34M7 24h34M7 35h34\" class=\"lt2\"/><circle class=\"k-s1 wf\" cx=\"31\" cy=\"13\" r=\"3.6\"/><circle class=\"k-s2 wf\" cx=\"16\" cy=\"24\" r=\"3.6\"/><circle class=\"k-s3 wf\" cx=\"28\" cy=\"35\" r=\"3.6\"/></g>", "print-planner": "<g class=\"k-pop\"><g class=\"k-frm\"><circle cx=\"24\" cy=\"2.5\" r=\"1.2\" class=\"kf\"/><path d=\"M24 3.5l-8 4M24 3.5l8 4\" stroke-width=\"1.3\"/><rect x=\"13\" y=\"7.5\" width=\"22\" height=\"24\" rx=\"1.5\"/></g><g class=\"k-prn\"><rect x=\"8\" y=\"21\" width=\"32\" height=\"11\" rx=\"3\" class=\"wf\"/><path d=\"M14 32h20\" stroke-width=\"2.4\"/></g><g class=\"k-paper\"><rect x=\"17\" y=\"11\" width=\"14\" height=\"17\" class=\"wf\"/><path d=\"M19 25l3.5-4 2.5 2.5 1.5-1.5 3 3\" stroke-width=\"1.4\"/></g></g>", "conditions-check": "<g class=\"k-pop\"><circle cx=\"20\" cy=\"18\" r=\"6\"/><path d=\"M20 7.5v1.5M20 27v1.5M9.5 18h1.5M29 18h1.5M12.6 10.6l1 1M27.4 10.6l-1 1M12.6 25.4l1-1\" stroke-width=\"1.5\"/><path class=\"k-cloud wf\" d=\"M15 32h16a5.5 5.5 0 0 0 0-11 7 7 0 0 0-13 2 4.5 4.5 0 0 0-3 9z\"/><g class=\"k-chk\"><circle cx=\"36\" cy=\"36\" r=\"6.5\" class=\"kf\"/><path d=\"M33 36.2l2.1 2.1 4-4.2\" stroke=\"#fff\" stroke-width=\"1.8\"/></g></g>", "gear-guide": "<g class=\"k-pop\"><path d=\"M5 21a3 3 0 0 1 3-3h4.5l2.5-4h12l2.5 4H34a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z\"/><circle cx=\"21\" cy=\"28\" r=\"6\"/><text class=\"k-q\" x=\"39\" y=\"14\" text-anchor=\"middle\" style=\"font-size:17px\">?</text><path class=\"k-c\" d=\"M34.5 8l3 3 6-6.5\" stroke-width=\"2.4\"/></g>"};
+var IC={"settings-simulator": "<g class=\"k-pop\"><path class=\"sh\" data-ap=\"fill\" fill-rule=\"evenodd\" style=\"fill-opacity:.12\"/><circle cx=\"24\" cy=\"24\" r=\"17\"/><path data-ap=\"blades\"/></g>", "focus-trainer": "<g class=\"k-pop\"><g class=\"k-soft\" style=\"stroke-opacity:.28\"><circle cx=\"24\" cy=\"24\" r=\"11\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"3.2\" class=\"kf\" style=\"fill-opacity:.3\"/></g><g class=\"k-rings\"><circle cx=\"24\" cy=\"24\" r=\"11\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\"/><circle cx=\"24\" cy=\"24\" r=\"2.6\" class=\"kf\"/></g><g class=\"k-brk\"><path d=\"M8 14v-6h6M34 8h6v6M40 34v6h-6M14 40H8v-6\" stroke-width=\"2.2\"/></g></g>", "light-lab": "<g class=\"k-pop\"><ellipse class=\"k-gs sh\" cx=\"24\" cy=\"38\" rx=\"9\" ry=\"2.2\"/><circle cx=\"24\" cy=\"25\" r=\"9\" class=\"wf\"/><path class=\"k-shade sh\" d=\"M15 25a9 9 0 0 0 18 0a9 3.5 0 0 1-18 0z\" style=\"fill-opacity:.28\"/><circle cx=\"24\" cy=\"25\" r=\"9\"/><g class=\"k-sun\"><circle cx=\"24\" cy=\"7\" r=\"3\"/><path d=\"M24 1.5v1M29.5 7h-1M19.5 7h-1M27.8 3.2l-.7.7M20.2 3.2l.7.7\" stroke-width=\"1.4\"/></g></g>", "frame-finder": "<g class=\"k-pop\"><rect x=\"5\" y=\"10\" width=\"38\" height=\"28\" rx=\"3.5\"/><path d=\"M17.7 10v28M30.3 10v28M5 19.3h38M5 28.7h38\" class=\"lt2\" style=\"stroke-opacity:.4\"/><path class=\"k-xh\" d=\"M30.3 10v28M5 19.3h38\" stroke-width=\"1.3\"/><circle class=\"k-dot kf\" cx=\"30.3\" cy=\"19.3\" r=\"2.8\"/></g>", "perspective-lab": "<g class=\"k-pop\"><path d=\"M3 38h42\"/><g class=\"k-far\"><path d=\"M34 38v-4M34 34l-3.5 0 3.5-7 3.5 7z\" stroke-width=\"1.5\"/></g><g class=\"k-near\"><path d=\"M14 38v-7\"/><path class=\"wf\" d=\"M14 8l-9 23h18z\"/></g></g>", "edit-match": "<g class=\"k-pop\"><path d=\"M24 7v34\" class=\"lt2\" stroke-dasharray=\"2 3\"/><path d=\"M7 13h34M7 24h34M7 35h34\" class=\"lt2\"/><circle class=\"k-s1 wf\" cx=\"31\" cy=\"13\" r=\"3.6\"/><circle class=\"k-s2 wf\" cx=\"16\" cy=\"24\" r=\"3.6\"/><circle class=\"k-s3 wf\" cx=\"28\" cy=\"35\" r=\"3.6\"/></g>", "print-planner": "<g class=\"k-pop\"><g class=\"k-frm\"><circle cx=\"24\" cy=\"10\" r=\"1.2\" class=\"kf\"/><path d=\"M24 11l-8 4M24 11l8 4\" stroke-width=\"1.3\"/><rect x=\"13\" y=\"15\" width=\"22\" height=\"24\" rx=\"1.5\"/></g><g class=\"k-prn\"><rect x=\"8\" y=\"21\" width=\"32\" height=\"11\" rx=\"3\" class=\"wf\"/><path d=\"M14 32h20\" stroke-width=\"2.4\"/></g><g class=\"k-paper\"><rect x=\"17\" y=\"11\" width=\"14\" height=\"17\" class=\"wf\"/><path d=\"M19 25l3.5-4 2.5 2.5 1.5-1.5 3 3\" stroke-width=\"1.4\"/></g></g>", "conditions-check": "<g class=\"k-pop\"><circle cx=\"20\" cy=\"18\" r=\"6\"/><path d=\"M20 7.5v1.5M20 27v1.5M9.5 18h1.5M29 18h1.5M12.6 10.6l1 1M27.4 10.6l-1 1M12.6 25.4l1-1\" stroke-width=\"1.5\"/><path class=\"k-cloud wf\" d=\"M15 32h16a5.5 5.5 0 0 0 0-11 7 7 0 0 0-13 2 4.5 4.5 0 0 0-3 9z\"/><g class=\"k-chk\"><circle cx=\"36\" cy=\"36\" r=\"6.5\" class=\"kf\"/><path d=\"M33 36.2l2.1 2.1 4-4.2\" stroke=\"#fff\" stroke-width=\"1.8\"/></g></g>", "gear-guide": "<g class=\"k-pop\"><path d=\"M5 21a3 3 0 0 1 3-3h4.5l2.5-4h12l2.5 4H34a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z\"/><circle cx=\"21\" cy=\"28\" r=\"6\"/><text class=\"k-q\" x=\"39\" y=\"14\" text-anchor=\"middle\" style=\"font-size:17px\">?</text><path class=\"k-c\" d=\"M34.5 8l3 3 6-6.5\" stroke-width=\"2.4\"/></g>"};
 function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48">'+IC[t[2]]+'</svg></span><span class="top"><span class="dy">'+(t[0]==='+'?'Bonus: ':'Day '+t[0]+': ')+t[1].replace(/^Day \d+: /,'')+'</span></span><span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span></span><span class="ar">Open<svg viewBox="0 0 7 12"><path d="M1 1l5 5-5 5"/></svg></span><span class="dn"><b><svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg></b>Done</span></button>'}
 var d=document.getElementById('plt-days'),b=document.getElementById('plt-bonus');if(!d)return;
 /* the home link: set data-home on the GHL mount to point somewhere else */
@@ -165,10 +167,13 @@ svg.querySelector('[data-ap=blades]').setAttribute('d',d);svg.querySelector('[da
 var apSvg=document.querySelector('#plt .card[data-t="settings-simulator"] svg'),apRaf=0;
 function apPlay(){if(!apSvg||matchMedia('(prefers-reduced-motion:reduce)').matches)return;cancelAnimationFrame(apRaf);var t0=performance.now(),D=1900;
  (function f(now){var k=Math.min(1,(now-t0)/D),r,e;if(k<.35){e=k/.35;r=8-5.2*(e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2)}else{e=(k-.35)/.65;var b=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;r=2.8+(8-2.8)*b+Math.sin(e*Math.PI)*.8*(1-e)}
- apDraw(apSvg,r,(1-Math.min(1,k/.9))*-28);if(k<1)apRaf=requestAnimationFrame(f)})(t0)}
+ apDraw(apSvg,r,-28*Math.sin(Math.PI*Math.min(1,k/.9)));if(k<1)apRaf=requestAnimationFrame(f)})(t0)}
 if(apSvg){apDraw(apSvg,8,0);apSvg.closest('.card').addEventListener('mouseenter',apPlay)}
-/* crisp finish: when every icon part has finished, stop the animation (rehover replays) */
-[].forEach.call(document.querySelectorAll('#plt .card'),function(c){var n=0;c.addEventListener('animationstart',function(){n++});c.addEventListener('animationend',function(){if(--n<=0){n=0;c.classList.add('done')}});c.addEventListener('mouseleave',function(){c.classList.remove('done');n=0})});
+/* hover: a soft light follows the pointer across the black card */
+[].forEach.call(document.querySelectorAll('#plt .card'),function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
+/* icons: hover or focus starts one play; it always finishes, and the last frame is the resting frame, so nothing snaps */
+[].forEach.call(document.querySelectorAll('#plt .card'),function(c){var n=0;function go(){if(c.classList.contains('play'))return;n=0;c.classList.add('play')}
+ c.addEventListener('mouseenter',go);c.addEventListener('focus',go);c.addEventListener('animationstart',function(e){if(e.target!==c)n++});c.addEventListener('animationend',function(e){if(e.target===c)return;if(--n<=0){n=0;c.classList.remove('play')}})});
 /* plt-io: no hover on phones, so each icon plays once as its card comes into view */
 if(window.matchMedia&&matchMedia('(hover:none)').matches&&'IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('play');if(e.target.getAttribute('data-t')==='settings-simulator')apPlay();io.unobserve(e.target)}})},{threshold:.7});[].forEach.call(document.querySelectorAll('#plt .card'),function(c){io.observe(c)})}
 var DN={};try{DN=JSON.parse(localStorage.getItem('plt-done')||'{}')||{}}catch(x){}
