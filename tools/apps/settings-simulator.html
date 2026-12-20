@@ -291,6 +291,7 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font
 @media(max-width:600px){.pls-win button{padding:0 10px}.pls-win span{display:none}}
 .pls.emb.app .pls-card{justify-content:center}
 .pls.emb.app .pls-v1,.pls.emb.app .pls-v2,.pls.emb.app .pls-v3{margin:0;padding-bottom:0}
+.pls-ec{display:none!important}
 
 </style></head><body>
 <div class="wrap">
@@ -466,8 +467,8 @@ function mount(root){
   comp=0;
   if(again){round++;var sc=SC[st.scene],toM=false,lo=null;
    if(st.scene==="night"&&st.m!=="M"){st.m="M";toM=true}
-   var tr=sc.trick&&round%2===1;
-   if(!tr&&st.m!=="M"){lo=hardLight();if(lo===null&&sc.trick)tr=true}
+   var tr=false;/* tricky-light rounds used exposure comp, which the lesson does not cover: every round is a light change */
+   if(!tr&&st.m!=="M"){lo=hardLight();}
    if(tr){var amt=[2/3,1,4/3,5/3];bias=sc.trick.b*amt[Math.floor(Math.random()*amt.length)];lightOff=0;
     roundMsg=["Round "+round+". Tricky light.",sc.trick.m+(st.m==="M"?" Trust the photo, not the meter.":" Use the ± next to Auto to fix it.")]}
    else{bias=0;if(st.m==="M"||lo===null){var opts=[-2,-1,1,2].filter(function(o){return o!==lightOff});lightOff=opts[Math.floor(Math.random()*opts.length)]}else lightOff=lo;
