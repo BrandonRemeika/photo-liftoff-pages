@@ -93,6 +93,14 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
 .k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
+/* segmented control: one white thumb slides between options (spring) */
+.k-seg.k-sl button[aria-pressed=true]{background:none;box-shadow:none}
+.k-thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n,2));transform:translateX(calc(var(--i,0) * 100%));background:#fff;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none;z-index:0;transition:opacity .2s}
+.k-seg.k-on .k-thumb{transition:transform .42s cubic-bezier(.32,1.25,.5,1),opacity .2s}
+.k-seg button:active{transform:scale(.96)}
+.k-seg button{transition:color .25s,transform .15s}
+@media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
 .stage{aspect-ratio:3/2;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -194,9 +202,15 @@ const K=(()=>{
  function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
-   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px"}
+   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
    if(panel.offsetHeight<stage.offsetHeight)panel.style.minHeight=stage.offsetHeight+"px"};
   const go=()=>{if(!raf)raf=requestAnimationFrame(f)};addEventListener("resize",go);f();return f}
+ /* segmented controls get a sliding thumb */
+ function segs(){document.querySelectorAll(".k-seg").forEach(s=>{let t=s.querySelector(":scope>.k-thumb");const fresh=!t;if(fresh){t=document.createElement("i");t.className="k-thumb";t.setAttribute("aria-hidden","true");s.prepend(t);s.classList.add("k-sl")}
+  const b=[...s.querySelectorAll(":scope>button")],i=b.findIndex(x=>x.getAttribute("aria-pressed")==="true");s.style.setProperty("--n",b.length);if(i>=0)s.style.setProperty("--i",i);t.style.opacity=i<0?0:1;
+  if(fresh)requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("k-on")))})}
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",segs);else segs();
+ new MutationObserver(segs).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-pressed"]});
  return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart,pair}})();
 
 {

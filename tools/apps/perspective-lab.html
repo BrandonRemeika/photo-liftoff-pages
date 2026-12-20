@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perspective Lab</title>
-<meta name="claude:search" content="A lens and perspective trainer for beginner photographers. Change focal length from 14mm to 400mm and either walk back to keep the person the same size or zoom from where you stand, and watch the mountains behind grow or shrink. A top-down map shows where the camera is and what the lens sees. Five missions teach wide, normal and telephoto looks.">
+<meta name="claude:search" content="A lens and perspective trainer for beginner photographers. Change focal length from 14mm to 400mm and either walk back to keep the person the same size or zoom from where you stand, and watch the mountains behind grow or shrink. A top-down map shows where the camera is and what the lens sees. Missions ask you to match a target shot using both the zoom ring and your feet.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
@@ -95,6 +95,14 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 /* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
 .k-emb .app{padding-top:max(14px,calc((100svh - 640px) / 2))}
 
+/* segmented control: one white thumb slides between options (spring) */
+.k-seg.k-sl button[aria-pressed=true]{background:none;box-shadow:none}
+.k-thumb{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / var(--n,2));transform:translateX(calc(var(--i,0) * 100%));background:#fff;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.04);pointer-events:none;z-index:0;transition:opacity .2s}
+.k-seg.k-on .k-thumb{transition:transform .42s cubic-bezier(.32,1.25,.5,1),opacity .2s}
+.k-seg button:active{transform:scale(.96)}
+.k-seg button{transition:color .25s,transform .15s}
+@media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
 .stage{aspect-ratio:3/2;background:#cfdbe6;cursor:grab;touch-action:none}.stage.drag{cursor:grabbing}
@@ -125,24 +133,31 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .row .c svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s .05s}
 .row.ok .c{background:var(--acc);box-shadow:none;transform:scale(1.08)}
 .row.ok .c svg{stroke-dashoffset:0}
+.tgt{position:absolute;left:12px;top:12px;width:clamp(110px,30%,240px);aspect-ratio:3/2;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #fff,var(--sh2);z-index:3;pointer-events:none;background:#cfdbe6}
+.tgt img{width:100%;height:100%;object-fit:cover;display:block}.tgt span{position:absolute;left:7px;bottom:6px;padding:3px 8px;border-radius:999px;background:rgba(28,28,30,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:11.5px;font-weight:650}
+.row small{display:block;font-size:12.5px;font-weight:450;color:var(--mut);margin-top:1px}
+.row.no .c{box-shadow:inset 0 0 0 1.5px var(--bad)}
+.ctl{transition:opacity .18s}.ctl.sw{opacity:.25}
+.look.why{color:var(--ink);font-weight:500}
 .out:empty{display:none}.out{display:flex;flex-direction:column;gap:10px}
 [hidden]{display:none!important}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{position:sticky;top:8px;z-index:5;box-shadow:0 -8px 0 0 var(--bg),var(--sh2)}.panel{padding:14px 16px;gap:9px}.app{gap:10px}.hud span:nth-child(3){display:none}.look{min-height:0}}
+@media(min-width:861px){.out:empty{display:flex;visibility:hidden}.out{min-height:104px}}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Perspective Lab<small>Day 5: Explore perspective</small></h1><div class="k-prog" id="prog"></div></div>
 <div class="main">
-<div class="k-stage stage" id="stage"><div class="load" id="ld">Building the scene...</div><canvas class="map" id="map" width="360" height="360" aria-label="Top-down map of camera, person and mountains"></canvas><div class="pip" id="pip" hidden><div class="crop" id="crop"></div><p id="pipl"></p></div><div class="hud" id="hud"></div></div>
+<div class="k-stage stage" id="stage" data-flex><div class="load" id="ld">Building the scene...</div><canvas class="map" id="map" width="360" height="360" aria-label="Top-down map of camera, person and mountains"></canvas><div class="tgt" id="tgt" hidden><img id="tgi" alt="The target shot"><span>Target</span></div><div class="pip" id="pip" hidden><div class="crop" id="crop"></div><p id="pipl"></p></div><div class="hud" id="hud"></div></div>
 <div class="k-card panel" id="panel">
 <div><h2 id="mt"></h2><p class="q" id="md"></p></div>
-<div class="mw"><div class="k-seg" role="group" aria-label="How you change the lens" id="mode"><button type="button" data-m="walk" aria-pressed="true">Move your feet</button><button type="button" data-m="zoom" aria-pressed="false">Zoom from here</button></div><button type="button" class="k-i" data-tip="mode" aria-label="About moving versus zooming">i</button></div>
-<div class="ctl"><div class="l">Focal length <button type="button" class="k-i" data-tip="f" aria-label="About focal length">i</button><output id="of"></output></div><input type="range" id="f" min="0" max="14" step="1" aria-label="Focal length"><div class="ticks" id="ticks"></div></div>
+<div class="mw"><div class="k-seg" role="group" aria-label="How you change the lens" id="mode"><button type="button" data-m="zoom" aria-pressed="true">Zoom ring</button><button type="button" data-m="walk" aria-pressed="false">Your feet</button></div><button type="button" class="k-i" data-tip="mode" aria-label="About moving versus zooming">i</button></div>
+<div class="ctl"><div class="l"><span id="fl">Focal length</span> <button type="button" class="k-i" data-tip="f" aria-label="About this control">i</button><output id="of"></output></div><input type="range" id="f" min="0" max="14" step="1" aria-label="Focal length"><div class="ticks" id="ticks"></div></div>
 <p class="look" id="look"></p>
 <div class="chk" id="chk"></div>
 <div class="out" id="out"></div>
 </div>
 </div>
-<p class="k-foot">Drag the picture to reframe. Simulated scene. Focal lengths are full-frame equivalent.</p>
+<p class="k-foot">Match the target with the zoom ring and your feet. Drag the picture to reframe. Simulated scene. Focal lengths are full-frame equivalent.</p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -189,25 +204,37 @@ const K=(()=>{
  function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
-   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px"}
+   if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
    if(panel.offsetHeight<stage.offsetHeight)panel.style.minHeight=stage.offsetHeight+"px"};
   const go=()=>{if(!raf)raf=requestAnimationFrame(f)};addEventListener("resize",go);f();return f}
+ /* segmented controls get a sliding thumb */
+ function segs(){document.querySelectorAll(".k-seg").forEach(s=>{let t=s.querySelector(":scope>.k-thumb");const fresh=!t;if(fresh){t=document.createElement("i");t.className="k-thumb";t.setAttribute("aria-hidden","true");s.prepend(t);s.classList.add("k-sl")}
+  const b=[...s.querySelectorAll(":scope>button")],i=b.findIndex(x=>x.getAttribute("aria-pressed")==="true");s.style.setProperty("--n",b.length);if(i>=0)s.style.setProperty("--i",i);t.style.opacity=i<0?0:1;
+  if(fresh)requestAnimationFrame(()=>requestAnimationFrame(()=>s.classList.add("k-on")))})}
+ if(document.readyState==="loading")addEventListener("DOMContentLoaded",segs);else segs();
+ new MutationObserver(segs).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["aria-pressed"]});
  return{progress,tip,hideTip,iBtn,hint,mark,resHtml,done,store,buzz,onRestart,pair}})();
 
 {
 const $=id=>document.getElementById(id);
 const store=K.store("pl2_");
-window.TIPS={f:["Focal length","Small numbers (14 to 24mm) are wide: they take in a lot and push the background away. Big numbers (200mm and up) pull the background in close. Phones: 0.5x is about 13mm, 1x about 24mm, 3x about 77mm."],mode:["Feet or zoom","Move your feet: change lens and walk so the person stays the same size. This is what changes perspective. Zoom from here: stand still and zoom. The person and mountains grow together, like a crop."]};
+window.TIPS={f:["Focal length","Small numbers (14 to 24mm) are wide: they take in a lot and push the background away. Big numbers (200mm and up) pull the background in close. Phones: 0.5x is about 13mm, 1x about 24mm, 3x about 77mm."],mode:["Zoom ring or feet","The zoom ring changes how much you see: the person and the mountains grow or shrink together. Your feet change how big the person is compared with the mountains. To match a shot you usually need both."],d:["Your distance","How far you stand from the hiker. Walking closer makes the hiker bigger but barely changes the mountains, which are kilometres away."]};
 const FL=[14,16,18,20,24,28,35,50,70,85,100,135,200,300,400];
 const f2s=f=>{let b=0;FL.forEach((v,i)=>{if(Math.abs(Math.log(v/f))<Math.abs(Math.log(FL[b]/f)))b=i});return b},s2f=s=>FL[s];
-const D50=8;/* metres from the person at 50mm in walk mode */
+const DS=Array.from({length:81},(_,i)=>1.5*Math.pow(400,i/80));
+const d2s=d=>{let b=0;DS.forEach((v,i)=>{if(Math.abs(Math.log(v/d))<Math.abs(Math.log(DS[b]/d)))b=i});return b};
 const M=[
- {t:"Show the whole place",d:"Fit the person and the whole valley in one frame.",s:{f:100,m:"walk"},c:[["Wide lens (24mm or wider)",v=>v.f<=24],["Walked in to keep them the same size",v=>v.m==="walk"&&v.f<=24]]},
- {t:"Make the mountains huge",d:"Make the peaks tower right behind the person.",s:{f:24,m:"walk"},c:[["Long lens (200mm or more)",v=>v.f>=200],["Walked back to keep them the same size",v=>v.m==="walk"&&v.f>=200]]},
- {t:"A natural portrait",d:"The range most portrait photographers use.",s:{f:16,m:"walk"},c:[["Between 50mm and 100mm",v=>v.f>=50&&v.f<=100]]},
- {t:"Zoom isn't walking",d:"Zoom to 200mm without moving. Do the mountains grow behind them?",s:{f:35,m:"walk"},c:[["Zoom from here",v=>v.m==="zoom"],["200mm or more",v=>v.f>=200]],after:"The mountains didn't grow next to the person. Only your feet change that."},
- {t:"Hide the messy background",d:"Shrink the background to a small, clean slice.",s:{f:20,m:"walk"},c:[["Long lens (135mm or more)",v=>v.f>=135],["Walked back to keep them the same size",v=>v.m==="walk"&&v.f>=135]]}];
-let mi=0,res=[],V={f:50,m:"walk",zd:D50,yaw:0,pitch:0};
+ {t:"Big rock, whole valley",d:"Match the target: the boulder looms up front and the whole valley fits behind the hiker.",p:"rock",tg:{f:16,d:5},s:{f:85,d:40},min:3.2,
+  why:"A wide lens up close makes near things huge and pushes everything far away. That's how landscape shooters get big foregrounds."},
+ {t:"Make the mountains tower",d:"Match the target: the peaks rise huge right behind the hiker.",tg:{f:200,d:30},s:{f:24,d:6},
+  why:"The lens sets how big the mountains are. Your feet set how big the hiker is. Long lens, far back: the peaks tower."},
+ {t:"Zoom isn't walking",d:"Don't move. Zoom to 200mm and watch the mountains next to the hiker.",exp:true,s:{f:35,d:7},
+  why:"Everything grew together: it's the same picture, cropped. Only moving changes how big the mountains look next to the hiker."},
+ {t:"Stack the fence",d:"Match the target: the fence posts squeeze together behind the hiker.",p:"fence",tg:{f:300,d:45},s:{f:20,d:4},
+  why:"From far back with a long lens, the gaps between the posts look tiny. That squeeze is called compression."},
+ {t:"Hide the campsite",d:"Match the target: a clean background, with no tents in the shot.",p:"camp",tg:{f:135,d:20},s:{f:24,d:5},
+  why:"A long lens sees a narrow slice of background, so the clutter falls outside the frame. Wide lenses show everything."}];
+let mi=0,res=[],V={f:50,d:8,m:"zoom",zd:8,zf:50,yaw:0,pitch:0},props={};
 const prog=K.progress($("prog"),M.length,"Mission");
 /* ---------- scene ---------- */
 let R,R2=null,S,C,C2,ok3=false,trees=[],peaks=[];
@@ -223,8 +250,8 @@ function ridge(z,W,n,hf,seed,rock,top,snowAt,dark){const r=rnd(seed),pos=[],col=
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
  return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,fog:true}))}
 function build(){if(!window.THREE){$("ld").textContent="This needs a connection to load the 3D scene.";return}
- const st=$("stage");R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.autoClear=false;R.domElement.className="gl";st.prepend(R.domElement);$("ld").remove();
- S=new THREE.Scene();S.fog=new THREE.Fog(FOG,300,11000);
+ const st=$("stage");R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.autoClear=false;R.domElement.className="gl";st.prepend(R.domElement);$("ld").remove();
+ S=new THREE.Scene();S.fog=new THREE.Fog(FOG,300,16000);
  const sk=document.createElement("canvas");sk.width=4;sk.height=256;const sx=sk.getContext("2d"),sg=sx.createLinearGradient(0,0,0,256);sg.addColorStop(0,"#7f9fbd");sg.addColorStop(.62,"#b9c9d6");sg.addColorStop(1,"#d6dde2");sx.fillStyle=sg;sx.fillRect(0,0,4,256);
  const skyTex=new THREE.CanvasTexture(sk);skyTex.encoding=THREE.sRGBEncoding;
  const sky=new THREE.Mesh(new THREE.SphereGeometry(13000,32,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;
@@ -235,12 +262,12 @@ function build(){if(!window.THREE){$("ld").textContent="This needs a connection 
  S.add(new THREE.HemisphereLight(0xe6edf5,0x59604c,.95));const sun=new THREE.DirectionalLight(0xffeedd,.7);sun.position.set(-300,400,250);S.add(sun);
  const g=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000,120,120),new THREE.MeshLambertMaterial({color:0x737a58}));g.rotation.x=-Math.PI/2;S.add(g);
  /* far range: big snowy peaks, a clear main peak straight behind the person */
- const far=(x,u,ph)=>.8*(120+150*Math.exp(-((x/260)**2))+70*Math.exp(-(((x+620)/300)**2))+80*Math.exp(-(((x-760)/340)**2))+40*Math.abs(Math.sin(x/170+ph[0]))+22*Math.sin(x/53+ph[1])+10*Math.sin(x/19+ph[2])+20*Math.abs(Math.sin(x/31+ph[1]))+7*Math.sin(x/8.3));
- S.add(ridge(-3400,9000,700,far,11,0x5f6670,0xf4f6f9,185,0x555b64));
+ const far=(x,u,ph)=>.8*(85+175*Math.pow(Math.max(0,1-Math.abs(x+25)/330),1.6)+60*Math.pow(Math.max(0,1-Math.abs(x-260)/200),1.4)+70*Math.exp(-(((x+620)/300)**2))+80*Math.exp(-(((x-760)/340)**2))+40*Math.abs(Math.sin(x/170+ph[0]))+22*Math.sin(x/53+ph[1])+10*Math.sin(x/19+ph[2])+20*Math.abs(Math.sin(x/31+ph[1]))+7*Math.sin(x/8.3));
+ S.add(ridge(-3400,9000,700,far,11,0x5f6670,0xf4f6f9,150,0x555b64));
  /* mid range: darker forested ridges, no snow */
- S.add(ridge(-1700,7000,500,(x,u,ph)=>30+28*Math.abs(Math.sin(x/240+ph[0]))+16*Math.sin(x/77+ph[1])+6*Math.sin(x/23+ph[2]),23,0x4b5a55,0x4b5a55,999,0x404c48));
+ S.add(ridge(-1700,7000,500,(x,u,ph)=>.45*(30+28*Math.abs(Math.sin(x/240+ph[0]))+16*Math.sin(x/77+ph[1])+6*Math.sin(x/23+ph[2])),23,0x4b5a55,0x4b5a55,999,0x404c48));
  /* near treeline */
- S.add(ridge(-520,3200,600,(x,u,ph)=>14+6*Math.sin(x/37+ph[0])+3*Math.abs(Math.sin(x/5.3+ph[1]))+2*Math.sin(x/2.1),37,0x33433a,0x33433a,999,0x2c3a32));
+ S.add(ridge(-520,3200,600,(x,u,ph)=>.42*(14+6*Math.sin(x/37+ph[0])+3*Math.abs(Math.sin(x/5.3+ph[1]))+2*Math.sin(x/2.1)),37,0x33433a,0x33433a,999,0x2c3a32));
  [[0,-3400,260],[-620,-3400,300],[760,-3400,340],[-1600,-3400,300],[1700,-3400,300]].forEach(p=>peaks.push(p));
  /* conifers: two-tier cones in muted greens */
  const r=rnd(7),cg=new THREE.ConeGeometry(1,1,8),tms=[0x2d3d33,0x34463a,0x3b4b3c].map(c=>new THREE.MeshLambertMaterial({color:c,flatShading:true})),km=new THREE.MeshLambertMaterial({color:0x4a3a2c});
@@ -256,14 +283,25 @@ function build(){if(!window.THREE){$("ld").textContent="This needs a connection 
  const head=new THREE.Mesh(new THREE.SphereGeometry(.13,20,16),sm);head.position.y=1.65;head.scale.set(1,1.15,1);P.add(head);
  const hat=new THREE.Mesh(new THREE.SphereGeometry(.14,20,10,0,Math.PI*2,0,Math.PI/2),pm);hat.position.y=1.7;P.add(hat);
  S.add(P);
+ /* props, shown per mission */
+ const rk=new THREE.Group(),rm=new THREE.MeshLambertMaterial({color:0x8a8c88,flatShading:true});
+ [[0,.55,0,1.1,.8,1],[.7,.3,.2,.6,.45,.55],[-.6,.25,.3,.5,.35,.5]].forEach(b=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(1,1),rm);m.position.set(b[0],b[1],b[2]);m.scale.set(b[3],b[4],b[5]);m.rotation.set(b[0]*2,b[1]*3,b[2]);rk.add(m)});
+ rk.position.set(-1.25,0,2);S.add(rk);props.rock=rk;
+ const fc=new THREE.Group(),wm=new THREE.MeshLambertMaterial({color:0x7a5a3c});
+ for(let z=-3;z>-260;z-=5){const p=new THREE.Mesh(new THREE.BoxGeometry(.14,1.3,.14),wm);p.position.set(1.7,.65,z);fc.add(p);[.45,1.05].forEach(y=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.06,.09,5),wm);r.position.set(1.7,y,z-2.5);fc.add(r)})}
+ S.add(fc);props.fence=fc;
+ const cp=new THREE.Group(),cr=rnd(5),tc=[0x2f6fd6,0xf2c230,0xd8443a,0x3aa66b,0x7b4fd0,0x1fa3b3];
+ for(let i=0;i<16;i++){const z=-22-cr()*45,side=i%2?1:-1,x=side*(z*-.2+2+cr()*14);const t=new THREE.Mesh(new THREE.ConeGeometry(2.1,2.3,4),new THREE.MeshLambertMaterial({color:tc[i%tc.length],flatShading:true}));t.position.set(x,1.15,z);t.rotation.y=cr()*3;cp.add(t)}
+ S.add(cp);props.camp=cp;
  ok3=true;new ResizeObserver(size).observe(st);size()}
 function size(){if(!ok3)return;const st=$("stage");R.setSize(st.clientWidth,st.clientHeight,false);C.aspect=C2.aspect=st.clientWidth/st.clientHeight;render()}
-function dist(){return V.m==="walk"?D50*V.f/50:V.zd}
+function dist(){return V.d}
+function tiltK(f){return .18-.12*Math.min(1,Math.max(0,Math.log(f/50)/Math.log(6)))}
 function vfov(f){return 2*Math.atan(12/f)*180/Math.PI}
-function aim(cam,f,d){cam.fov=vfov(f);cam.position.set(0,1.5,d);cam.lookAt(0,1.4,0);cam.rotateY(V.yaw||0);cam.rotateX((V.pitch||0)+(V.m==="zoom"?vfov(Math.max(V.zf,V.f)):vfov(f))*Math.PI/180*.18);cam.updateProjectionMatrix()}
+function aim(cam,f,d){cam.fov=vfov(f);cam.position.set(0,1.5,d);cam.lookAt(0,1.4,0);cam.rotateY(V.yaw||0);cam.rotateX((V.pitch||0)+(M[mi].exp?vfov(Math.max(V.zf,V.f)):vfov(f))*Math.PI/180*tiltK(M[mi].exp?Math.max(V.zf,V.f):f));cam.updateProjectionMatrix()}
 function render(){const d=dist();
  if(ok3){const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.clear();aim(C,V.f,d);R.render(S,C);
-  const pip=$("pip"),showPip=V.m==="zoom"&&V.zf!==V.f;pip.hidden=!showPip;
+  const pip=$("pip"),showPip=!!M[mi].exp&&V.zf!==V.f&&Math.abs(V.d-V.zd)<.01;pip.hidden=!showPip;
   if(showPip){const wide=Math.min(V.f,V.zf),nar=Math.max(V.f,V.zf),pw=Math.round(w*.3),phh=Math.round(pw/C.aspect);
    /* the wide view is drawn into a corner of the same canvas (one WebGL context only) */
    aim(C2,wide,d);C2.aspect=C.aspect;C2.updateProjectionMatrix();R.setScissorTest(true);R.setViewport(12,h-12-phh,pw,phh);R.setScissor(12,h-12-phh,pw,phh);R.clear();R.render(S,C2);R.setScissorTest(false);R.setViewport(0,0,w,h);
@@ -276,44 +314,62 @@ function drawMap(d){const c=$("map"),x=c.getContext("2d"),W=c.width;x.clearRect(
  const y=m=>W*.82-Math.log10(1+Math.max(0,m))/Math.log10(1+4500)*W*.74,cx=W/2;
  x.fillStyle="#8e9299";peaks.forEach(p=>{x.beginPath();x.moveTo(cx+p[0]/4500*W*.9,y(-p[1])-10);x.lineTo(cx+p[0]/4500*W*.9-14,y(-p[1])+12);x.lineTo(cx+p[0]/4500*W*.9+14,y(-p[1])+12);x.fill()});
  x.fillStyle="#2f4b31";trees.forEach(t=>{const ty=y(-t[1]);const tx=cx+t[0]/(30+(-t[1])*1.1)*W*.34;x.beginPath();x.arc(tx,ty,3,0,7);x.fill()});
- const camY=W*.82+Math.log10(1+d)/Math.log10(1+60)*W*.15;const ha=Math.atan(18/V.f);
+ const camY=Math.min(W*.95,W*.82+Math.log10(1+d)/Math.log10(1+60)*W*.15);const ha=Math.atan(18/V.f);
  x.fillStyle="rgba(229,102,42,.22)";x.beginPath();x.moveTo(cx,camY);x.lineTo(cx-Math.tan(ha)*W*1.2,camY-W*1.2);x.lineTo(cx+Math.tan(ha)*W*1.2,camY-W*1.2);x.fill();
+ const m=M[mi];if(m.p==="fence"){x.strokeStyle="#7a5a3c";x.lineWidth=3;x.beginPath();x.moveTo(cx+12,W*.82);x.lineTo(cx+12,y(260));x.stroke()}
+ if(m.p==="camp"){const t=["#2f6fd6","#f2c230","#d8443a","#3aa66b"];props.camp&&props.camp.children.forEach((c,i)=>{const ty=y(-c.position.z),tx=cx+c.position.x/(30+(-c.position.z)*1.1)*W*.34;x.fillStyle=t[i%4];x.beginPath();x.moveTo(tx,ty-5);x.lineTo(tx-5,ty+4);x.lineTo(tx+5,ty+4);x.fill()})}
+ if(m.p==="rock"&&d>2){const ry=W*.82+Math.log10(1+2)/Math.log10(1+60)*W*.15;x.fillStyle="#8a8c88";x.beginPath();x.arc(cx-12,ry,6,0,7);x.fill()}
  x.fillStyle="#e5662a";x.beginPath();x.arc(cx,W*.82,7,0,7);x.fill();
  x.fillStyle="#1d1d1f";x.fillRect(cx-9,camY-6,18,12);x.font="600 22px Inter,system-ui";x.textAlign="center";x.fillText("you",cx,Math.min(camY+30,W-6))}
 
 /* ---------- ui ---------- */
 const ck='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
-function look(){const f=V.f,d=dist(),mag=(f/50).toFixed(1);let t;
- if(V.m==="zoom")t="Same view, just cropped. The mountains grew exactly as much as the person.";
- else if(f<=24)t="Wide: the background shrinks and spreads out.";
+function look(){if(won)return;const f=V.f,d=dist(),mag=(f/50).toFixed(1);let t;
+ if(f<=24)t="Wide: near things look big, the background shrinks and spreads out.";
  else if(f<=40)t="Close to how the scene felt in person.";
  else if(f<=100)t="Natural and flattering. The background starts to come closer.";
- else if(f<=200)t="The background is pulled in tight. Fewer distractions.";
- else t="The mountains tower behind them. You're standing far back.";
+ else if(f<=200)t="Long: the background is pulled in tight. Fewer distractions.";
+ else t="Very long: distant mountains look huge. You need to stand far back.";
  $("look").textContent=t;
- $("hud").innerHTML=`<span>${f}mm</span><span>${d<10?d.toFixed(1):Math.round(d)} m away</span><span>Mountains ${V.m==="walk"?mag+"x":"same as person"}</span>`;
- $("of").textContent=f+"mm"}
-let won=false;
-function rows(){const m=M[mi];$("chk").innerHTML=m.c.map(c=>`<div class="row"><span class="c">${ck}</span>${c[0]}</div>`).join("")}
-function check(){const m=M[mi],r=m.c.map(c=>c[1](V));[...$("chk").children].forEach((el,i)=>el.classList.toggle("ok",r[i]));const all=r.every(Boolean);
+ $("hud").innerHTML=`<span>${f}mm</span><span>${d<10?d.toFixed(1):Math.round(d)} m away</span><span>Mountains ${mag}x</span>`;
+ $("of").textContent=V.m==="zoom"?f+"mm":(d<10?d.toFixed(1):Math.round(d))+" m"}
+/* the one slider drives the zoom ring or your feet */
+function slider(anim){const z=V.m==="zoom",r=$("f");r.max=z?14:80;r.value=z?f2s(V.f):d2s(V.d);r.setAttribute("aria-label",z?"Focal length":"Your distance");
+ $("fl").textContent=z?"Focal length":"Your distance";$("fl").nextElementSibling.dataset.tip=z?"f":"d";
+ $("ticks").innerHTML=(z?[[14,"14"],[24,"24"],[50,"50"],[100,"100"],[200,"200"],[400,"400"]].map(v=>[FL.indexOf(v[0])/14,v[1]]):[[2,"2"],[5,"5"],[20,"20"],[50,"50"],[150,"150"],[500,"500"]].map(v=>[Math.log(v[0]/1.5)/Math.log(400),v[1]])).map(v=>`<span style="left:${v[0]*100}%">${v[1]}</span>`).join("");
+ if(anim){const c=r.closest(".ctl");c.classList.add("sw");requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("sw")))}}
+let won=false,started=false;
+const tooFix={bg:["Background matches","Background too small","Background too big"],sub:["Hiker matches","Hiker too small","Hiker too big"]};
+function status(){const m=M[mi];if(m.exp)return[[V.f>=200,"Zoomed to 200mm or more",V.f>=200?"":"Use the zoom ring"],[V.f>=200&&Math.abs(V.d-V.zd)<.01,"Stayed where you were",Math.abs(V.d-V.zd)<.01?"":"Go back: no walking in this one"]];
+ const T=m.tg,rb=Math.log(V.f/T.f),rs=Math.log((V.f/V.d)/(T.f/T.d)),okb=Math.abs(rb)<.12,oks=Math.abs(rs)<.16;
+ return[[okb,okb?"Mountains match":rb<0?"Mountains too small":"Mountains too big",okb?"Only the lens changed them":"Your feet barely change the mountains. The lens does."],
+  [oks,oks?"Hiker size matches":rs<0?"Hiker too small":"Hiker too big",oks?"":(okb?(rs<0?"Walk closer":"Step back"):"Lens and feet both change this")]]}
+function rows(){$("chk").innerHTML=status().map(()=>`<div class="row"><span class="c">${ck}</span><div><b></b><small></small></div></div>`).join("")}
+function check(){const r=status(),el=[...$("chk").children];r.forEach((x,i)=>{const e=el[i];if(!e)return;e.classList.toggle("ok",x[0]);e.classList.toggle("no",!x[0]&&started);e.querySelector("b").textContent=x[1];e.querySelector("small").textContent=x[2]});
+ const all=r.every(x=>x[0]),m=M[mi];
  if(all&&!won){won=true;$("f").disabled=true;[...$("mode").children].forEach(x=>x.disabled=true);if(res[mi]===undefined)res[mi]=true;prog.set(mi,res);K.mark($("stage"),true);const last=mi===M.length-1;
-  $("out").innerHTML=K.resHtml(true,"Got it",m.after||"Every box ticked.")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}
- if(!all&&won){won=false;$("out").innerHTML=""}}
+  $("look").textContent=m.why;$("look").classList.add("why");$("out").innerHTML=K.resHtml(true,m.exp?"See that?":"Matched","")+`<div class="k-row"><button type="button" class="k-btn pri" id="next">${last?"Finish":"Next mission"}</button></div>`}}
 function upd(){render();look();check()}
-$("f").addEventListener("input",e=>{V.f=s2f(+e.target.value);clampPan();upd()});
-$("ticks").innerHTML=[14,24,50,100,200,400].map(v=>`<span style="left:${FL.indexOf(v)/14*100}%">${v}</span>`).join("");
+$("f").addEventListener("input",e=>{started=true;const v=+e.target.value;if(V.m==="zoom")V.f=s2f(v);else{V.d=Math.max(M[mi].min||1.5,DS[v]);if(DS[v]<V.d)e.target.value=d2s(V.d)}clampPan();upd()});
 function clampPan(){const v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*1.5),ly=Math.min(h*.45,.35),lp=Math.min(v*.4,.2);V.yaw=Math.max(-ly,Math.min(ly,V.yaw||0));V.pitch=Math.max(-lp*.5,Math.min(lp,V.pitch||0))}
 let pd=null,praf=0;const stg=$("stage");
 stg.addEventListener("pointerdown",e=>{if(!ok3)return;pd={x:e.clientX,y:e.clientY,yaw:V.yaw||0,pitch:V.pitch||0};stg.setPointerCapture(e.pointerId);stg.classList.add("drag")});
 stg.addEventListener("pointermove",e=>{if(!pd)return;const r=stg.getBoundingClientRect(),v=vfov(V.f)*Math.PI/180,h=2*Math.atan(Math.tan(v/2)*r.width/r.height);V.yaw=pd.yaw+(e.clientX-pd.x)/r.width*h;V.pitch=pd.pitch+(e.clientY-pd.y)/r.height*v;clampPan();if(!praf)praf=requestAnimationFrame(()=>{praf=0;render()})});
 const pend=()=>{pd=null;stg.classList.remove("drag")};stg.addEventListener("pointerup",pend);stg.addEventListener("pointercancel",pend);
-$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.m==="zoom"&&V.m!=="zoom"){V.zd=dist();V.zf=V.f}V.m=b.dataset.m;[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd()});
-function load(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];V={f:m.s.f,m:m.s.m,zd:D50*m.s.f/50,zf:m.s.f,yaw:0,pitch:0};won=false;$("f").disabled=false;[...$("mode").children].forEach(x=>x.disabled=false);
- $("mt").textContent=m.t;$("md").textContent=m.d;$("f").value=f2s(V.f);[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===V.m));$("out").innerHTML="";rows();prog.set(mi,res);upd()}
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled||b.dataset.m===V.m)return;V.m=b.dataset.m;K.buzz();[...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));slider(true);look()});
+/* the target: the same 3D scene drawn once from the answer's lens and distance */
+function target(){const m=M[mi],t=$("tgt");if(m.exp||!ok3||!m.tg){t.hidden=true;return}const keep={...V};V.f=m.tg.f;V.d=m.tg.d;V.yaw=0;V.pitch=0;
+ const st=$("stage"),w=st.clientWidth,h=st.clientHeight;R.setSize(480,320,false);C.aspect=1.5;R.clear();aim(C,V.f,V.d);R.render(S,C);$("tgi").src=R.domElement.toDataURL("image/jpeg",.85);
+ Object.assign(V,keep);R.setSize(w,h,false);C.aspect=w/h;t.hidden=false}
+function load(i){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});mi=i;const m=M[i];
+ V={f:m.s.f,d:m.s.d,m:"zoom",zd:m.s.d,zf:m.s.f,yaw:0,pitch:0};won=false;started=false;$("look").classList.remove("why");$("f").disabled=false;[...$("mode").children].forEach(x=>{x.disabled=false;x.setAttribute("aria-pressed",x.dataset.m==="zoom")});
+ if(ok3)for(const k in props)props[k].visible=m.p===k;
+ $("mt").textContent=m.t;$("md").textContent=m.d;$("out").innerHTML="";slider(false);rows();prog.set(mi,res);target();upd()}
 $("out").addEventListener("click",e=>{if(e.target.id==="next"){if(mi===M.length-1)finish();else load(mi+1)}});
-function finish(){prog.set(M.length,res);K.done({title:"Perspective, sorted",line:"Zooming only crops. To change how big the background looks, change lens and move your feet.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
-build();load(0);
+function finish(){prog.set(M.length,res);K.done({title:"Perspective, sorted",line:"The lens sets how big the background looks. Your feet set how big your subject is. Zooming alone only crops.",stats:[["Missions",res.filter(Boolean).length+"/"+M.length]],again:()=>{res=[];load(0)}})}
+build();load(0);K.hint($("stage"),"Match the target. You'll need the zoom ring and your feet.");setTimeout(()=>K.hint($("stage"),""),4500);
 window.__rp=K.pair(document.querySelector(".main"),$("stage"),$("panel"));
+window.__pl_load=load;
 K.onRestart(()=>{res=[];load(0)});
 }
 </script>
