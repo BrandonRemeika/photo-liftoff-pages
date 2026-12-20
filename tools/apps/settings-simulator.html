@@ -282,6 +282,15 @@ h2{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font
 .pls-hint.lt{background:rgba(28,28,30,.55);box-shadow:none}
 .pls.emb .pls-over,.pls.emb .pls-close{display:none!important}
 
+/* embedded in the tools page: one centred app frame, one header row */
+.pls.emb.app .pls-card{max-width:1200px;margin:0 auto;padding:14px 24px 24px}
+.pls-win{display:flex;padding:3px;border-radius:999px;background:#fff;box-shadow:var(--sh1);flex:none}
+.pls-win button{border:0;background:none;height:32px;padding:0 13px;display:flex;align-items:center;gap:6px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;transition:background .2s}
+.pls-win button:hover{background:#f2f2f7}
+.pls-win svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){.pls-win button{padding:0 10px}.pls-win span{display:none}}
+.pls.emb.app .pls-v3{margin:8px 0 auto}
+
 </style></head><body>
 <div class="wrap">
   <div class="head">
@@ -361,8 +370,12 @@ function mount(root){
  var card=el("div","pls-card");root.appendChild(card);
 
  /* top bar */
- var nav=el("div","pls-nav",'<div class="pls-navl"><button type="button" class="pls-ib pls-back" aria-label="Back">'+ICO.back+'</button></div><ol class="pls-bc" aria-label="Steps"><li data-n="1">Photo</li><li data-n="2">Shoot mode</li><li data-n="3">Settings</li></ol><div class="pls-navr"><span class="pls-np" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button type="button" class="pls-ib pls-over" aria-label="Start over" title="Start over">'+ICO.redo+'</button><button type="button" class="pls-ib pls-close" aria-label="Close" title="Close">'+ICO.x+'</button></div>');
+ var nav=el("div","pls-nav",'<div class="pls-navl"><button type="button" class="pls-ib pls-back" aria-label="Back">'+ICO.back+'</button></div><ol class="pls-bc" aria-label="Steps"><li data-n="1">Photo</li><li data-n="2">Shoot mode</li><li data-n="3">Settings</li></ol><div class="pls-navr"><button type="button" class="pls-ib pls-over" aria-label="Start over" title="Start over">'+ICO.redo+'</button><button type="button" class="pls-ib pls-close" aria-label="Close" title="Close">'+ICO.x+'</button></div>');
  card.appendChild(nav);
+ if(root.classList.contains("emb")){var wg=el("div","pls-win",'<button type="button" data-w="r"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg><span>Start over</span></button><button type="button" data-w="x"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Close</span></button>');
+  nav.querySelector(".pls-navr").appendChild(wg);
+  wg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.w==="r"){closePop();go(1)}else{try{parent.postMessage({type:"plt-tool-done"},"*")}catch(x){}}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!document.querySelector(".pls-pop.on,.pls-done")){try{parent.postMessage({type:"plt-tool-done"},"*")}catch(x){}}})}
  nav.querySelector(".pls-back").addEventListener("click",function(){go(view-1)});
  nav.querySelector(".pls-over").addEventListener("click",function(){go(1)});
  nav.querySelector(".pls-close").addEventListener("click",function(){go(1);setApp(false)});
@@ -383,6 +396,9 @@ function mount(root){
  lg.addEventListener("keydown",function(e){var i=MODES.findIndex(function(m){return m[0]===st.m});if(e.key==="ArrowRight"||e.key==="ArrowLeft"){i=(i+(e.key==="ArrowRight"?1:2))%3;st.m=MODES[i][0];paintModes();lg.querySelectorAll("button")[i].focus();e.preventDefault()}});
  function paintModes(){var i=0;[].forEach.call(lg.querySelectorAll("button"),function(b,k){var on=b.dataset.m===st.m;if(on)i=k;b.setAttribute("aria-checked",on?"true":"false");b.tabIndex=on?0:-1});
   lgt.style.transform="translateX("+(i*100)+"%)";var m=MODES[i],s=SC[st.scene];
+  var bb=mdesc.querySelector("b"),sp=mdesc.querySelector("span"),em0=mdesc.querySelector("em"),hmax=0;mdesc.style.minHeight="0";
+  MODES.forEach(function(mm){bb.textContent=mm[2];sp.textContent=mm[3];em0.textContent=s.rec===mm[0]?"Best for this photo. "+s.why:"Works, but "+MN[s.rec]+" is easier for this photo.";em0.className=s.rec===mm[0]?"rec":"";hmax=Math.max(hmax,mdesc.offsetHeight)});
+  if(hmax)mdesc.style.minHeight=hmax+"px";
   mdesc.querySelector("b").textContent=m[2];mdesc.querySelector("span").textContent=m[3];
   var em=mdesc.querySelector("em");em.textContent=s.rec===m[0]?"Best for this photo. "+s.why:"Works, but "+MN[s.rec]+" is easier for this photo.";em.className=s.rec===m[0]?"rec":""}
  v2.querySelector(".pls-go").addEventListener("click",function(){go(3)});
@@ -437,7 +453,7 @@ function mount(root){
  document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(pop.classList.contains("on"))closePop();else if(root.classList.contains("app")){go(1);setApp(false)}});
 
  /* app mode: the tool takes over the screen once someone starts */
- function setApp(on){if(on===root.classList.contains("app"))return;
+ function setApp(on){if(!on&&root.classList.contains("emb"))return;if(on===root.classList.contains("app"))return;
   root.classList.toggle("app",on);document.documentElement.classList.toggle("pls-lock",on);
   if(!on){var r=root.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)root.scrollIntoView({block:"start"})}}
 
@@ -625,6 +641,7 @@ function mount(root){
 
  var rs;window.addEventListener("resize",function(){cancelAnimationFrame(rs);rs=requestAnimationFrame(update)});
  setTimeout(function(){ORDER.forEach(function(k){var s=SC[k];[s.bg,s.subj,s.full,s.land].forEach(function(u){if(u){var i=new Image();i.src=base+u}})})},1200);
+ if(root.classList.contains("emb"))setApp(true);
  go(1);
 }
 function init(){[].forEach.call(document.querySelectorAll(".pls[data-sim]"),function(r){if(!r._pls){r._pls=1;mount(r)}})}
