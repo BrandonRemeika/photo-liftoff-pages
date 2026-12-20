@@ -90,6 +90,9 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 @media(max-width:600px){.k-win button{padding:0 10px}.k-win span{display:none}.k-emb .k-prog .k-segs{display:none}}
 @media(max-width:600px){.k-emb .k-top{flex-wrap:wrap;row-gap:8px}.k-emb .k-win{order:1}.k-emb .k-top>.k-btn{order:2}}
 
+/* one shared app frame: every tool's header lands in the same spot, centred by CSS alone (no load jump) */
+.k-emb .app{padding-top:max(14px,calc((100svh - 720px) / 2))}
+
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:16px;align-items:start}
 .stage{aspect-ratio:3/2;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -179,11 +182,7 @@ const K=(()=>{
  addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.type==="plt-restart")restart()});
  /* inside the tools page: Start over + Close live in the tool's own header row, inside the centred frame */
  const shut=()=>{try{parent.postMessage({type:"plt-tool-done"},"*")}catch(_){}};
- if(parent!==window){document.documentElement.classList.add("k-emb");
-  /* centre the tool in the window once (on load and resize), so later changes grow downward instead of shifting everything */
-  const ctr=()=>{const app=document.querySelector(".app");if(!app)return;app.style.paddingTop="";const k=[...app.children].filter(c=>c.offsetParent);if(!k.length)return;
-   const h=k[k.length-1].getBoundingClientRect().bottom-k[0].getBoundingClientRect().top,pad=Math.max(14,Math.round((innerHeight-h)/2));app.style.paddingTop=pad+"px"};
-  requestAnimationFrame(()=>requestAnimationFrame(ctr));addEventListener("load",ctr);let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(ctr,120)});const top=document.querySelector(".k-top");
+ if(parent!==window){document.documentElement.classList.add("k-emb");const top=document.querySelector(".k-top");
   if(top){const w=el('<div class="k-win"><button type="button" data-w="r" aria-label="Start over"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8"/></svg><span>Start over</span></button><button type="button" data-w="x" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg><span>Close</span></button></div>');
    top.appendChild(w);w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;b.dataset.w==="r"?restart():shut()})}
   addEventListener("keydown",e=>{if(e.key==="Escape"&&!(pop&&pop.classList.contains("on"))&&!document.querySelector(".k-done"))shut()})}
