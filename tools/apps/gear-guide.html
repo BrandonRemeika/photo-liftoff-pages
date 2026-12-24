@@ -102,6 +102,37 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .k-seg button:active{transform:scale(.96)}
 .k-seg button{transition:color .25s,transform .15s}
 @media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+/* practice intro (Dec 20): a pulsing ring on the control to try, a step tag, a quiet skip link */
+.k-coach{position:relative;border-radius:14px;animation:kco 1.8s ease-in-out infinite}
+@keyframes kco{0%,100%{box-shadow:0 0 0 0 rgba(229,102,42,0)}50%{box-shadow:0 0 0 6px rgba(229,102,42,.22)}}
+.k-ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
+.k-ptag i{font-style:normal;color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
+.k-skip{background:none;border:0;padding:6px 4px;font:inherit;font-size:13.5px;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.k-live{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-live div{background:var(--fill);border-radius:12px;padding:8px 12px}
+.k-live b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .25s}
+.k-live small{display:block;font-size:12.5px;color:var(--mut)}
+.k-live .up b{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.k-coach{animation:none;box-shadow:0 0 0 3px rgba(229,102,42,.3)}}
+/* focused intro: one control on screen, then the whole tool opens up */
+.k-intro .k-prog,.k-intro .k-foot,.k-intro [data-full]{display:none!important}
+.k-intro .main{grid-template-columns:minmax(0,1fr)!important;max-width:720px;margin:0 auto;width:100%}
+.k-intro .panel{min-height:0!important;text-align:center;align-items:stretch}
+.k-intro .panel .q{max-width:46ch;margin-left:auto;margin-right:auto}
+.k-intro .k-ptag{justify-content:center}
+.k-intro .k-row{justify-content:center}
+.k-intro .k-row .k-btn{min-width:220px}
+.k-dim{opacity:.35;pointer-events:none;transition:opacity .3s}
+.k-reveal [data-full]{animation:kin .55s var(--spring,cubic-bezier(.2,.9,.3,1.2)) both}
+.k-reveal [data-full]:nth-of-type(2){animation-delay:.06s}.k-reveal [data-full]:nth-of-type(3){animation-delay:.12s}
+@keyframes kin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.k-intro.app{max-width:760px}
+.k-intro .k-win{margin-left:auto}
+@media(min-width:861px){.k-intro .stage{width:min(100%,calc((100svh - 545px)*1.6))!important;height:auto!important;aspect-ratio:1.6!important;margin:0 auto}.k-intro .panel{padding:14px 22px;gap:10px}}
+.k-intro.app{padding-top:max(14px,(100svh - 900px)/2)!important}
+.k-intro .out{flex-direction:row!important;align-items:center;justify-content:center;gap:14px}
+.k-intro .out .k-row{margin:0}
+.k-intro .out{min-height:0!important}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.3fr);gap:16px;align-items:stretch}
@@ -128,6 +159,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .more svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .25s var(--ease)}
 .more[aria-expanded=true] svg{transform:rotate(90deg)}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.wait{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;margin:auto}.wait b{font-size:21px;letter-spacing:-.02em}.wait p{color:var(--mut);margin:0;max-width:32ch}
 </style></head><body>
 <div class="app">
 <div class="k-top"><h1 class="k-title">Gear Guide<small>Bonus: Gear</small></h1></div>
@@ -178,7 +210,7 @@ const K=(()=>{
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
  /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
- function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860||main.closest(".k-intro")){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
    if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
@@ -198,9 +230,9 @@ const store=K.store("bb_");
 const Q=[["what","What do you shoot most?",{people:"People and kids",pets:"Pets",wild:"Wildlife and birds",land:"Landscapes and travel",night:"Night sky"}],
  ["wrong","What goes wrong most?",{blur:"Blurry photos",dark:"Too dark or grainy",far:"Can't get close enough",flat:"Flat or dull",boring:"Boring photos"}],
  ["have","What do you have now?",{phone:"Just a phone",kit:"Camera with the lens it came with",more:"Camera and a zoom or two"}]];
-let A=store.get("a",{what:"wild",wrong:"far",have:"kit"});
+let A=store.get("a2",{});
 $("qs").innerHTML=Q.map((q,i)=>`<div><p class="q"><span>${i+1}</span>${q[1]}</p><div class="chips" data-q="${q[0]}">${Object.entries(q[2]).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${A[q[0]]===k}">${v}</button>`).join("")}</div></div>`).join("");
-$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=b.parentNode.dataset.q;if(!q)return;A[q]=b.dataset.v;K.buzz();store.set("a",A);[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b));show();if(q==="have"&&mq.matches){const r=$("res").getBoundingClientRect();if(r.top>innerHeight*.6)$("res").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=b.parentNode.dataset.q;if(!q)return;A[q]=b.dataset.v;K.buzz();store.set("a2",A);[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b));show();if(A.what&&A.wrong&&A.have&&mq.matches){const r=$("res").getBoundingClientRect();if(r.top>innerHeight*.6)$("res").scrollIntoView({behavior:"smooth",block:"start"})}});
 function advise(){const {what,wrong,have}=A,ph=have==="phone";
  /* gear rarely fixes these */
  if(wrong==="flat")return{buy:false,h:"Gear isn't the problem",p:"Flat, dull photos come from light and editing, not the camera. A $5,000 camera at noon still looks flat.",fix:["Lesson 3: shoot in golden hour or side light","Lesson 6: add contrast and set white balance in editing"]};
@@ -208,14 +240,18 @@ function advise(){const {what,wrong,have}=A,ph=have==="phone";
  if(wrong==="blur")return{buy:false,h:"Try the settings first",p:"Most blur is shutter speed or focus, and both are free to fix.",fix:["Lesson 2: practise in Focus Trainer","Faster shutter speed and let ISO rise","Single focus point on the eye"],maybe:what==="night"||what==="land"?"If you shoot in low light a lot, a tripod is the first thing worth buying.":null};
  /* real gear limits */
  if(wrong==="far"&&(what==="wild"||what==="pets"))return ph?{buy:true,h:"A camera would help here",p:"Phones can't zoom far without losing detail. For wildlife, reach matters, and you can't crop your way to a long lens.",fix:["A used camera body with a 70 to 300mm or 100 to 400mm lens","Buy the lens with the body; the lens matters more"],first:"Practise Lessons 1, 2 and 4 on your phone while you shop."}
-  :have==="kit"?{buy:true,h:"One upgrade is worth it: a longer lens",p:"Most kit lenses top out around 55mm. Animals turn into tiny dots. A used telephoto changes wildlife photos more than any new camera.",fix:["A used 70 to 300mm (lighter, cheaper) or 100 to 400mm (more reach)","Keep your camera body. Spend on the lens"],first:"Get closer safely first: hides, feeders, parks where animals are used to people."}
+  :have==="kit"?{buy:true,h:"One upgrade is worth it: a longer lens",p:"Most kit lenses top out around 55mm. Animals turn into tiny dots. A used telephoto changes wildlife photos more than any new camera.",fix:["A used 70 to 300mm (lighter, cheaper) or 100 to 400mm (more reach)","Keep your camera body. Spend on the lens"],first:"Work on patience first: arrive at dawn, stay still, let them come to you. In national parks stay 100 m from bears, wolves, cougars and coyotes, and 30 m from elk, deer, sheep and moose."}
   :{buy:false,h:"You probably have enough reach",p:"With a zoom already, the gap is usually fieldcraft: getting closer, patience and light.",fix:["Lesson 5: fill the frame by moving, not only zooming","Bonus: Make your own luck"]};
- if(wrong==="far")return{buy:false,h:"Use your feet first",p:"Walking closer beats a longer lens and usually looks more natural.",fix:["Lesson 5: Perspective Lab"]};
+ if(wrong==="far"&&what==="night")return{buy:false,h:"Go wider, not longer",p:"Stars and the Milky Way are huge. A wide lens on a tripod fits them in. A long lens trails the stars after a second or two.",fix:["Use your widest lens at its lowest f-number","Lesson 5: put something big in the foreground"],maybe:ph?"A small tripod and a phone mount. Night mode needs the phone dead still.":"A sturdy tripod. You can't shoot stars without one."};
+ if(wrong==="far"&&what==="land")return have==="kit"?{buy:true,h:"A longer lens is worth a look",p:"Walking closer won't make a far-off mountain bigger. A longer lens will.",fix:["A used 55 to 250mm or 70 to 300mm. They're light and cheap","Skip the fast, heavy ones. Landscapes don't need them"],first:"Try your longest zoom first and crop a little. See if that's the photo you want."}
+  :ph?{buy:false,h:"Try the 2x or 3x lens first",p:"Walking closer won't make a far-off mountain bigger. Zooming in will, if your phone has a second lens for it.",fix:["Tap 2x, 3x or 5x instead of pinching to zoom","Lesson 5: Perspective Lab"],maybe:"If you want peaks to tower, a used camera with a 70 to 300mm lens does it."}
+  :{buy:false,h:"You have the lens for it",p:"Walking closer won't make a far-off mountain bigger. Your longer zoom will.",fix:["Lesson 5: zoom to 200mm, then step back until your foreground fits"]};
+ if(wrong==="far")return{buy:false,h:"Use your feet first",p:"With people you can walk closer, and it costs nothing.",fix:["Lesson 5: Perspective Lab","Step in, then check the background"]};
  if(wrong==="dark"){if(what==="night")return ph?{buy:true,h:"A tripod, then maybe a camera",p:"Night photos need long exposures. Most phones do well on a tripod with night mode.",fix:["A small tripod and a phone mount","Then: a camera with a fast wide lens (f/2.8 or wider)"]}:{buy:true,h:"A tripod and a fast wide lens",p:"Stars need lots of light. A sturdy tripod plus a wide lens at f/2.8 or wider makes the biggest difference.",fix:["A sturdy tripod first","Then a used 14 to 24mm f/2.8 or a wide prime at f/1.8 to f/2.8"]};
   if(have==="kit"&&(what==="people"||what==="pets"))return{buy:true,h:"The cheapest big upgrade: a 50mm f/1.8",p:"It lets in at least 3 times more light than a kit lens, so indoor photos stop looking grainy, and backgrounds go soft.",fix:["A used 50mm f/1.8 (on smaller sensors, a 35mm f/1.8 frames similarly)"],first:"First try window light (Lesson 3) and Auto ISO with a minimum shutter speed."};
   return{buy:false,h:"Try light before gear",p:"Grain comes from too little light. Move to the window, go out earlier, or raise ISO and fix the grain in editing.",fix:["Lesson 1: raise ISO before your shutter gets too slow","Lesson 3: window light and golden hour"]}}
  return{buy:false,h:"Gear isn't the problem yet",p:"Use what you have for 30 days. You'll know exactly what's missing when you hit its limit.",fix:["Lesson 7: Print Planner"]}}
-function show(){const a=advise();
+function show(){if(!(A.what&&A.wrong&&A.have)){const n=["what","wrong","have"].filter(k=>A[k]).length;$("res").innerHTML=`<div class="wait"><b>${n?`${3-n} more to go`:"Three quick questions"}</b><p>Your answer shows up here. Most people don't need new gear.</p></div>`;return}const a=advise();
  $("res").innerHTML=`<div class="verdict"><span class="badge ${a.buy?"buy":"keep"}"><svg viewBox="0 0 18 18">${a.buy?'<path d="M4 6.5h10l-1 8H5z"/><path d="M6.8 6.5V5a2.2 2.2 0 0 1 4.4 0v1.5"/>':'<path d="M4 9.3l3.3 3.3L14 5.8"/>'}</svg></span><b>${a.h}</b></div><p>${a.p}</p>
  <div class="box"><h3>${a.buy?"What to look for":"What fixes it instead"}</h3><ul>${a.fix.map(x=>`<li>${x}</li>`).join("")}</ul></div>
  ${a.first?`<div class="box"><h3>Before you spend</h3><p style="font-size:14.5px">${a.first}</p></div>`:""}${a.maybe?`<div class="box"><h3>If you do buy one thing</h3><p style="font-size:14.5px">${a.maybe}</p></div>`:""}
@@ -226,6 +262,7 @@ const mq=matchMedia("(max-width:860px)");
 function tallest(){const r=$("res");r.style.minHeight="";if(mq.matches){show();return}const keep={...A};let m=0;
  for(const a of Object.keys(Q[0][2]))for(const b of Object.keys(Q[1][2]))for(const c of Object.keys(Q[2][2])){A={what:a,wrong:b,have:c};show();m=Math.max(m,r.offsetHeight)}
  A=keep;show();r.style.minHeight=m+"px"}
+K.onRestart(()=>{A={};store.set("a2",A);document.querySelectorAll("#qs button").forEach(b=>b.setAttribute("aria-pressed",false));show()});
 tallest();let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(tallest,150)});
 }
 </script>

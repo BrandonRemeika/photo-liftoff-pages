@@ -100,10 +100,41 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .k-seg button:active{transform:scale(.96)}
 .k-seg button{transition:color .25s,transform .15s}
 @media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+/* practice intro (Dec 20): a pulsing ring on the control to try, a step tag, a quiet skip link */
+.k-coach{position:relative;border-radius:14px;animation:kco 1.8s ease-in-out infinite}
+@keyframes kco{0%,100%{box-shadow:0 0 0 0 rgba(229,102,42,0)}50%{box-shadow:0 0 0 6px rgba(229,102,42,.22)}}
+.k-ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
+.k-ptag i{font-style:normal;color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
+.k-skip{background:none;border:0;padding:6px 4px;font:inherit;font-size:13.5px;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.k-live{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-live div{background:var(--fill);border-radius:12px;padding:8px 12px}
+.k-live b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .25s}
+.k-live small{display:block;font-size:12.5px;color:var(--mut)}
+.k-live .up b{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.k-coach{animation:none;box-shadow:0 0 0 3px rgba(229,102,42,.3)}}
+/* focused intro: one control on screen, then the whole tool opens up */
+.k-intro .k-prog,.k-intro .k-foot,.k-intro [data-full]{display:none!important}
+.k-intro .main{grid-template-columns:minmax(0,1fr)!important;max-width:720px;margin:0 auto;width:100%}
+.k-intro .panel{min-height:0!important;text-align:center;align-items:stretch}
+.k-intro .panel .q{max-width:46ch;margin-left:auto;margin-right:auto}
+.k-intro .k-ptag{justify-content:center}
+.k-intro .k-row{justify-content:center}
+.k-intro .k-row .k-btn{min-width:220px}
+.k-dim{opacity:.35;pointer-events:none;transition:opacity .3s}
+.k-reveal [data-full]{animation:kin .55s var(--spring,cubic-bezier(.2,.9,.3,1.2)) both}
+.k-reveal [data-full]:nth-of-type(2){animation-delay:.06s}.k-reveal [data-full]:nth-of-type(3){animation-delay:.12s}
+@keyframes kin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.k-intro.app{max-width:760px}
+.k-intro .k-win{margin-left:auto}
+@media(min-width:861px){.k-intro .stage{width:min(100%,calc((100svh - 545px)*1.6))!important;height:auto!important;aspect-ratio:1.6!important;margin:0 auto}.k-intro .panel{padding:14px 22px;gap:10px}}
+.k-intro.app{padding-top:max(14px,(100svh - 900px)/2)!important}
+.k-intro .out{flex-direction:row!important;align-items:center;justify-content:center;gap:14px}
+.k-intro .out .k-row{margin:0}
+.k-intro .out{min-height:0!important}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr);gap:16px;align-items:start}
-.stage{aspect-ratio:3/2;touch-action:none;cursor:none}.stage.locked{cursor:default}
+.stage{aspect-ratio:3/2;touch-action:none;cursor:none}.stage.set{cursor:crosshair}.stage.locked{cursor:default}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .af{position:absolute;width:56px;height:44px;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .2s,transform .35s var(--spring)}
 .af svg{width:100%;height:100%;overflow:visible;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6))}
@@ -123,7 +154,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .dof .ends{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:11.5px;font-weight:600;color:var(--mut2);pointer-events:none}
 .dofcap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
 .out{min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
-@media (max-width:860px){.main{grid-template-columns:1fr}.out{min-height:0}.stage{cursor:auto}.panel{padding:16px;gap:12px}.dofcap{display:none}.q{font-size:14px}.k-segs i{width:14px}.app{gap:10px}}
+@media (max-width:860px){.main{grid-template-columns:1fr}.out{min-height:0}.stage{cursor:auto}.panel{padding:16px;gap:12px}.dofcap{display:none}.q{font-size:14px}.k-segs i{width:14px}.app{gap:10px}#panel>div:has(>.k-lab):not(:has(.dof)){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}#panel>div>.k-lab{margin:0}.panel>div:has(.dof)>.k-lab{margin-bottom:6px}}
 @media (hover:none){.stage{cursor:auto}}
 </style></head><body>
 <div class="app">
@@ -183,7 +214,7 @@ const K=(()=>{
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
  /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
- function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860||main.closest(".k-intro")){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
    if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
@@ -210,15 +241,16 @@ window.TIPS={
  elk:["Grass fools autofocus","Use a single small focus point and place it on the eye through a gap. Wide area modes grab the nearest stalks."],
  bison:["Fog makes AF hunt","Autofocus needs contrast. Plain fog has none, so it hunts. A dark edge against bright fog gives it something to lock on."],
  stars:["Focus at night","Switch to manual focus, zoom the screen in on a bright star, and turn the ring until it's the smallest dot you can get."]};
-const W=[
- {k:"fox",t:"Red fox",q:"Find the spot that should be sharpest.",ap:1,ring:[[.385,.39,.1,.065]],y:"Right on the eyes.",c:"On the fox, but not the eyes.",n:"Focus landed somewhere else."},
- {k:"sheep",t:"Bighorn sheep",q:"It's looking right at you.",ap:1,ring:[[.51,.30,.085,.05]],y:"Right between the eyes.",c:"A touch behind the eyes.",n:"The face went soft."},
- {k:"elk",t:"Bull elk in tall grass",q:"Careful, autofocus loves grass.",ap:1,ring:[[.52,.56,.065,.045]],y:"On the eye, through the grass.",c:"The antlers sit behind the eye.",n:"The camera grabbed the grass."},
- {k:"bison",t:"Bison in sunrise fog",q:"Fog makes autofocus hunt.",ap:2,ring:[[.18,.5,.1,.09],[.45,.52,.1,.07],[.82,.51,.11,.08]],y:"A dark edge against bright fog.",c:"The grass is nearer than the herd.",n:"Focus landed in front of the herd.",h:"Plain fog, so autofocus hunted."},
- {k:"stars",t:"Milky Way",q:"At night autofocus can't see.",ap:0,ring:[[.779,.293,.03,.045]],y:"A bright star. Nailed it.",c:"",n:"",h:"Too dark to lock. Pick a bright star."}];
+/* ap = the f-number it opens on, need = which f-numbers do the job (index into APS), bs = blur strength (animals further away blur less) */
 const APS=[2.8,4,8,16],APF=[1,.8,.46,.24];
+const W=[
+ {k:"fox",t:"Red fox",q:"Warm-up: find the spot that should be sharpest.",ap:1,ring:[[.385,.39,.1,.065]],y:"Right on the eyes.",c:"On the fox, but not the eyes.",n:"Focus landed somewhere else."},
+ {k:"sheep",t:"Bighorn sheep",q:"Sharp eyes, and a background that melts away.",ap:3,need:[0,1],ring:[[.51,.30,.085,.05]],y:"Sharp eyes, soft background. A low f-number does that.",c:"A touch behind the eyes.",n:"The face went soft.",apn:"Eyes are sharp, but the background is still busy. Try a lower f-number."},
+ {k:"elk",t:"Bull elk in tall grass",q:"Sharp eye and sharp antlers. Careful, autofocus loves grass.",ap:0,bs:.6,need:[2,3],ring:[[.52,.56,.065,.045]],y:"Eye and antlers both sharp. A higher f-number gave you the depth.",c:"The antlers sit behind the eye.",n:"The camera grabbed the wrong thing.",apn:"The eye is sharp, but the antlers went soft. Try a higher f-number."},
+ {k:"bison",t:"Bison in sunrise fog",q:"Get the whole herd sharp. Fog makes autofocus hunt.",ap:0,bs:.6,need:[2,3],ring:[[.18,.5,.1,.09],[.45,.52,.1,.07],[.82,.51,.11,.08]],y:"A dark edge for focus, and enough depth for the whole herd.",c:"The grass is nearer than the herd.",n:"Focus landed in front of the herd.",h:"Plain fog, so autofocus hunted.",apn:"One bison is sharp, the others are soft. Try a higher f-number."},
+ {k:"stars",t:"Milky Way",q:"Bright, sharp stars. The shutter is already at 15 seconds.",ap:2,need:[0],ring:[[.779,.293,.03,.045]],y:"Sharp star, lens wide open. That's the night recipe.",c:"",n:"",h:"Too dark to lock. Pick a bright star.",apn:"The star is sharp, but the photo is too dark. Open the lens all the way."}];
 const cv=$("cv"),cx=cv.getContext("2d",{willReadFrequently:true}),stage=$("stage"),af=$("af");
-let wi=0,res=[],S=null,nf=null,lockNf=null,wap=1,judged=false,lockPos=null,peak=store.get("peak",1);
+let wi=0,res=[],S=null,nf=null,lockNf=null,wap=1,judged=false,lockPos=null,first=[],peak=store.get("peak",1);
 const scenes={};
 const prog=K.progress($("prog"),W.length,"Photo");
 function box(src,dst,w,h,r){const n=2*r+1;
@@ -241,56 +273,63 @@ async function scene(k){if(scenes[k])return scenes[k];
  const lv=[base];let prev=base;for(const r of [1,2,3,5,7]){const a=new Uint8ClampedArray(prev.length);box(prev,a,w,h,r);const b=new Uint8ClampedArray(a);box(a,b,w,h,r);for(let i=3;i<b.length;i+=4)b[i]=255;lv.push(b);prev=b}
  return scenes[k]={w,h,d,af,tg,ed,lv,out:new ImageData(w,h)}}
 
-function render(){if(!S)return;const{lv,d,ed,out,w,h}=S,o=out.data,lo=new Uint8Array(256),tt=new Float32Array(256),pa=new Float32Array(256),A=APF[wap],on=peak&&nf!==null&&nf>=0&&W[wi].k!=="stars";
+function render(){if(!S)return;const{lv,d,ed,out,w,h}=S,o=out.data,lo=new Uint8Array(256),tt=new Float32Array(256),pa=new Float32Array(256),A=APF[wap]*(W[wi].bs||1),on=peak&&nf!==null&&nf>=0&&W[wi].k!=="stars";
  for(let v=0;v<256;v++){let b=nf===null?0:nf<0?3.2:Math.min(5,7.3*A*Math.sqrt(Math.abs(v-nf)/255));lo[v]=Math.min(4,b|0);tt[v]=b-lo[v];
-  /* focus peaking: tint everything inside the sharp zone */pa[v]=on?.62*(1-Math.min(1,Math.max(0,(b-.32)/.4))):0}
+  /* focus peaking: tint everything inside the sharp zone */pa[v]=on?.62*(1-Math.min(1,Math.max(0,(b-.4)/.8))):0}
  for(let i=0,N=w*h;i<N;i++){const v=d[i],l=lo[v],t=tt[v],a=lv[l],b=lv[l+1],p=i*4;
   if(t<.01){o[p]=a[p];o[p+1]=a[p+1];o[p+2]=a[p+2]}else{const u=1-t;o[p]=a[p]*u+b[p]*t;o[p+1]=a[p+1]*u+b[p+1]*t;o[p+2]=a[p+2]*u+b[p+2]*t}
   const k=pa[v]*(.3+ed[i]/255*.9);if(k>0){const q=1-k;o[p]=o[p]*q+255*k;o[p+1]=o[p+1]*q+110*k;o[p+2]=o[p+2]*q+40*k}o[p+3]=255}
+ /* night: the shutter is fixed, so a higher f-number really does make it darker */
+ if(W[wi].k==="stars"&&wap){const g=[1,.73,.39,.21][wap];for(let i=0,n=o.length;i<n;i+=4){o[i]*=g;o[i+1]*=g;o[i+2]*=g}}
  cx.putImageData(out,0,0);meter()}
 let raf=0,want=null;function soon(v){want=v;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(want!==nf){nf=want;render()}})}
 function px(x,y){return Math.min(S.h-1,Math.round(y*S.h))*S.w+Math.min(S.w-1,Math.round(x*S.w))}
 function sample(x,y){let a=0,n=0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const p=px(Math.min(1,Math.max(0,x+i*.003)),Math.min(1,Math.max(0,y+j*.0045)));a+=S.af[p];n++}return{n:S.d[px(x,y)],af:a/n>128}}
 function onTarget(x,y){for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const xx=x+i*.006,yy=y+j*.008;if(xx<0||yy<0||xx>1||yy>1)continue;if(S.tg[px(xx,yy)]>128)return true}return false}
 /* sharp-zone meter: far on the right */
-function meter(){const A=APF[wap],half=255*Math.pow(1.5/(7.3*A),2),band=$("band"),pt=$("pt");
+function meter(){const A=APF[wap]*(W[wi].bs||1),half=255*Math.pow(1.5/(7.3*A),2),band=$("band"),pt=$("pt");
  $("dap").textContent="f/"+APS[wap];
  if(nf===null||nf<0){band.style.opacity=0;pt.style.opacity=0;$("dcap").textContent=nf<0?"Autofocus is hunting":"Hover the photo";return}
  const c=1-nf/255,hw=Math.max(.018,half/255);band.style.opacity=1;pt.style.opacity=1;
  band.style.left=Math.max(0,c-hw)*100+"%";band.style.width=(Math.min(1,c+hw)-Math.max(0,c-hw))*100+"%";pt.style.left=c*100+"%";
  $("dcap").textContent=hw>.3?"Deep: most of the scene is sharp":hw>.08?"Medium depth":"Thin: only one distance is sharp"}
 const touch=matchMedia("(hover:none)").matches;
-function idleHint(){K.hint(stage,touch?"Drag to preview focus. Lift to lock it.":"Move to preview focus. Click to lock it.")}
-async function load(){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});const r=W[wi];judged=false;stage.classList.remove("locked");lockNf=null;lockPos=null;$("rings").innerHTML="";af.hidden=true;$("tgm").classList.remove("on");
- $("t").textContent=r.t;$("q").textContent=r.q;wap=r.ap;seg();$("out").innerHTML="";prog.set(wi,res);
+function idleHint(){K.hint(stage,touch?"Drag to preview focus. Lift to set it.":"Move to preview focus. Click to set it.")}
+async function load(){requestAnimationFrame(()=>window.__rp&&window.__rp());if(scrollY>0)scrollTo({top:0,behavior:"smooth"});const r=W[wi];judged=false;stage.classList.remove("locked","set");lockNf=null;lockPos=null;$("rings").innerHTML="";af.hidden=true;$("tgm").classList.remove("on");
+ $("t").textContent=r.t;$("q").textContent=r.q;wap=r.ap;seg();$("apc").querySelectorAll("button").forEach(b=>b.disabled=false);acts();prog.set(wi,res);
  K.hint(stage,"Loading...");S=null;const s=await scene(r.k);if(W[wi]!==r)return;S=s;cv.width=s.w;cv.height=s.h;nf=null;render();idleHint();
  setTimeout(()=>W[wi+1]&&scene(W[wi+1].k),300)}
 function pkSeg(){[...$("pkc").children].forEach(b=>b.setAttribute("aria-pressed",+b.dataset.pk===peak))}pkSeg();
 $("pkc").addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;peak=+b.dataset.pk;store.set("peak",peak);pkSeg();render()});
 function seg(){$("apc").innerHTML=APS.map((a,i)=>`<button type="button" data-ap="${i}" aria-pressed="${i===wap}">f/${a}</button>`).join("")}
-$("apc").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(!b)return;wap=+b.dataset.ap;seg();render()});
+$("apc").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(!b||judged)return;wap=+b.dataset.ap;seg();render()});
 function pos(e){const r=stage.getBoundingClientRect();return[Math.min(Math.max((e.clientX-r.left)/r.width,0),1),Math.min(Math.max((e.clientY-r.top)/r.height,0),1)]}
 function aim(x,y,lock){if(!S)return null;const s=sample(x,y);af.hidden=false;af.style.left=x*100+"%";af.style.top=y*100+"%";af.className="af"+(s.af?"":" no")+(lock?" lock":"");soon(s.af?s.n:-1);return s}
 let down=false;
-stage.addEventListener("pointermove",e=>{if(!S||judged)return;if(e.pointerType==="mouse"||down){const[x,y]=pos(e);aim(x,y,false);K.hint(stage,"")}});
+stage.addEventListener("pointermove",e=>{if(!S||judged)return;if((e.pointerType==="mouse"&&!lockPos)||down){const[x,y]=pos(e);aim(x,y,false);K.hint(stage,"")}});
 stage.addEventListener("pointerleave",e=>{if(e.pointerType!=="mouse"||judged)return;if(lockPos){aim(lockPos[0],lockPos[1],true)}else{af.hidden=true;soon(null);idleHint()}});
 stage.addEventListener("pointerdown",e=>{if(!S||judged)return;if(e.pointerType!=="mouse"){down=true;stage.setPointerCapture(e.pointerId);const[x,y]=pos(e);aim(x,y,false);K.hint(stage,"")}});
-stage.addEventListener("pointerup",e=>{if(!S||judged)return;if(e.pointerType!=="mouse"&&!down)return;down=false;const[x,y]=pos(e);commit(x,y)});
-function commit(x,y){if(judged)return;const r=W[wi],s=aim(x,y,true);lockPos=[x,y];
- judged=true;stage.classList.add("locked");const hit=s.af&&onTarget(x,y);let line;
- if(hit)line=r.y;else if(!s.af)line=r.h||r.n;else{const tn=sample(r.ring[0][0],r.ring[0][1]).n;line=(Math.abs(s.n-tn)<16&&r.c)?r.c:r.n}
+stage.addEventListener("pointerup",e=>{if(!S||judged)return;if(e.pointerType!=="mouse"&&!down)return;down=false;const[x,y]=pos(e);setFocus(x,y)});
+/* like a camera: set focus, choose the f-number, then take the photo */
+function setFocus(x,y){aim(x,y,true);lockPos=[x,y];stage.classList.add("set");K.buzz();acts()}
+function acts(){$("out").innerHTML=`<div class="k-row"><button type="button" class="k-btn pri" id="snap"${lockPos?"":" disabled"}>Take the photo</button></div>`}
+function commit(){if(judged||!lockPos||!S)return;const[x,y]=lockPos,r=W[wi],s=aim(x,y,true);
+ judged=true;stage.classList.add("locked");$("apc").querySelectorAll("button").forEach(b=>b.disabled=true);const foc=s.af&&onTarget(x,y),apOk=!r.need||r.need.includes(wap),hit=foc&&apOk;let line;
+ if(first[wi]===undefined)first[wi]=hit;
+ if(hit)line=r.y;else if(foc)line=r.apn;else if(!s.af)line=r.h||r.n;else{const tn=sample(r.ring[0][0],r.ring[0][1]).n;line=(Math.abs(s.n-tn)<16&&r.c)?r.c:r.n}
  res[wi]=hit;K.mark(stage,hit);prog.set(wi,res);
  const tn=sample(r.ring[0][0],r.ring[0][1]).n;const tg=$("tgm");tg.style.left=(1-tn/255)*100+"%";tg.classList.add("on");
- if(!hit)$("rings").innerHTML=r.ring.map(e=>`<div class="ring" style="left:${e[0]*100}%;top:${e[1]*100}%;width:${e[2]*200}%;height:${e[3]*200}%"></div>`).join("");
+ if(!foc)$("rings").innerHTML=r.ring.map(e=>`<div class="ring" style="left:${e[0]*100}%;top:${e[1]*100}%;width:${e[2]*200}%;height:${e[3]*200}%"></div>`).join("");
  const last=wi===W.length-1;
  $("out").innerHTML=K.resHtml(hit,hit?"Nailed it":"Not quite",line,r.k)+`<div class="k-row">${hit?"":'<button type="button" class="k-btn" id="again">Try again</button>'}<button type="button" class="k-btn pri" id="next">${last?"Finish":"Next photo"}</button></div>`;
- K.hint(stage,hit?"":"The dashed ring is where it should go.")}
-$("out").addEventListener("click",e=>{if(e.target.id==="next"){if(wi===W.length-1)finish();else{wi++;load()}}if(e.target.id==="again"){res[wi]=undefined;load()}});
-function finish(){const n=res.filter(Boolean).length,best=Math.max(store.get("best",0),n);store.set("best",best);prog.set(W.length,res);
- K.done({title:n===W.length?"Focus dialled in":"Warm-up done",line:"Eyes for anything alive. Contrast when autofocus hunts. A bright star at night.",
-  stats:[["First try",n+"/"+W.length],["Best",best+"/"+W.length]],again:()=>{wi=0;res=[];load()}})}
+ if(innerWidth<861)$("out").scrollIntoView({block:"nearest",behavior:"smooth"});
+ K.hint(stage,foc?"":"The dashed ring is where it should go.")}
+$("out").addEventListener("click",e=>{if(e.target.id==="snap")commit();if(e.target.id==="next"){if(wi===W.length-1)finish();else{wi++;load()}}if(e.target.id==="again"){res[wi]=undefined;load()}});
+function finish(){const n=first.filter(Boolean).length,best=Math.max(store.get("best2",0),n);store.set("best2",best);prog.set(W.length,res);
+ K.done({title:n===W.length?"Focus dialled in":"Warm-up done",line:"Eyes for anything alive. Low f-number for a soft background, high for depth, wide open at night.",
+  stats:[["First try",n+"/"+W.length],["Best",best+"/"+W.length]],again:()=>{wi=0;res=[];first=[];load()}})}
 load();
 window.__rp=K.pair(document.querySelector(".main"),$("stage"),$("panel"));
-K.onRestart(()=>{wi=0;res=[];load()});
+K.onRestart(()=>{wi=0;res=[];first=[];load()});
 }
 </script></body></html>

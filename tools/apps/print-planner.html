@@ -102,6 +102,37 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .k-seg button:active{transform:scale(.96)}
 .k-seg button{transition:color .25s,transform .15s}
 @media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+/* practice intro (Dec 20): a pulsing ring on the control to try, a step tag, a quiet skip link */
+.k-coach{position:relative;border-radius:14px;animation:kco 1.8s ease-in-out infinite}
+@keyframes kco{0%,100%{box-shadow:0 0 0 0 rgba(229,102,42,0)}50%{box-shadow:0 0 0 6px rgba(229,102,42,.22)}}
+.k-ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
+.k-ptag i{font-style:normal;color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
+.k-skip{background:none;border:0;padding:6px 4px;font:inherit;font-size:13.5px;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.k-live{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-live div{background:var(--fill);border-radius:12px;padding:8px 12px}
+.k-live b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .25s}
+.k-live small{display:block;font-size:12.5px;color:var(--mut)}
+.k-live .up b{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.k-coach{animation:none;box-shadow:0 0 0 3px rgba(229,102,42,.3)}}
+/* focused intro: one control on screen, then the whole tool opens up */
+.k-intro .k-prog,.k-intro .k-foot,.k-intro [data-full]{display:none!important}
+.k-intro .main{grid-template-columns:minmax(0,1fr)!important;max-width:720px;margin:0 auto;width:100%}
+.k-intro .panel{min-height:0!important;text-align:center;align-items:stretch}
+.k-intro .panel .q{max-width:46ch;margin-left:auto;margin-right:auto}
+.k-intro .k-ptag{justify-content:center}
+.k-intro .k-row{justify-content:center}
+.k-intro .k-row .k-btn{min-width:220px}
+.k-dim{opacity:.35;pointer-events:none;transition:opacity .3s}
+.k-reveal [data-full]{animation:kin .55s var(--spring,cubic-bezier(.2,.9,.3,1.2)) both}
+.k-reveal [data-full]:nth-of-type(2){animation-delay:.06s}.k-reveal [data-full]:nth-of-type(3){animation-delay:.12s}
+@keyframes kin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.k-intro.app{max-width:760px}
+.k-intro .k-win{margin-left:auto}
+@media(min-width:861px){.k-intro .stage{width:min(100%,calc((100svh - 545px)*1.6))!important;height:auto!important;aspect-ratio:1.6!important;margin:0 auto}.k-intro .panel{padding:14px 22px;gap:10px}}
+.k-intro.app{padding-top:max(14px,(100svh - 900px)/2)!important}
+.k-intro .out{flex-direction:row!important;align-items:center;justify-content:center;gap:14px}
+.k-intro .out .k-row{margin:0}
+.k-intro .out{min-height:0!important}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .part{font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--mut2);margin:0 0 2px}
@@ -142,6 +173,7 @@ li.done b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.3)}
 .btn.pri{background:var(--ink);color:#fff}
 .list .k-i{margin-left:auto}
 .bar{height:5px;border-radius:99px;background:var(--fill2);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .5s var(--ease)}
+.four{display:grid;align-content:space-between;gap:0}.four .q{margin:0 0 4px}.four .chips{gap:5px}.four .chips button{min-height:32px;padding:0 12px;font-size:13.5px}.chips button:disabled{opacity:.35;cursor:not-allowed}
 /* visuals */
 .card{position:absolute;inset:0;overflow:auto;padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;justify-content:center;gap:14px;background:#fbfbfc}
 .card .k{font-size:13px;font-weight:650;color:var(--mut)}
@@ -222,7 +254,7 @@ const K=(()=>{
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
  /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
- function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860||main.closest(".k-intro")){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
    if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
@@ -243,30 +275,35 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const store=K.store("fm_");window.TIPS={};
 const CK='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
 const STEPS=["Plan","Shoot","Share","Pick","Finish","Print"];const prog=K.progress($("prog"),STEPS.length);
-let S=Object.assign({step:0,fav:null,who:"person",where:"out",light:"golden",gear:"camera",chk:{},shots:{},tleft:1200,done:{}},store.get("s",{}));
-const save=()=>store.set("s",{step:S.step,fav:S.fav,who:S.who,where:S.where,light:S.light,gear:S.gear,chk:S.chk,shots:S.shots,tleft:S.tleft,done:S.done});
+let S=Object.assign({step:0,fav:null,who:"person",where:"out",light:"golden",gear:"camera",chk:{},shots:{},tleft:1200,tend:0,done:{}},store.get("s",{}));
+const save=()=>store.set("s",{step:S.step,fav:S.fav,who:S.who,where:S.where,light:S.light,gear:S.gear,chk:S.chk,shots:S.shots,tleft:S.tleft,tend:S.tend,done:S.done});
 
 /* ---------- plan data ---------- */
 const WHO={person:"A person",pet:"A pet",place:"A place",wild:"Something wild"};
 const WHERE={out:"Outside",in:"Inside"};
 const LIGHT={golden:"Golden hour",cloud:"Cloudy day",window:"Window light",night:"After dark"};
 const GEAR={camera:"Camera",phone:"Phone"};
-function plan(){const w=S.who,inside=S.where==="in",ph=S.gear==="phone";
- const moving=w==="pet"||w==="wild",land=w==="place";
- const set=ph?{mode:"Pro or Portrait mode",ap:land?"Main lens (1x)":"Portrait mode, or 2x lens",sh:moving?"Burst: hold the button":"Tap to focus, then hold still",iso:"Auto"}
-  :{mode:land?"Aperture priority (A or Av)":moving?"Shutter priority (S or Tv)":"Aperture priority (A or Av)",ap:land?"f/8":moving?"Camera picks":"f/2.8 to f/4",sh:land?(S.light==="night"?"Tripod, 2-second timer":"Camera picks"):moving?(w==="wild"?"1/1000":"1/500"):"Camera picks (keep it 1/250 or faster)",iso:S.light==="night"?"1600 to 3200":land?"100":"Auto"};
+/* only light that exists where you're shooting; scenery and wildlife are outside */
+const okWhere=w=>w==="out"||(S.who!=="place"&&S.who!=="wild"),okLight=l=>S.where==="in"?l==="window"||l==="night":l!=="window";
+function tidy(){if(!okWhere(S.where))S.where="out";if(!okLight(S.light))S.light=S.where==="in"?"window":"golden"}
+function plan(){tidy();const w=S.who,inside=S.where==="in",ph=S.gear==="phone";
+ const moving=w==="pet"||w==="wild",land=w==="place",dark=S.light==="night",stars=land&&dark;
+ const set=ph?(stars?{mode:"Night mode, phone on a tripod",ap:"Main lens (1x)",sh:"Longest time it offers, with a timer",iso:"Auto"}:{mode:land||moving||dark?"Photo mode":"Portrait mode",ap:dark?"Main lens (1x), it sees best in the dark":land?"Main lens (1x)":"2x lens if you have it",sh:moving?"Burst":"Tap to focus, then hold still",iso:"Auto"})
+  :stars?{mode:"Manual (M)",ap:"your lowest number",sh:"15 to 20 seconds on a tripod, wide lens, 2-second timer",iso:"1600 to 3200"}
+  :dark?(moving?{mode:"Shutter priority (S or Tv)",ap:"Camera picks",sh:w==="wild"?"1/500":"1/250",iso:"Auto, up to 6400"}:{mode:"Aperture priority (A or Av)",ap:"your lowest number",sh:"Camera picks (keep it 1/125 or faster)",iso:"Auto, up to 6400"})
+  :{mode:land?"Aperture priority (A or Av)":moving?"Shutter priority (S or Tv)":"Aperture priority (A or Av)",ap:land?"f/8":moving?"Camera picks":"f/2.8 to f/4",sh:land?"Camera picks (1/60 or faster, or use a tripod)":moving?(w==="wild"?"1/1000":"1/500"):"Camera picks (keep it 1/250 or faster)",iso:land?"100 on a tripod, Auto by hand":"Auto, up to 6400"};
  const light={golden:land?"Shoot the side of the scene the sun is lighting. Arrive 30 minutes early and stay for blue hour.":"Put the sun behind or beside them, not behind you. Backlight makes hair and fur glow.",
   cloud:land?"Skip the grey sky. Frame forests, waterfalls and close details, where soft light shines.":"Cloud is a giant softbox. Anywhere works, faces won't squint.",
   window:"Put them about 1 m from the window, turned 45 degrees toward it. Turn the room lights off so colours stay clean.",
-  night:land?"Find a dark spot away from town and focus on a bright star (Lesson 2).":"Use one lamp or the window's last light from the side. Raise ISO before you slow the shutter."}[S.light];
- const comp=land?["Put the horizon on a third, not the middle.","Find a line (shore, trail, ridge) that leads into the frame.","Add scale: a person, tree or boat."]:["Eyes on the top third line.","Simplify: one subject, a clean background.","Scan the edges before you press."];
- const lens=land?(ph?"Try 0.5x for big foregrounds, 2x to pull mountains closer.":"Wide (16 to 35mm) and get low, close to something in the foreground."):w==="pet"&&inside?(ph?"1x, down at their eye level.":"35 to 50mm, down at their eye level."):moving?(ph?"Get closer instead of zooming past 2x.":"Longest lens you have, and step back to fill the frame."):(ph?"Use 2x and step back. Faces look more natural.":"50 to 85mm. Step back rather than going wide up close.");
+  night:land?"Find a dark spot away from town lights. Check Conditions Check for cloud and moon.":inside?"Use one lamp, to the side of them. Turn the others off.":w==="wild"?"Shoot the last light after sunset. Never use a flash or spotlight on wildlife.":"Stand them near one light, like a shop window or a porch, with it to their side."}[S.light];
+ const comp=stars?["Give the sky two thirds of the frame.","Keep a dark shape at the bottom: peaks, a tree, a tent."]:land?["Put the horizon on a third, not the middle.","Find a line (shore, trail, ridge) that leads into the frame.","Add scale: a person, tree or boat."]:["Eyes on the top third line.","Simplify: one subject, a clean background.","Scan the edges before you press."];
+ const lens=stars?(ph?"1x only. The other lenses let in less light.":"Your widest lens, 14 to 24mm if you have it."):land?(ph?"Try 0.5x for big foregrounds, 2x to pull mountains closer.":"Wide (16 to 35mm) and get low, close to something in the foreground."):w==="pet"&&inside?(ph?"1x, down at their eye level.":"35 to 50mm, down at their eye level."):moving?(ph?"Get closer instead of zooming past 2x.":w==="wild"?"Longest lens you have. In national parks stay 30 m from elk, deer, sheep and moose, and 100 m from bears, wolves, cougars and coyotes.":"Longest lens you have, so you don't crowd them."):(ph?"Use 2x and step back. Faces look more natural.":"50 to 85mm. Step back rather than going wide up close.");
  return[
-  {k:"set",h:"Settings",l:"Lessons 1 and 2",b:Object.entries({Mode:set.mode,Aperture:set.ap,Shutter:set.sh,ISO:set.iso}).map(([a,b])=>`${a}: ${b}`).join(". ")+".",i:"Start here and adjust. Too dark: raise ISO. Anything blurry: faster shutter."},
-  {k:"foc",h:"Focus",l:"Lesson 2",b:land?"Single point, a third into the scene. Zoom in on the screen to check.":moving?"Continuous focus (AF-C or AI Servo) on the eye, and shoot bursts.":"Single point on the nearest eye.",i:"Eyes for anything alive. A third in for landscapes. Check at 100% before you leave."},
+  {k:"set",h:"Settings",l:"Lessons 1 and 2",b:Object.entries({Mode:set.mode,[ph?"Lens":"Aperture"]:set.ap,Shutter:set.sh,ISO:set.iso}).map(([a,b])=>`${a}: ${b}`).join(". ")+".",i:"Start here and adjust. Too dark: raise ISO. Anything blurry: faster shutter."},
+  {k:"foc",h:"Focus",l:"Lesson 2",b:stars?(ph?"Tap and hold on a bright light to lock focus.":"Manual focus. Zoom the screen in on a bright star and turn the ring until it's the smallest dot."):land?"Single point, a third into the scene. Zoom in on the screen to check.":moving?(ph?"Tap the eye to focus, then hold the button for a burst.":"Continuous focus (AF-C or AI Servo) on the eye, and shoot bursts."):"Single point on the nearest eye.",i:"Eyes for anything alive. A third in for landscapes. Check at 100% before you leave."},
   {k:"lig",h:"Light",l:"Lesson 3",b:light,i:"Ask: where is the light coming from, is it hard or soft, what colour is it?"},
   {k:"com",h:"Composition",l:"Lesson 4",b:comp.join(" "),i:"Pick one trick per photo. Three at once usually fights itself."},
-  {k:"len",h:"Lens and distance",l:"Lesson 5",b:lens,i:"Your feet change the photo more than the zoom ring does."}]}
+  {k:"len",h:"Lens and distance",l:"Lesson 5",b:lens,i:"The lens sets how big the background looks. Your feet set how big your subject is."}]}
 function shots(){const w=S.who;const L={
  person:[["Wide","Them small in a big scene"],["Medium","Waist up, eyes on a third"],["Close","Face only, focus on the eye"],["Candid","Ask them a question and shoot the answer"],["Detail","Hands, shoes, something they're holding"],["Backlit","Sun or window behind them"],["Movement","Walking toward you, burst"],["Your pick","Break a rule on purpose"]],
  pet:[["Eye level","Get down to their height"],["Close","Nose to ears, focus on the eye"],["Action","Throw the toy, burst at 1/500"],["Wide","Them small in their favourite spot"],["Detail","Paws, whiskers, the collar tag"],["Candid","Asleep or watching the window"],["Treat trick","Treat just above your lens for the look"],["Your pick","Something only your pet does"]],
@@ -278,28 +315,33 @@ let pop=null;
 function steps(){prog.set(S.step,STEPS.map((_,i)=>S.done[i]?true:undefined))}
 const head=()=>`<div class="prow">${S.step?`<button type="button" class="back" id="bk"><svg viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>Back</button>`:""}<p class="part" style="margin:0 ${S.step?"0 0 auto":"auto 0 0"}">${S.step<3?"Part 1":"Part 2"} · ${STEPS[S.step]}</p></div>`;
 function go(i){S.step=i;save();render();scrollTo(0,0)}
-function chips(key,obj){return `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${S[key]===k}">${v}</button>`).join("")}</div>`}
+function chips(key,obj){return `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${S[key]===k}"${(key==="where"&&!okWhere(k))||(key==="light"&&!okLight(k))?" disabled":""}>${v}</button>`).join("")}</div>`}
 function next(label){return `<div class="act" style="margin-top:auto"><button type="button" class="btn pri" id="nx">${label}</button></div>`}
 function render(){$("main").classList.toggle("pf",[0,2].includes(S.step));steps();$("vis").innerHTML="";const P=$("panel");pop=null;stopTimer();K.hideTip();[V0,V1,V_share,V2,V3,V4][Math.min(S.step,5)](P);P.insertAdjacentHTML("afterbegin",head());fit()}
 
 /* 1 plan */
 function V0(P){const p=plan();
- P.innerHTML=`<h2>Plan your shoot</h2><p class="sub">Four choices. Your plan updates as you tap.</p>
- <div class="scroll"><p class="q">What are you shooting?</p>${chips("who",WHO)}<p class="q" style="margin-top:8px">Where?</p>${chips("where",WHERE)}<p class="q" style="margin-top:8px">What light will you have?</p>${chips("light",LIGHT)}<p class="q" style="margin-top:8px">With?</p>${chips("gear",GEAR)}</div>${next("Use this plan")}`;
+ P.innerHTML=`<h2>Plan your shoot</h2>
+ <div class="scroll four"><p class="q">What are you shooting?</p>${chips("who",WHO)}<p class="q">Where?</p>${chips("where",WHERE)}<p class="q">What light will you have?</p>${chips("light",LIGHT)}<p class="q">With?</p>${chips("gear",GEAR)}</div>${next("Use this plan")}`;
  $("vis").innerHTML=`<div class="card"><div class="k">Your plan: ${esc(WHO[S.who])}, ${esc(WHERE[S.where].toLowerCase())}, ${esc(LIGHT[S.light].toLowerCase())}</div>
  <div class="g">${p.map(x=>`<div><b>${x.h} · ${x.l}</b><span>${x.b}</span></div>`).join("")}</div></div>`;
 }
 /* 2 shoot */
 let tick=null;
+/* the timer runs on the clock (S.tend), so it keeps time while the phone is locked or the page is closed */
+const left=()=>S.tend?Math.max(0,Math.ceil((S.tend-Date.now())/1000)):S.tleft;
 function stopTimer(){clearInterval(tick);tick=null}
+function paintT(){const t=$("tm"),b=$("tgo");if(!t)return;const s=left();t.textContent=s?fmtT(s):"Time";if(!s&&S.tend){S.tleft=0;S.tend=0;save();stopTimer();K.buzz()}if(b){b.textContent=S.tend?"Pause":S.tleft===0?"Done":S.tleft<1200?"Resume":"Start 20 minutes";b.disabled=!S.tend&&S.tleft===0}}
+function runT(){stopTimer();if(S.tend)tick=setInterval(paintT,500);paintT()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.step===1)runT()});
 function fmtT(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function V1(P){const p=plan();p.forEach(x=>TIPS["p_"+x.k]=[x.h,x.i]);const L=shots(),n=L.filter((_,i)=>S.shots[S.who+i]).length;
  P.innerHTML=`<h2>Timed shoot: 8 shots, 20 minutes</h2><div class="bar"><i style="width:${n/8*100}%"></i></div><p class="sub">${n} of 8 done. Tap each one when you have it.</p>
  <div class="scroll"><ul class="list" id="sl">${L.map((s,i)=>`<li class="${S.shots[S.who+i]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.shots[S.who+i]}" data-i="${i}" aria-label="${s[0]}">${CK}</button><div><b>${s[0]}</b><small>${s[1]}</small></div></li>`).join("")}</ul>
  <p class="q" style="margin-top:12px">Before you start, check your plan</p><ul class="list">${p.map(x=>`<li class="${S.chk[x.k]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk[x.k]}" data-c="${x.k}" aria-label="${x.h}">${CK}</button><div><b>${x.h}</b><small>${x.b}</small></div>${K.iBtn("p_"+x.k,x.h)}</li>`).join("")}</ul></div>${next("I'm done shooting")}`;
- $("vis").innerHTML=`<div class="card" style="align-items:center;text-align:center"><div class="k">${n===8?"All 8 shots done":"Shot list timer"}</div><div class="timer" id="tm">${fmtT(S.tleft)}</div><div class="act" style="justify-content:center"><button type="button" class="btn pri" id="tgo">${S.tleft<1200&&S.tleft>0?"Resume":"Start 20 minutes"}</button><button type="button" class="btn" id="trs">Reset</button></div><p class="sub" style="max-width:36ch">A deadline stops you overthinking. When the timer ends, you're done, even if you missed a shot.</p></div>`;
- $("tgo").onclick=()=>{if(tick){stopTimer();$("tgo").textContent="Resume";return}$("tgo").textContent="Pause";tick=setInterval(()=>{S.tleft=Math.max(0,S.tleft-1);const t=$("tm");if(t)t.textContent=fmtT(S.tleft);if(S.tleft%10===0)save();if(!S.tleft){stopTimer();if(t)t.textContent="Time";}},1000)};
- $("trs").onclick=()=>{stopTimer();S.tleft=1200;save();$("tm").textContent=fmtT(1200);$("tgo").textContent="Start 20 minutes"}}
+ $("vis").innerHTML=`<div class="card" style="align-items:center;text-align:center"><div class="k">${n===8?"All 8 shots done":"Shot list timer"}</div><div class="timer" id="tm">${fmtT(S.tleft)}</div><div class="act" style="justify-content:center"><button type="button" class="btn pri" id="tgo">${S.tleft<1200&&S.tleft>0?"Resume":"Start 20 minutes"}</button><button type="button" class="btn" id="trs">Reset</button></div><p class="sub" style="max-width:36ch">It keeps counting with your phone locked. When time is up you're done, even if you missed a shot.</p></div>`;
+ $("tgo").onclick=()=>{if(S.tend){S.tleft=left();S.tend=0}else S.tend=Date.now()+S.tleft*1000;save();runT()};
+ $("trs").onclick=()=>{S.tend=0;S.tleft=1200;save();runT()};runT()}
 /* 3 share: favourite from today's shoot, posted to the community */
 let sPics=null;
 function V_share(P){if(!sPics)sPics=Object.keys(IMG).map((k,i)=>({src:IMG[k],sample:true}));const fav=S.fav!=null&&S.fav<sPics.length?S.fav:null;
@@ -375,14 +417,14 @@ $("panel").addEventListener("click",e=>{
   render();const s2=$("panel").querySelector(".scroll");if(s2)s2.scrollTop=top;if(S.step===5&&["p1","p2","p3"].every(k=>S.chk[k])&&S.chk[cb.dataset.c])finishAll();return}
  if(e.target.closest("#bk")){go(Math.max(0,S.step-1));return}
  if(e.target.id==="nx"){S.done[S.step]=true;go(Math.min(S.step+1,5))}});
-function finishAll(){S.done[5]=true;save();steps();K.done({title:"You made a print",line:"Plan, shoot, pick, finish, print. Run the loop again every month.",stats:[["Shots on the list",shots().filter((_,i)=>S.shots[S.who+i]).length+"/8"],["Print size",size.replace("x"," x ")]],againText:"Start a new one",again:()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;save();render()}})}
+function finishAll(){S.done[5]=true;save();steps();K.done({title:"You made a print",line:"Plan, shoot, pick, finish, print. Run the loop again every month.",stats:[["Shots on the list",shots().filter((_,i)=>S.shots[S.who+i]).length+"/8"],["Print size",size.replace("x"," x ")]],againText:"Start a new one",again:()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;S.tend=0;save();render()}})}
 
 /* panel matches the photo's height on wide screens */
 const mq=matchMedia("(max-width:860px)");
 function fit(){$("panel").style.height=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=4)window.__place()}
 const ro=new ResizeObserver(fit);ro.observe($("vis"));mq.addEventListener("change",fit);
 render();
-K.onRestart(()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;save();render()});
+K.onRestart(()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;S.tend=0;save();render()});
 }
 </script>
 </body></html>

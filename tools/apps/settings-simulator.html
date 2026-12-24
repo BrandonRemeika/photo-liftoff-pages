@@ -573,8 +573,8 @@ function mount(root){
  function verdicts(s,v,noLow){
   var a=Math.abs(v.offR),dark=v.off<-1,bright=v.off>1,iso=v.iso,night=s.layers==="night",key=null,good;
   var b=a<=.34?["Good","ok"]:v.off<-4.5?["Black","bad"]:[v.off<0?(a<=1?"A bit dark":"Too dark"):(a<=1?"A bit bright":"Too bright"),"bad"];
-  var gi=night?(iso<=3200?["Fine for night","ok"]:["Grainy","bad"]):(iso<=1600?[iso<=400?"Clean":"Light grain","ok"]:["Grainy","bad"]);
-  if(s.layers==="land"&&iso>400&&iso<=1600)gi=["Grainier than needed","bad"];
+  var gi=night?(iso<=3200?["Fine for night","ok"]:["Grainy","bad"]):(iso<=6400?[iso<=400?"Clean":iso<=1600?"Light grain":"Some grain, fine","ok"]:["Too grainy","bad"]);
+  if(s.layers==="land"&&iso>400&&iso<=6400)gi=["Grainier than needed","bad"];
   var gt,gf,shaky=v.shake>0,DIFF=["Bright enough, but not as sharp.","Past about f/16, light spreads as it squeezes through the tiny hole (diffraction), so the whole photo softens. Use f/8 to f/11 instead."];
   if(st.scene==="move"){
    gt=shaky?["Shaky","bad"]:v.motion<=1.6?["Frozen","ok"]:v.motion<=6?["Slightly soft","bad"]:["Blurred","bad"];gf=v.N>=16?["Diffraction: a bit soft","bad"]:["Soft background","ok"];

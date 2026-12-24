@@ -102,6 +102,37 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(0,0,0,.25);outli
 .k-seg button:active{transform:scale(.96)}
 .k-seg button{transition:color .25s,transform .15s}
 @media (prefers-reduced-motion:reduce){.k-seg.k-on .k-thumb{transition:none}}
+/* practice intro (Dec 20): a pulsing ring on the control to try, a step tag, a quiet skip link */
+.k-coach{position:relative;border-radius:14px;animation:kco 1.8s ease-in-out infinite}
+@keyframes kco{0%,100%{box-shadow:0 0 0 0 rgba(229,102,42,0)}50%{box-shadow:0 0 0 6px rgba(229,102,42,.22)}}
+.k-ptag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 2px}
+.k-ptag i{font-style:normal;color:var(--mut);font-weight:600;letter-spacing:0;text-transform:none}
+.k-skip{background:none;border:0;padding:6px 4px;font:inherit;font-size:13.5px;color:var(--mut);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.k-live{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-live div{background:var(--fill);border-radius:12px;padding:8px 12px}
+.k-live b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:color .25s}
+.k-live small{display:block;font-size:12.5px;color:var(--mut)}
+.k-live .up b{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.k-coach{animation:none;box-shadow:0 0 0 3px rgba(229,102,42,.3)}}
+/* focused intro: one control on screen, then the whole tool opens up */
+.k-intro .k-prog,.k-intro .k-foot,.k-intro [data-full]{display:none!important}
+.k-intro .main{grid-template-columns:minmax(0,1fr)!important;max-width:720px;margin:0 auto;width:100%}
+.k-intro .panel{min-height:0!important;text-align:center;align-items:stretch}
+.k-intro .panel .q{max-width:46ch;margin-left:auto;margin-right:auto}
+.k-intro .k-ptag{justify-content:center}
+.k-intro .k-row{justify-content:center}
+.k-intro .k-row .k-btn{min-width:220px}
+.k-dim{opacity:.35;pointer-events:none;transition:opacity .3s}
+.k-reveal [data-full]{animation:kin .55s var(--spring,cubic-bezier(.2,.9,.3,1.2)) both}
+.k-reveal [data-full]:nth-of-type(2){animation-delay:.06s}.k-reveal [data-full]:nth-of-type(3){animation-delay:.12s}
+@keyframes kin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.k-intro.app{max-width:760px}
+.k-intro .k-win{margin-left:auto}
+@media(min-width:861px){.k-intro .stage{width:min(100%,calc((100svh - 545px)*1.6))!important;height:auto!important;aspect-ratio:1.6!important;margin:0 auto}.k-intro .panel{padding:14px 22px;gap:10px}}
+.k-intro.app{padding-top:max(14px,(100svh - 900px)/2)!important}
+.k-intro .out{flex-direction:row!important;align-items:center;justify-content:center;gap:14px}
+.k-intro .out .k-row{margin:0}
+.k-intro .out{min-height:0!important}
 
 .app{max-width:1200px;margin:0 auto;padding:14px max(16px,3vw) 12px;min-height:100svh;display:flex;flex-direction:column;gap:14px}
 .src{margin-left:auto;font-size:13px;color:var(--mut);font-weight:600}
@@ -140,9 +171,10 @@ select{width:100%;min-height:40px;border-radius:12px;border:0;background:var(--f
 .lr{display:flex;gap:8px}.lr label{flex:1}
 [hidden]{display:none!important}
 @media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{order:-1}.src{display:none}.k-win{margin-left:auto}}
+.call.wait{color:var(--mut)}.call.wait .sw{opacity:.35}.call.wait .v b{font-size:20px;color:var(--mut2)}
 </style></head><body>
 <div class="app">
-<div class="k-top"><h1 class="k-title">Conditions Check<small>Bonus: Make your own luck</small></h1><div class="src" id="src">Example forecast</div></div>
+<div class="k-top"><h1 class="k-title">Conditions Check<small>Bonus: Make your own luck</small></h1><div class="src" id="src"></div></div>
 <div class="main">
 <div class="calls" id="calls"></div>
 <div class="k-card panel" id="panel">
@@ -199,7 +231,7 @@ const K=(()=>{
  const onRestart=f=>{restartFn=f};
  function store(p){return{get(k,d){try{return JSON.parse(localStorage.getItem(p+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem(p+k,JSON.stringify(v))}catch(_){}}}}
  /* pair: on wide screens, size the stage column so the stage and the panel end on the same line */
- function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
+ function pair(main,stage,panel,minP){minP=minP||300;let raf=0;const f=()=>{raf=0;if(innerWidth<=860||main.closest(".k-intro")){main.style.gridTemplateColumns="";panel.style.minHeight="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}return}
    panel.style.minHeight="";main.style.gridTemplateColumns="";if(stage.dataset.flex!=null){stage.style.aspectRatio="";stage.style.height=""}const W=main.clientWidth,gap=parseFloat(getComputedStyle(main).columnGap)||16,ar=stage.offsetWidth/Math.max(1,stage.offsetHeight);let w=stage.offsetWidth;const w0=w;
    for(let i=0;i<5;i++){const H=panel.offsetHeight,nw=Math.max(w0,Math.min(W-gap-minP,H*ar));if(Math.abs(nw-w)<1)break;w=nw;main.style.gridTemplateColumns=w+"px minmax(0,1fr)"}
    if(stage.dataset.flex!=null&&panel.offsetHeight>stage.offsetHeight+1){stage.style.aspectRatio="auto";stage.style.height=panel.offsetHeight+"px";panel.style.minHeight=panel.offsetHeight+"px"}
@@ -216,9 +248,9 @@ const K=(()=>{
 {
 const $=id=>document.getElementById(id);
 const store=K.store("gn_");
-const F=[["lo","Low cloud",0,100,"%","Below about 2 km. A thick low deck blocks the sun at the horizon, so the sky stays grey."],["mi","Mid cloud",0,100,"%","2 to 6 km. Catches colour after the sun sets."],["hi","High cloud",0,100,"%","Thin, wispy cloud above 6 km. The best canvas for sunset colour."],["sp","Temperature minus dew point",0,15,"°C","When air cools to its dew point, fog forms. A gap of 2 degrees or less overnight, with little wind, often means fog at sunrise."],["wi","Wind",0,40," km/h","Calm air lets fog settle and gives mirror reflections on lakes. Wind clears both away."],["kp","Aurora Kp index",0,9,"","Measures how active the northern lights are. Around Edmonton and Jasper, Kp 4 can show low on the northern horizon; Kp 5 or more can fill the sky."]];
+const F=[["lo","Low cloud",0,100,"%","Below about 2 km. A thick low deck blocks the sun at the horizon, so the sky stays grey."],["mi","Mid cloud",0,100,"%","2 to 6 km. Catches colour after the sun sets."],["hi","High cloud",0,100,"%","Thin, wispy cloud above 6 km. The best canvas for sunset colour."],["sp","Temperature minus dew point",0,15,"°C","When air cools to its dew point, fog forms. A gap of 2 degrees or less overnight, with little wind, often means fog at sunrise."],["wi","Wind",0,40," km/h","Calm air lets fog settle and gives mirror reflections on lakes. Wind clears both away."],["kp","Aurora Kp index",0,9,"","Measures how active the northern lights are, 0 to 9. The farther south you are, the higher it needs to be. The answer here uses the town you picked."]];
 const EX={"Fire sky":{lo:10,mi:30,hi:55,sp:6,wi:12,kp:2},"Grey lid":{lo:90,mi:60,hi:20,sp:3,wi:8,kp:3},"Fog morning":{lo:5,mi:5,hi:10,sp:1,wi:3,kp:2},"Aurora night":{lo:0,mi:5,hi:5,sp:8,wi:10,kp:6}};
-let V=store.get("v",EX["Fire sky"]);window.TIPS=Object.fromEntries(F.map(f=>[f[0],[f[1],f[5]]]));
+let V={...EX["Fire sky"]},ready=false;window.TIPS=Object.fromEntries(F.map(f=>[f[0],[f[1],f[5]]]));
 const CITIES=[["Edmonton",53.546,-113.494],["Calgary",51.045,-114.072],["Banff",51.178,-115.571],["Jasper",52.873,-118.082],["Canmore",51.089,-115.359],["Red Deer",52.269,-113.811],["Lethbridge",49.694,-112.833],["Grande Prairie",55.171,-118.795],["Saskatoon",52.133,-106.67],["Vancouver",49.283,-123.121],["Kelowna",49.888,-119.496],["Winnipeg",49.895,-97.138],["Toronto",43.651,-79.383],["Ottawa",45.421,-75.697],["Halifax",44.649,-63.575]];
 $("city").innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");$("city").value=store.get("city",0);
 $("ex").innerHTML=Object.keys(EX).map(k=>`<button type="button" data-x="${k}" aria-pressed="false">${k}</button>`).join("");
@@ -226,7 +258,13 @@ const row=f=>`<div class="ctl"><div class="l">${f[1]} ${K.iBtn(f[0],f[1])}<outpu
 $("cl").innerHTML=F.slice(0,3).map(row).join("");$("on").innerHTML=F.slice(3).map(row).join("");
 function sync(){F.forEach(f=>{$(f[0]).value=V[f[0]];$("o-"+f[0]).textContent=V[f[0]]+f[4]})}
 function moon(){/* fraction lit, 0 new to 1 full */const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14),ph=((Date.now()-ref)/864e5%syn+syn)%syn/syn;return(1-Math.cos(2*Math.PI*ph))/2}
-function calls(){const v=V,lo=v.lo,mh=Math.max(v.mi,v.hi),tot=Math.min(100,Math.max(lo,v.mi,v.hi));
+/* aurora: the edge of the oval sits near 66 degrees magnetic latitude at Kp 0 and moves about 2 degrees south per Kp (NOAA) */
+function mag(la,lo){const r=Math.PI/180,p=80.8*r,q=-72.8*r;return Math.asin(Math.sin(la*r)*Math.sin(p)+Math.cos(la*r)*Math.cos(p)*Math.cos(lo*r-q))/r}
+function aurora(){const c=CITIES[+$("city").value]||CITIES[0],over=Math.max(1,Math.ceil((66-mag(c[1],c[2]))/2-.25));return{name:c[0],over,low:Math.max(1,over-1)}}
+/* the bright core of the Milky Way is only up at night in Canada from about March to early October */
+function core(){const m=new Date().getMonth();return m>=2&&m<=8}
+function calls(){if(!ready){$("calls").innerHTML=["sunset|Tonight's sunset","sunrise|Tomorrow's sunrise","night|Tonight's night sky"].map(x=>{const[a,b]=x.split("|");return`<div class="k-card call wait ${a}"><span class="sw"></span><div class="k">${b}</div><div class="v"><b>No forecast yet</b></div><ul><li>Load your town's forecast, or try an example.</li></ul></div>`}).join("");return}
+ const au=aurora();const v=V,lo=v.lo,mh=Math.max(v.mi,v.hi),tot=Math.min(100,Math.max(lo,v.mi,v.hi));
  const sky=(when)=>{const r=[];let c;const cl=when==="am"&&V.am?V.am:V,lo=cl.lo,mh=Math.max(cl.mi,cl.hi),tot=Math.min(100,Math.max(cl.lo,cl.mi,cl.hi));
   if(lo>=70){c="no";r.push(`Low cloud at ${lo}% will likely block the sun at the horizon.`)}
   else if(mh>=25&&mh<=75&&lo<40){c="go";r.push(`${cl.hi>=cl.mi?"High":"Mid"} cloud at ${mh}% gives the light something to paint.`);if(lo<20)r.push("A clear horizon lets the sun light the clouds from below.")}
@@ -238,19 +276,19 @@ function calls(){const v=V,lo=v.lo,mh=Math.max(v.mi,v.hi),tot=Math.min(100,Math.
   return[c,r]};
  const night=()=>{const r=[],m=moon();let c;
   if(tot>=60){c="no";r.push(`Cloud at ${tot}% hides the stars.`)}
-  else if(v.kp>=5&&tot<35){c="go";r.push(`Kp ${v.kp}: strong aurora possible. Face north, away from town lights.`)}
-  else if(v.kp>=4&&tot<35){c="maybe";r.push(`Kp ${v.kp}: aurora may show low on the northern horizon.`)}
-  else if(tot<20){c=m<.5?"go":"maybe";r.push(m<.5?"Clear and dark: good for stars and the Milky Way.":"Clear, but a bright moon washes out faint stars. Moonlit landscapes work well.")}
+  else if(v.kp>=au.over&&tot<35){c="go";r.push(`Kp ${v.kp}: strong enough for aurora around ${au.name}. Face north, away from town lights.`)}
+  else if(v.kp>=au.low&&tot<35){c="maybe";r.push(`Kp ${v.kp}: aurora may show low in the north. Around ${au.name} you want Kp ${au.over} or more.`)}
+  else if(tot<20){c=m<.5?"go":"maybe";r.push(m<.5?core()?"Clear and dark: good for stars and the Milky Way.":"Clear and dark: good for stars. The bright part of the Milky Way isn't up at night until about March.":"Clear, but a bright moon washes out faint stars. Moonlit landscapes work well.")}
   else{c="maybe";r.push("Patchy cloud. Stars through the gaps if you're patient.")}
   r.push(`Moon about ${Math.round(m*100)}% lit tonight.`);return[c,r]};
  const W={go:["Go",'<path d="M2.5 6.3l2.3 2.3L9.5 3.8"/>'],maybe:["Maybe",'<path d="M3 6h6"/>'],no:["Stay home",'<path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/>']};
  const card=(cls,k,[c,r])=>`<div class="k-card call ${cls}"><span class="sw"></span><div class="k">${k}</div><div class="v"><span class="badge ${c}"><svg viewBox="0 0 12 12">${W[c][1]}</svg></span><b>${W[c][0]}</b></div><ul>${r.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
  $("calls").innerHTML=card("sunset","Tonight's sunset",sky("pm"))+card("sunrise","Tomorrow's sunrise",sky("am"))+card("night","Tonight's night sky",night())}
 const toCalls=()=>{if(matchMedia("(max-width:860px)").matches)$("calls").scrollIntoView({behavior:"smooth",block:"start"})};
-function upd(){sync();$("cg").textContent=V.am?"Cloud at sunset":"Cloud";calls();store.set("v",V)}
-$("panel").addEventListener("input",e=>{if(e.target.type==="range"){V[e.target.id]=+e.target.value;delete V.am;$("src").textContent="Your numbers";[...$("ex").children].forEach(x=>x.setAttribute("aria-pressed",false));upd()}});
-$("ex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;V={...EX[b.dataset.x]};delete V.am;$("src").textContent="Example: "+b.dataset.x;[...$("ex").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd();toCalls()});
-$("city").addEventListener("change",()=>store.set("city",+$("city").value));
+function upd(){sync();$("cg").textContent=V.am?"Cloud at sunset":"Cloud";calls();}
+$("panel").addEventListener("input",e=>{if(e.target.type==="range"){V[e.target.id]=+e.target.value;delete V.am;ready=true;$("src").textContent="Your numbers";[...$("ex").children].forEach(x=>x.setAttribute("aria-pressed",false));upd()}});
+$("ex").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;V={...EX[b.dataset.x]};delete V.am;ready=true;$("src").textContent="Example: "+b.dataset.x;[...$("ex").children].forEach(x=>x.setAttribute("aria-pressed",x===b));upd();toCalls()});
+$("city").addEventListener("change",()=>{store.set("city",+$("city").value);if($("src").textContent.startsWith("Live")){$("live").click()}else calls()});
 /* live forecast: works on the course page; blocked inside some previews */
 $("live").addEventListener("click",async()=>{const c=CITIES[+$("city").value];$("lst").hidden=false;$("lst").textContent="Loading...";
  try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,temperature_2m,dew_point_2m,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=2`;
@@ -258,7 +296,7 @@ $("live").addEventListener("click",async()=>{const c=CITIES[+$("city").value];$(
   const near=t=>{const x=Date.parse(t);let bi=0,bd=1e15;h.time.forEach((s,i)=>{const dd=Math.abs(Date.parse(s)-x);if(dd<bd){bd=dd;bi=i}});return bi};
   const ss=d.sunset[0],sr=d.sunrise[1],ev=near(ss),mo=near(sr),hm=t=>{const[H,M]=t.slice(11,16).split(":").map(Number);return(H%12||12)+":"+String(M).padStart(2,"0")+(H<12?" AM":" PM")};
   V.lo=Math.round(h.cloud_cover_low[ev]);V.mi=Math.round(h.cloud_cover_mid[ev]);V.hi=Math.round(h.cloud_cover_high[ev]);V.sp=Math.max(0,Math.round(h.temperature_2m[mo]-h.dew_point_2m[mo]));V.wi=Math.round(h.wind_speed_10m[mo]);V.am={lo:Math.round(h.cloud_cover_low[mo]),mi:Math.round(h.cloud_cover_mid[mo]),hi:Math.round(h.cloud_cover_high[mo])};
-  try{const k=await(await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();const rows=k.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp}).filter(r=>r.t&&!isNaN(+r.kp));const fut=rows.filter(r=>Date.parse(String(r.t).replace(" ","T")+(/Z|[+-]\d\d:?\d\d$/.test(r.t)?"":"Z"))>Date.now()).slice(0,4);if(fut.length)V.kp=Math.round(Math.max(...fut.map(r=>+r.kp)))}catch(_){}
+  ready=true;try{const k=await(await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json")).json();const rows=k.map(r=>Array.isArray(r)?{t:r[0],kp:r[1]}:{t:r.time_tag,kp:r.kp}).filter(r=>r.t&&!isNaN(+r.kp));const fut=rows.filter(r=>Date.parse(String(r.t).replace(" ","T")+(/Z|[+-]\d\d:?\d\d$/.test(r.t)?"":"Z"))>Date.now()).slice(0,4);if(fut.length)V.kp=Math.round(Math.max(...fut.map(r=>+r.kp)))}catch(_){}
   $("src").textContent="Live forecast: "+c[0];$("lst").textContent=`Cloud at sunset (${hm(ss)}), fog and wind at sunrise (${hm(sr)}). Source: Open-Meteo and NOAA.`;upd();toCalls()}
  catch(_){ $("lst").textContent="Couldn't reach the forecast from here. It works on the course page; for now, set the sliders from your weather app."}});
 upd();
