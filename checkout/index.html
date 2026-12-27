@@ -190,15 +190,17 @@
   if(px.length&&!calm){var tk=false;function pf(){var vh=innerHeight;px.forEach(function(el){var r=el.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;var p=(r.top+r.height/2-vh/2)/vh;el.style.transform='translate3d(0,'+(p*-40).toFixed(1)+'px,0) scale(1.08)';});tk=false;}
     addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(pf);}},{passive:true});pf();}
 
-  window.plTrack=function(ev,p){p=p||{};try{
-    if(window.fbq)fbq('track',ev,p);
-    var g={Lead:'generate_lead',Purchase:'purchase',InitiateCheckout:'begin_checkout',Contact:'contact'}[ev];
-    if(window.gtag&&g)gtag('event',g,p.value?{value:p.value,currency:p.currency}:{});
+  window.plId=function(){return 'pl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);};
+  window.plOnce=function(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,'1');}catch(e){}return true;};
+  window.plTrack=function(ev,p,o){p=p||{};o=o||{};try{
+    if(window.fbq&&o.meta!==false)fbq(o.custom?'trackCustom':'track',ev,p,o.id?{eventID:o.id}:undefined);
+    var g={Lead:'generate_lead',Purchase:'purchase',InitiateCheckout:'begin_checkout',Contact:'contact',StartSignUp:'form_start'}[ev];
+    if(window.gtag&&g){var q=p.value?{value:p.value,currency:p.currency}:{};if(o.id)q.transaction_id=o.id;gtag('event',g,q);}
   }catch(e){}};
 
   var dl=new Date(root.getAttribute('data-deadline'));
   if(Date.now()>dl){[].forEach.call(root.querySelectorAll('[data-price]'),function(e){e.textContent='$97';});var f=root.querySelector('[data-founders]');if(f)f.style.display='none';}
-  plTrack('InitiateCheckout',{value:Date.now()>dl?97:39,currency:'CAD'});
+  if(plOnce('plIC'))plTrack('InitiateCheckout',{value:Date.now()>dl?97:39,currency:'CAD'},{id:plId()});
 
   // Sticky bar. Hidden while the hero is on screen. Hides at once when another button nears the bar (so they never overlap)
   // or sits fully in view; comes back only after things settle for a moment, so short gaps between buttons don't make it blink.
