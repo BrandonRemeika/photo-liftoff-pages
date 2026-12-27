@@ -145,6 +145,17 @@
 #plt .foot .fl a:hover{text-decoration-color:currentColor}
 #plt .foot .fl a:focus-visible{outline:3px solid rgba(229,102,42,.5);border-radius:6px}
 #plt .foot .copy{margin:0;font-size:11px;letter-spacing:.01em;color:#6e6e73}
+/* request a tool: an open slot, so it is dashed and grey until hover */
+#plt .card.rq{background:#fff;box-shadow:none}
+#plt .card.rq:after{content:"";position:absolute;inset:0;border:1.5px dashed #c7c7cc;border-radius:inherit;pointer-events:none;transition:border-color .4s}
+#plt .card.rq .ic{background:var(--grey)}
+#plt .card.rq .ic svg{stroke:#86868b;stroke-width:2.6}
+#plt .card.rq .ic .kf{fill:#86868b}
+#plt .card.rq:hover{background:var(--ink)}
+#plt .card.rq:hover:after{border-color:transparent}
+#plt .ic .k-q2{transform-origin:24px 40px;animation-duration:.9s;animation-timing-function:cubic-bezier(.45,0,.2,1)}
+#plt .card.play .ic .k-q2{animation-name:pk-q2}
+@keyframes pk-q2{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-3deg)}}
 /* full-screen tool view */
 #plt-ov{position:fixed;inset:0;z-index:2147483000;background:#f5f5f7;display:flex;flex-direction:column}
 #plt-ov[hidden]{display:none}
@@ -162,6 +173,8 @@
 #plt-ov .ld{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font:15px Inter,system-ui,sans-serif;color:#707075;pointer-events:none}
 #plt-fb{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(29,29,31,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:pltfb .22s ease-out}
 #plt-fb[hidden]{display:none}
+#plt-fb.pg{position:fixed;z-index:2147483000}
+#plt-fb.rq .f{height:345px}
 #plt-fb .bx{position:relative;box-sizing:border-box;width:100%;max-width:440px;max-height:100%;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.22);font:400 14px/1.45 Inter,system-ui,-apple-system,sans-serif;color:#6e6e73;animation:pltfbx .28s cubic-bezier(.2,.8,.2,1)}
 #plt-fb h2{all:unset;display:block;font:700 21px/1.25 Inter,system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:#1d1d1f;padding:20px 64px 0 20px}
 #plt-fb .s{margin:4px 0 0;padding:0 64px 10px 20px}
@@ -234,11 +247,13 @@ var B=[
  ['+','Make your own luck','conditions-check','Conditions Check','Sunrise, sunset or night sky: find out if it’s worth heading out.'],
  ['+','Gear','gear-guide','Gear Guide','Three questions to answer before you spend money on gear.']];
 var IC={"settings-simulator": "<g class=\"k-pop\"><path class=\"sh\" data-ap=\"fill\" fill-rule=\"evenodd\" style=\"fill-opacity:.12\"/><circle cx=\"24\" cy=\"24\" r=\"17\"/><path data-ap=\"blades\"/></g>", "focus-trainer": "<g class=\"k-pop\"><g class=\"k-soft\" style=\"stroke-opacity:.28\"><circle cx=\"24\" cy=\"24\" r=\"11\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\" stroke-width=\"3.4\"/><circle cx=\"24\" cy=\"24\" r=\"3.2\" class=\"kf\" style=\"fill-opacity:.3\"/></g><g class=\"k-rings\"><circle cx=\"24\" cy=\"24\" r=\"11\"/><circle cx=\"24\" cy=\"24\" r=\"6.5\"/><circle cx=\"24\" cy=\"24\" r=\"2.6\" class=\"kf\"/></g><g class=\"k-brk\"><path d=\"M8 14v-6h6M34 8h6v6M40 34v6h-6M14 40H8v-6\" stroke-width=\"2.2\"/></g></g>", "light-lab": "<g class=\"k-pop\"><ellipse class=\"k-gs sh\" cx=\"24\" cy=\"38\" rx=\"9\" ry=\"2.2\"/><circle cx=\"24\" cy=\"25\" r=\"9\" class=\"wf\"/><path class=\"k-shade sh\" d=\"M15 25a9 9 0 0 0 18 0a9 3.5 0 0 1-18 0z\" style=\"fill-opacity:.28\"/><circle cx=\"24\" cy=\"25\" r=\"9\"/><g class=\"k-sun\"><circle cx=\"24\" cy=\"7\" r=\"3\"/><path d=\"M24 1.5v1M29.5 7h-1M19.5 7h-1M27.8 3.2l-.7.7M20.2 3.2l.7.7\" stroke-width=\"1.4\"/></g></g>", "frame-finder": "<g class=\"k-pop\"><rect x=\"5\" y=\"10\" width=\"38\" height=\"28\" rx=\"3.5\"/><path d=\"M17.7 10v28M30.3 10v28M5 19.3h38M5 28.7h38\" class=\"lt2\" style=\"stroke-opacity:.4\"/><path class=\"k-xh\" d=\"M30.3 10v28M5 19.3h38\" stroke-width=\"1.3\"/><circle class=\"k-dot kf\" cx=\"30.3\" cy=\"19.3\" r=\"2.8\"/></g>", "perspective-lab": "<g class=\"k-pop\"><path d=\"M3 38h42\"/><g class=\"k-far\"><path d=\"M34 38v-4M34 34l-3.5 0 3.5-7 3.5 7z\" stroke-width=\"1.5\"/></g><g class=\"k-near\"><path d=\"M14 38v-7\"/><path class=\"wf\" d=\"M14 8l-9 23h18z\"/></g></g>", "edit-match": "<g class=\"k-pop\"><path d=\"M24 7v34\" class=\"lt2\" stroke-dasharray=\"2 3\"/><path d=\"M7 13h34M7 24h34M7 35h34\" class=\"lt2\"/><circle class=\"k-s1 wf\" cx=\"31\" cy=\"13\" r=\"3.6\"/><circle class=\"k-s2 wf\" cx=\"16\" cy=\"24\" r=\"3.6\"/><circle class=\"k-s3 wf\" cx=\"28\" cy=\"35\" r=\"3.6\"/></g>", "print-planner": "<g class=\"k-pop\"><g class=\"k-frm\"><circle cx=\"24\" cy=\"10\" r=\"1.2\" class=\"kf\"/><path d=\"M24 11l-8 4M24 11l8 4\" stroke-width=\"1.3\"/><rect x=\"13\" y=\"15\" width=\"22\" height=\"24\" rx=\"1.5\"/></g><g class=\"k-prn\"><rect x=\"8\" y=\"21\" width=\"32\" height=\"11\" rx=\"3\" class=\"wf\"/><path d=\"M14 32h20\" stroke-width=\"2.4\"/></g><g class=\"k-paper\"><rect x=\"17\" y=\"11\" width=\"14\" height=\"17\" class=\"wf\"/><path d=\"M19 25l3.5-4 2.5 2.5 1.5-1.5 3 3\" stroke-width=\"1.4\"/></g></g>", "conditions-check": "<g class=\"k-pop\"><circle cx=\"20\" cy=\"18\" r=\"6\"/><path d=\"M20 7.5v1.5M20 27v1.5M9.5 18h1.5M29 18h1.5M12.6 10.6l1 1M27.4 10.6l-1 1M12.6 25.4l1-1\" stroke-width=\"1.5\"/><path class=\"k-cloud wf\" d=\"M15 32h16a5.5 5.5 0 0 0 0-11 7 7 0 0 0-13 2 4.5 4.5 0 0 0-3 9z\"/><g class=\"k-chk\"><circle cx=\"36\" cy=\"36\" r=\"6.5\" class=\"kf\"/><path d=\"M33 36.2l2.1 2.1 4-4.2\" stroke=\"#fff\" stroke-width=\"1.8\"/></g></g>", "gear-guide": "<g class=\"k-pop\"><path d=\"M5 21a3 3 0 0 1 3-3h4.5l2.5-4h12l2.5 4H34a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z\"/><circle cx=\"21\" cy=\"28\" r=\"6\"/><text class=\"k-q\" x=\"39\" y=\"14\" text-anchor=\"middle\" style=\"font-size:17px\">?</text><path class=\"k-c\" d=\"M34.5 8l3 3 6-6.5\" stroke-width=\"2.4\"/></g>"};
+/* last bonus slot: asks students what to build next */
+var RQ='<button type="button" class="card rq" data-rq aria-haspopup="dialog"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><g class="k-q2"><path d="M17 18.5a7 7 0 1 1 10.6 6c-2.3 1.4-3.6 2.7-3.6 5.5"/><circle cx="24" cy="36.5" r="1.6" class="kf"/></g></svg></span><span class="top"><span class="dy">Your idea</span></span><span><span class="nm">Request a tool</span><span class="ds">Got an idea? Tell me.</span></span><span class="ar">Suggest one<svg viewBox="0 0 7 12"><path d="M1 1l5 5-5 5"/></svg></span></button>';
 function card(t){return '<button type="button" class="card" data-t="'+t[2]+'"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48">'+IC[t[2]]+'</svg></span><span class="top"><span class="dy">'+(t[0]==='+'?'Bonus: ':'Day '+t[0]+': ')+t[1].replace(/^Day \d+: /,'')+'</span></span><span><span class="nm">'+t[3]+'</span><span class="ds">'+t[4]+'</span></span><span class="ar">Open<svg viewBox="0 0 7 12"><path d="M1 1l5 5-5 5"/></svg></span>'+(BD.has(t[2])?'<span class="bd" aria-hidden="true">'+BD.svg(t[2])+'<span class="tt"><b class="y">Day '+t[0]+' medal</b><span class="y">'+BD.why[t[2]][0]+'</span><b class="n">Day '+t[0]+' medal</b><span class="n">'+BD.why[t[2]][1]+'</span></span></span><span class="sr">Completed</span>':'')+'</button>'}
 var d=document.getElementById('plt-days'),b=document.getElementById('plt-bonus');if(!d)return;
 /* the home link: set data-home on the GHL mount to point somewhere else */
 var mt=document.getElementById('pl-mount'),home=mt&&mt.getAttribute('data-home');if(home){document.getElementById('plt-home').href=home;document.getElementById('plt-home-logo').href=home}
-document.getElementById('plt').insertAdjacentHTML('afterbegin',BD.defs);d.innerHTML=T.map(card).join('');b.innerHTML=B.map(card).join('');
+document.getElementById('plt').insertAdjacentHTML('afterbegin',BD.defs);d.innerHTML=T.map(card).join('');b.innerHTML=B.map(card).join('')+RQ;
 
 /* aperture icon: six blades drawn from the opening size r, animated on hover */
 function apDraw(svg,r,rot){var R=17,c=24,V=[],i,d='',hole='';for(i=0;i<6;i++){var t=(i*60+rot)*Math.PI/180;V.push([c+r*Math.cos(t),c+r*Math.sin(t)])}
@@ -268,15 +283,24 @@ function open(k,push){var t=find(k);if(!t)return;cur=k;last=document.activeEleme
  get(k).then(function(h){if(ov.hidden)return;/* a fresh frame each time, so the tool never adds steps to the back button */if(fr)fr.remove();fr=document.createElement('iframe');fr.title=t[3];fr.setAttribute('allow','geolocation; clipboard-write; fullscreen');fr.onload=function(){ld.hidden=true;addFb(t[3]);try{fr.focus()}catch(x){}};fr.srcdoc=h;ov.appendChild(fr)}).catch(function(){document.getElementById('plt-ldt').textContent='This tool did not load. Check your connection and try again.'});
  document.getElementById('plt-x').focus()}
 /* feedback: a small button under every tool opens a short GoHighLevel form (it has its own bot check and emails hello@photoliftoff.com) */
-var fb=document.getElementById('plt-fb'),FORM='https://api.leadconnectorhq.com/widget/form/vdLiA33B7tuZYcxFhz9b';
+var fb=document.getElementById('plt-fb'),FORM='https://api.leadconnectorhq.com/widget/form/vdLiA33B7tuZYcxFhz9b',RFORM='https://api.leadconnectorhq.com/widget/form/WYn7b46NRFsNeszjo02b';
 function addFb(name){var d=fr&&fr.contentDocument,f=d&&d.querySelector('.k-foot,.foot');if(!f)return;
  var st=d.createElement('style');st.textContent='.plt-fw{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px}.plt-fw>p{margin:0!important}@media(min-width:900px){.plt-fw>button{margin:-6px 0}}.pls-card>.plt-fw{margin:14px 0 -12px;font-size:12px}.pls-card>.plt-fw>p{font-size:12px}.plt-fw>button{all:unset;cursor:pointer;box-sizing:border-box;position:relative;font:600 12px/1 Inter,system-ui,-apple-system,sans-serif;color:#1d1d1f;background:#fff;border-radius:999px;padding:8px 13px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.05)}.plt-fw>button::after{content:"";position:absolute;inset:-8px}.plt-fw>button:hover{background:#1d1d1f;color:#fff}.plt-fw>button:focus-visible{outline:3px solid rgba(229,102,42,.5)}.k-intro .plt-fw{display:none}';d.head.appendChild(st);
  var w=d.createElement('div');w.className='plt-fw';var pc=d.querySelector('.pls-card');if(pc)pc.appendChild(w);else f.parentNode.insertBefore(w,f);w.appendChild(f);
  var b=d.createElement('button');b.type='button';b.textContent='Share feedback';b.onclick=function(){openFb(name)};w.appendChild(b)}
-function openFb(name){document.getElementById('plt-fbs').textContent='What\u2019s wrong with '+name+', or what could be better?';
- var h=document.getElementById('plt-fbf'),i=document.createElement('iframe');h.innerHTML='<span>Loading...</span>';i.title='Feedback form';i.onload=function(){var s=h.querySelector('span');if(s)s.remove()};i.src=FORM+'?tool='+encodeURIComponent(name);h.appendChild(i);
+function showFb(rq,title,text,src){var h=document.getElementById('plt-fbf'),i=document.createElement('iframe');
+ document.getElementById('plt-fbt').textContent=title;document.getElementById('plt-fbs').textContent=text;fb.classList.toggle('rq',rq);fb.classList.toggle('pg',rq);
+ /* inside a tool the popup sits in the tool overlay; from the tools page it sits on <body> */
+ (rq?document.body:ov).appendChild(fb);
+ h.innerHTML='<span>Loading...</span>';i.title=title;i.onload=function(){var s=h.querySelector('span');if(s)s.remove()};i.src=src;h.appendChild(i);
  fb.hidden=false;if(fr)fr.inert=true;document.getElementById('plt-fbx').focus()}
-function closeFb(){if(fb.hidden)return false;fb.hidden=true;document.getElementById('plt-fbf').innerHTML='';if(fr){fr.inert=false;var b=fr.contentDocument&&fr.contentDocument.querySelector('.plt-fw>button');fr.focus();if(b)b.focus({preventScroll:true})}return true}
+function openFb(name){showFb(false,'Share feedback','What\u2019s wrong with '+name+', or what could be better?',FORM+'?tool='+encodeURIComponent(name))}
+var rqBtn=document.querySelector('#plt [data-rq]'),rqOv='';
+function openRq(){rqOv=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
+ showFb(true,'What should I build next?','This is your course. If there\u2019s a tool that would help you, tell me about it. If enough people want it, I\u2019ll build it.',RFORM+'?tool='+encodeURIComponent('Tool request'))}
+function closeFb(){if(fb.hidden)return false;fb.hidden=true;document.getElementById('plt-fbf').innerHTML='';
+ if(fb.classList.contains('rq')){document.documentElement.style.overflow=rqOv;rqBtn.focus({preventScroll:true});return true}
+ if(fr){fr.inert=false;var b=fr.contentDocument&&fr.contentDocument.querySelector('.plt-fw>button');fr.focus();if(b)b.focus({preventScroll:true})}return true}
 document.getElementById('plt-fbx').addEventListener('click',closeFb);
 fb.addEventListener('pointerdown',function(e){if(e.target===fb)closeFb()});
 var fresh=null;
@@ -284,9 +308,9 @@ function earned(k){var c=document.querySelector('#plt .card[data-t="'+k+'"]');if
  var t=document.getElementById('plt-toast');if(!t){t=document.createElement('div');t.id='plt-toast';t.setAttribute('role','status');document.body.appendChild(t)}var d=find(k);t.innerHTML='<span class="m">'+BD.svg(k)+'</span><div><b>Day '+d[0]+' medal earned</b><span>'+d[3]+': '+BD.why[k][0].replace(/^You /,'you ').replace(/^./,function(x){return x.toUpperCase()})+'</span></div>';
  requestAnimationFrame(function(){t.classList.add('on')});clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},4800)}
 function close(){if(ov.hidden)return;fb.hidden=true;document.getElementById('plt-fbf').innerHTML='';var fk=fresh;fresh=null;if(fk)setTimeout(function(){earned(fk)},350);ov.hidden=true;if(fr){fr.remove();fr=null}document.documentElement.style.overflow=bodyOv;if(location.hash)history.replaceState(null,'',location.pathname+location.search);if(last&&last.focus)last.focus()}
-document.getElementById('plt').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)open(c.getAttribute('data-t'),true)});
+document.getElementById('plt').addEventListener('click',function(e){var c=e.target.closest('.card');if(!c)return;if(c===rqBtn)openRq();else open(c.getAttribute('data-t'),true)});
 document.getElementById('plt-x').addEventListener('click',function(){close()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden&&!closeFb())close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!closeFb()&&!ov.hidden)close()});
 window.addEventListener('message',function(e){if(!fr||e.source!==fr.contentWindow||!e.data)return;if(e.data.type==='plt-tool-done')close();if(e.data.type==='plt-tool-complete'&&cur){if(!DN[cur]&&BD.has(cur))fresh=cur;DN[cur]=1;try{localStorage.setItem('plt-done',JSON.stringify(DN))}catch(x){}paintDone()}});
 /* finished tools are remembered in this browser */
 function paintDone(){[].forEach.call(document.querySelectorAll('#plt .card'),function(c){c.classList.toggle('cp',!!DN[c.getAttribute('data-t')])})}
