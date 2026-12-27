@@ -91,7 +91,7 @@ label.row{cursor:pointer}
 <section id="links"><div class="head"><div><h2>Every link</h2></div></div><div class="grid" id="linkset"></div></section>
 <section id="progress"><div class="head"><div><h2>Progress by area</h2><p class="sub">Steps finished out of steps listed. Tap an area to see them.</p></div></div><div id="areas"></div></section>
 <section id="partner"><div class="head"><div><h2>Waiting on your partner</h2><p class="sub">From the shared log.</p></div></div><div id="kegans"></div></section>
-<section><div class="head"><div><h2>Decided</h2><p class="sub">Archive of your answers. "In progress" means it's decided and still being done.</p></div></div><ul id="decided"></ul></section>
+<section><div class="head"><div><h2>Decided</h2><p class="sub">Archive of your answers. "In progress" means it's decided and still being done.</p></div></div><ul id="decided" style="list-style:none;padding-left:0;line-height:1.9"></ul></section>
 </main>
 <script>(function(){if(!document.querySelector('meta[name=robots]')){var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);}})();</script>
 <script>
@@ -216,7 +216,7 @@ $('brokens').innerHTML=DATA.broken.map(x=>plain(x,'<span class="bad">Missing</sp
 $('kegans').innerHTML=DATA.kegan.map(x=>plain(x,x.w?`<span class="when">${x.w}</span>`:'')).join('');
 $('linkset').innerHTML=DATA.links.map(g=>`<div class="tile links"><h3>${g.t}</h3>${g.i.map(([t,u,s])=>`<a href="${u}"><b>${t}</b>${s?`<small>${s}</small>`:''}</a>`).join('')}</div>`).join('');
 $('areas').innerHTML=DATA.areas.map(a=>{const T=a.done.length+a.left.length,li=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')||'<li>Nothing yet</li>'}</ul>`;return `<details class="area"><summary><b>${a.n}</b><div class="bar"><i style="width:${100*a.done.length/T}%"></i></div><span class="n">${a.done.length} of ${T}</span><span class="nx">${a.left.length?'Next: '+a.left[0]:'All done'}</span></summary><div class="in"><div><b>Left</b>${li(a.left)}</div><div><b>Done</b>${li(a.done)}</div></div></details>`}).join('');
-$('decided').innerHTML=DATA.decided.map(x=>typeof x=='string'?`<li>&#10003; ${x}</li>`:`<li>&#10003; ${x.t}${x.s?` <span class="when">${x.s}</span>`:''}</li>`).join('');
+$('decided').innerHTML=DATA.decided.map(x=>typeof x=='string'?`<li>&#10003; ${x}</li>`:`<li>&#10003; ${x.t}${x.s?` <small style="color:#86868b;margin-left:6px">${x.s}</small>`:''}</li>`).join('');
 const picks={},boxes=[...document.querySelectorAll('.row input')],btns=[...document.querySelectorAll('.opts button')];
 const nav=()=>{const open=s=>document.querySelectorAll(s+' input:not(:checked)').length;
 $('nav').innerHTML=[['decide','Decisions',DATA.decisions.filter(d=>!picks[d.id]).length],['todo','To do',open('#todo')],['review','Review',open('#review')],['building','Being built',DATA.builds.length],['broken','Not working',DATA.broken.length],['links','Links',''],['progress','Progress',''],['partner','Partner',DATA.kegan.length]].map(([h,t,c])=>`<a href="#${h}">${t} <span>${c}</span></a>`).join('')};
