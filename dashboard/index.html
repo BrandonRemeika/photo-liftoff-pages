@@ -91,7 +91,7 @@ label.row{cursor:pointer}
 <section id="links"><div class="head"><div><h2>Every link</h2></div></div><div class="grid" id="linkset"></div></section>
 <section id="progress"><div class="head"><div><h2>Progress by area</h2><p class="sub">Steps finished out of steps listed. Tap an area to see them.</p></div></div><div id="areas"></div></section>
 <section id="partner"><div class="head"><div><h2>Waiting on your partner</h2><p class="sub">From the shared log.</p></div></div><div id="kegans"></div></section>
-<section><div class="head"><div><h2>Already decided</h2></div></div><ul id="decided"></ul></section>
+<section><div class="head"><div><h2>Decided</h2><p class="sub">Archive of your answers. "In progress" means it's decided and still being done.</p></div></div><ul id="decided"></ul></section>
 </main>
 <script>(function(){if(!document.querySelector('meta[name=robots]')){var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);}})();</script>
 <script>
@@ -102,35 +102,26 @@ label.row{cursor:pointer}
    Areas: move a line from left to done and the bar updates itself. */
 const GHL='https://app.gohighlevel.com/v2/location/bwenTq4rDL3IXxHNVLK4';
 const DATA={
-updated:'Sunday, Dec 27, 11:23 am',
+updated:'Sunday, Dec 27, 1:50 pm',
 dates:[['2026-12-27','Filming day'],['2027-01-02','Founders open, $39'],['2027-01-07','$39 ends, 11:59 pm'],['2027-01-09','Course starts'],['2027-01-15','Last lesson'],['2027-01-22','Refunds close']],
 decisions:[
-{id:'badges',q:'Black or orange badges?',why:'My pick is black. It matches the new logo, and the tools already use it.',o:['Black','Orange']},
-{id:'draft-name',q:'Take "(DRAFT)" off the course and certificate names?',why:'My pick is yes. Students will see it.',o:['Yes','Not yet']},
-{id:'card-free',q:'Give the settings card away free?',why:'My pick is free. The sign-up form needs something to offer, and the launch emails already link to it.',o:['Free for sign-ups','Students only']},
-{id:'card-count',q:'The landing page says the card covers 8 everyday shots, but it has 7. Which should change?',why:'My pick is the page. Changing it to 7 is quicker and true.',o:['Page says 7','Add an 8th shot']},
-{id:'late-refund',q:'Refund window for people who buy after Jan 15?',why:'My pick is 14 days from the day they buy. The terms only cover a group with a last lesson date.',o:['14 days from buying','7 days from buying','We need to talk']},
-{id:'late-emails',q:'Build daily emails that start the day someone buys?',why:'My pick is yes, after launch week. Right now anyone who buys at $97 after Jan 16 only gets the welcome email.',o:['Yes','Not yet']},
-{id:'day7-print',q:'How does the Day 7 print step end?',why:'My pick is both. Print and post needs nothing from you. The live review uses the Jan 16 session.',o:['Print and post','Live print review','Both']},
+{id:'late-refund',q:'Refund window for people who buy after Jan 15?',why:"You said let's talk. My pick is still 14 days from the day they buy. The terms only cover a group with a last lesson date.",o:['14 days from buying','7 days from buying','We need to talk']},
 {id:'camera',q:'Which camera do you show on video?',why:'My pick is the T6i. Its menus look like what beginners own.',o:['Canon T6i','Sony A7 III']},
-{id:'lightroom',q:'Which Lightroom goes on screen for Day 6?',why:'My pick is the cloud version. It looks close to the phone app, so one lesson covers more people.',o:['Cloud version','Classic']},
-{id:'final-shots',q:'Where do students post their Day 7 photo?',why:'My pick is Share your shots. The Final shots channel is invite-only, so students cannot see it right now.',o:['Share your shots','Open up Final shots']},
-{id:'coaching',q:'Coaching price?',why:"Your partner has a draft price. Agree on it together. No pick from me until you've talked.",o:['We agree on the draft','We need to talk']}
+{id:'lightroom',q:'Which Lightroom goes on screen for Day 6?',why:"You're leaning Classic: easier to use and to film. My earlier pick was the cloud version because it looks like the phone app. Your call.",o:['Cloud version','Classic']},
+{id:'coaching',q:'Coaching price?',why:"You said let's talk. Your partner has a draft price. No pick from me until you've talked.",o:['We agree on the draft','We need to talk']}
 ],
 todos:[
 {t:'Today',i:[
 {id:'film-dec27',h:'Film the sales video, welcome video, 5 ads and mug video',p:'<a href="https://photoliftoff.com/shoot-scripts">Shoot scripts</a>'},
 {id:'stripe',h:"Get your partner's answer on Stripe",p:'Checkout and the legal pages are waiting on it.'},
-{id:'address',h:'Get a mailing address',p:"Launch emails legally need one. A UPS Store mailbox keeps your home address private."},
-{id:'second-email',h:'Send me a second email address of yours',p:'For the full test run as a student.'},
-{id:'rename-test',h:'Take "TEST" out of the community name and description',p:'Client Apps > Communities > Groups > Login, then Settings > General.'}]},
+{id:'address',h:'Get a mailing address',p:"Launch emails legally need one. A UPS Store mailbox keeps your home address private."}]},
 {t:'Before founders open, Jan 2',i:[
 {id:'price',h:'Set up payments and the $39 price',p:'The course is set to free right now. Settle Canadian or US dollars with your partner too.'},
 {id:'card-numbers',h:'Check the numbers on the settings card',p:'The PDF is attached in the project chat.'},
 {id:'live-times',h:'Pick times for the live sessions and send a Zoom or Meet link',p:'Jan 12 and Jan 16 are still placeholders.'},
 {id:'takedown',h:'OK taking down the video scripts and email preview pages',p:"They're public. You'll get a reminder on Jan 1."}]},
 {t:'Before ads run',i:[
-{id:'pixels',h:'Send me your Meta Pixel and Google Ads IDs',p:'Without them you can\'t tell which ads work.'},
+{id:'google-ids',h:'Send me your Google Ads and GA4 IDs',p:'Meta tracking is done. Google is ready and only needs the two IDs.'},
 {id:'photo-oks',h:'Get a written OK from everyone in your people photos',p:'A quick text is enough. For kids, get it from a parent.'}]},
 {t:'Before the course starts, Jan 9',i:[
 {id:'film-lessons',h:'Film the 7 lessons',p:'No filming date set. One lesson opens each day from Jan 9 to 15. <a href="https://photoliftoff.com/video-scripts">Video scripts</a>'},
@@ -151,25 +142,27 @@ reviews:[
 {id:'r-student-emails',h:'Student emails and refund reply',p:'On the same page as the launch emails. Check the welcome one before Jan 2.',u:'https://photoliftoff.com/email-preview',w:'Before Jan 8'},
 {id:'r-starter-posts',h:'Community starter posts',p:'Welcome, rules, and a prompt for Days 0 to 7',u:'https://photoliftoff.com/posts#community',w:'Before Jan 2'},
 {id:'r-checkout',h:'Checkout page',p:'Layout and copy. Check what is included, and that prices are in Canadian dollars. Payment is still yours to add.',u:'https://photoliftoff.com/checkout',w:'Before Jan 2'},
-{id:'r-card-page',h:'Settings card sign-up page',p:'The form is on it, but sign-ups are not switched on.',u:'https://photoliftoff.com/settings-card',w:'Before Jan 2'},
+{id:'r-card-page',h:'Settings card sign-up page',p:'The card is free for sign-ups. Sign-ups stay off until there is a mailing address.',u:'https://photoliftoff.com/settings-card',w:'Before Jan 2'},
 {id:'r-card-sent',h:'Check your email page',p:'What people see after they sign up',u:'https://photoliftoff.com/settings-card-sent',w:'Before Jan 2'},
 {id:'r-coaching',h:'Coaching page',p:'Prices and what is included are blank.',u:'https://photoliftoff.com/coaching',w:'Before Jan 16'},
-{id:'r-new-emails',h:'New emails: live reminders, $97 and coaching',p:'Marked "For review" at the top of the page',u:'https://photoliftoff.com/email-preview',w:'Before Jan 7'},
+{id:'r-new-emails',h:'New emails: live reminders, $97 and coaching',p:'Ready for your review. Marked "For review" at the top of the page',u:'https://photoliftoff.com/email-preview',w:'Before Jan 7'},
 {id:'r-captions',h:'Remeika social captions',p:'4 posts',u:'https://photoliftoff.com/posts#public',w:'Before you post'},
 {id:'r-lessons',h:'Lesson pages',p:'22 lessons in GHL',u:GHL+'/memberships/courses/products-v2',w:'Before Jan 9'},
 {id:'r-tools',h:'Course tools',p:'9 tools',u:'https://photoliftoff.com/frame-it-tools',w:'Before Jan 9'}
 ],
 builds:[
-{h:'Full test run as a student',p:'Buy, log in, lessons, badges and community.',need:'Needs a second email'},
-{h:'Live session reminders',p:'Written and ready to review. Half loaded into GHL.',need:'Needs times and a link'},
-{h:'$97 emails',p:'Written and ready to review. Half loaded into GHL.',need:'Needs your Mac awake'},
-{h:'Coaching emails',p:'Written and ready to review. Not in GHL yet.',need:'Needs a price'}
+{h:'Full test run as a student',p:'Buy, log in, lessons, badges and community. The test email is picked.',need:'Needs payments'},
+{h:'Daily emails from the day someone buys',p:'For people who buy after launch week. You said yes.',need:''},
+{h:'Black badges',p:'You picked black. Being switched in GHL.',need:''},
+{h:'Take "Test" and "(DRAFT)" out of everything',p:'Course, certificate and community names.',need:''},
+{h:'Server-side ad tracking',p:'Meta Lead is switched on. Checking that server events arrive.',need:''},
+{h:'Purchase tracking',p:'Built on the pages. The Meta purchase event comes from the real order.',need:'Needs Stripe and checkout'}
 ],
 broken:[
 {h:'Payments on the checkout page',p:'The page is up, but nobody can pay yet.'},
-{h:'Settings card link in the emails',p:'Blank until you decide who gets the card.'},
+{h:'Settings card link in the emails',p:'The card is free and has a public link. Being added to the emails now.'},
 {h:'Mailing address in the emails',p:'Blank until you have one.'},
-{h:'Sign-up form',p:'Built, but not switched on. It needs your OK on the free card and a mailing address.'},
+{h:'Sign-up form',p:'Built and tracked, but not switched on. It needs a mailing address.'},
 {h:'Lesson videos',p:'None uploaded. Lesson pages are text and tools only.'}
 ],
 links:[
@@ -179,14 +172,14 @@ links:[
 {t:'Docs and planning',i:[['Shoot scripts','https://photoliftoff.com/shoot-scripts','Sales video, ads, welcome, mug'],['Lesson scripts','https://photoliftoff.com/video-scripts','All 7 lessons, with notes for filming'],['Social and community posts','https://photoliftoff.com/posts','Remeika socials and the community starter posts'],['Shared log','https://docs.google.com/spreadsheets/d/1p5RcCPHpG4ljtAFiuitL9p0y1g81BwC8BsZvKY9wIzo/edit']]}
 ],
 areas:[
-{n:'Landing page',done:['Page live with the new dates','Sample reviews removed','Thank-you page','Privacy and terms','Black and grey restyle','Checkout page layout'],left:['Payments on checkout','Written OKs for people photos']},
+{n:'Landing page',done:['Page live with the new dates','Sample reviews removed','Thank-you page','Privacy and terms','Black and grey restyle','Checkout page layout','Card says 7 shots'],left:['Payments on checkout','Written OKs for people photos']},
 {n:'Payments',done:[],left:['Stripe confirmed','$39 price set','Test purchase']},
 {n:'Emails',done:['brandon@ and hello@ inboxes','Sending domain','All 22 emails written and loaded','Course and community links set'],left:['Mailing address','Settings card link','Sign-up form','Test send','$97 emails','Live session reminders']},
 {n:'Course in GHL',done:['22 lesson pages','Days 1 to 7 open on schedule','Badges and certificate','Logo, banner and headshot'],left:['Name without "(DRAFT)"','Videos uploaded','Test run as a student']},
 {n:'Videos',done:['Scripts for the sales video, ads and all lessons'],left:['Film the sales video, welcome and ads','Film 7 lessons','Edit','Presets']},
 {n:'Community',done:['Private group and channels','Logo and cover','Students added automatically'],left:['Take out "TEST"','Starter posts']},
 {n:'Course tools',done:['9 tools live','Feedback button','Black medals'],left:['Progress saved to student logins']},
-{n:'Ads',done:['Scripts for 5 new ads','3 earlier ads rough cut by your editor','Pages ready for tracking'],left:['Film the new ads','Pixel and Google Ads IDs','New dates in the Meta build','Launch']},
+{n:'Ads',done:['Scripts for 5 new ads','3 earlier ads rough cut by your editor','Meta Pixel live','Lead tracking switched on','Domain verified in Meta'],left:['Server events confirmed','Purchase tracking (waits on Stripe and checkout)','Google Ads and GA4 IDs','Film the new ads','New dates in the Meta build','Launch']},
 {n:'Social proof',done:['4 Remeika posts drafted'],left:['Your photos','Posts published','Free review ask','3 to 5 test students']}
 ],
 kegan:[
@@ -195,7 +188,15 @@ kegan:[
 {h:'Finish the 3 ad edits',p:'Rough cuts run 40 to 49 seconds. Colour and captions are left. Log row 0074'},
 {h:'Agree on the coaching price',p:'Log row 0065'}
 ],
-decided:['The student area lives at members.photoliftoff.com.','Orange goes on main buttons and the logo flame only.','Your short instructor bio is in place.','The community web address stays as it is, unless you say otherwise.','Refunds are open until Jan 22, no reason needed.','Students keep access for at least 12 months.']
+decided:[
+{t:'Black badges',s:'In progress'},
+{t:'Take "(DRAFT)" and "Test" out of the course, certificate and community names',s:'In progress'},
+{t:'Settings card is free for sign-ups',s:'Done'},
+{t:'Landing page says the card covers 7 shots',s:'Done'},
+{t:'Build daily emails that start the day someone buys',s:'In progress'},
+{t:'Day 7 ends with print and post',s:'Done'},
+{t:'Students post their Day 7 photo in Share your shots',s:'Done'},
+{t:'Test email for the student test run picked',s:'Done'},'The student area lives at members.photoliftoff.com.','Orange goes on main buttons and the logo flame only.','Your short instructor bio is in place.','The community web address stays as it is, unless you say otherwise.','Refunds are open until Jan 22, no reason needed.','Students keep access for at least 12 months.']
 };
 /* ===== END CONTENT ===== */
 {
@@ -215,7 +216,7 @@ $('brokens').innerHTML=DATA.broken.map(x=>plain(x,'<span class="bad">Missing</sp
 $('kegans').innerHTML=DATA.kegan.map(x=>plain(x,x.w?`<span class="when">${x.w}</span>`:'')).join('');
 $('linkset').innerHTML=DATA.links.map(g=>`<div class="tile links"><h3>${g.t}</h3>${g.i.map(([t,u,s])=>`<a href="${u}"><b>${t}</b>${s?`<small>${s}</small>`:''}</a>`).join('')}</div>`).join('');
 $('areas').innerHTML=DATA.areas.map(a=>{const T=a.done.length+a.left.length,li=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')||'<li>Nothing yet</li>'}</ul>`;return `<details class="area"><summary><b>${a.n}</b><div class="bar"><i style="width:${100*a.done.length/T}%"></i></div><span class="n">${a.done.length} of ${T}</span><span class="nx">${a.left.length?'Next: '+a.left[0]:'All done'}</span></summary><div class="in"><div><b>Left</b>${li(a.left)}</div><div><b>Done</b>${li(a.done)}</div></div></details>`}).join('');
-$('decided').innerHTML=DATA.decided.map(x=>`<li>${x}</li>`).join('');
+$('decided').innerHTML=DATA.decided.map(x=>typeof x=='string'?`<li>&#10003; ${x}</li>`:`<li>&#10003; ${x.t}${x.s?` <span class="when">${x.s}</span>`:''}</li>`).join('');
 const picks={},boxes=[...document.querySelectorAll('.row input')],btns=[...document.querySelectorAll('.opts button')];
 const nav=()=>{const open=s=>document.querySelectorAll(s+' input:not(:checked)').length;
 $('nav').innerHTML=[['decide','Decisions',DATA.decisions.filter(d=>!picks[d.id]).length],['todo','To do',open('#todo')],['review','Review',open('#review')],['building','Being built',DATA.builds.length],['broken','Not working',DATA.broken.length],['links','Links',''],['progress','Progress',''],['partner','Partner',DATA.kegan.length]].map(([h,t,c])=>`<a href="#${h}">${t} <span>${c}</span></a>`).join('')};
