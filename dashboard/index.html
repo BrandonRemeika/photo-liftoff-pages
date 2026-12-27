@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<title>Launch dashboard</title>
+<meta name="claude:search" content="Private behind-the-scenes launch dashboard for the Photo Liftoff course. Shows key dates, decisions to make with tap-to-pick options, a tickable to-do list, items ready for review, what is being built, every link, and progress by area. Black, white and grey layout. Also known as a launch tracker, project hub or command centre.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<style>
+:root{color-scheme:light;--bg:light-dark(#fff,#111113);--tile:light-dark(#f5f5f7,#1c1c1f);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#5f5f65,#a6a6ad);--line:light-dark(#d9d9de,#36363b);--red:light-dark(#b3261e,#ff8a80);--cta:#e5662a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.03em}
+h2{font-size:26px;line-height:1.15;letter-spacing:-.02em}
+h3{font-size:16px;line-height:1.35}
+small,.sub{color:var(--soft);font-size:14px}
+:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+header{background:#0b0b0c;color:#f5f5f7;padding-block:28px 32px}
+.brand{display:flex;gap:12px;align-items:center;font-size:14px;color:#b5b5bb;margin-bottom:24px}
+.brand img{width:40px;height:40px;border-radius:10px}
+#count{font-size:18px;color:#c9c9ce;margin-top:10px}
+#dates{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#dates li{border-top:3px solid #4a4a50;padding-top:10px;font-size:14px;color:#b5b5bb;line-height:1.35}
+#dates b{display:block;color:#f5f5f7;font-size:17px}
+#dates .next{border-color:#fff}#dates .past{opacity:.55}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:12px 0;min-height:44px}
+nav span{color:var(--soft);font-weight:400}
+section{padding-block:36px}
+section+section{border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px;margin-bottom:18px}
+.head .sub{margin-top:4px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.cta{background:var(--cta);color:#111;border:0;border-radius:12px;padding:0 20px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--tile);border-radius:18px;padding:18px}
+.tile p{color:var(--soft);font-size:15px;margin-top:4px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opts button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:15px;font-weight:600}
+.opts [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.group{margin-top:22px}.group>h3{margin-bottom:4px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+label.row{cursor:pointer}
+.row input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ink)}
+.row p{color:var(--soft);font-size:15px}
+.row .when{font-size:14px;color:var(--soft);text-align:right;white-space:nowrap;padding-top:1px}
+.row:has(input:checked) h3{text-decoration:line-through;color:var(--soft);font-weight:400}
+.plain{grid-template-columns:minmax(0,1fr) auto}
+.pill{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bad{color:var(--red);font-weight:600}
+.links a{display:block;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.links a:last-child{border:0}
+.links a b{text-decoration:underline;text-decoration-color:var(--line)}
+.links a small{display:block}
+.links a:hover b{text-decoration-color:currentColor}
+.area{padding:14px 0;border-bottom:1px solid var(--line)}
+.area summary{display:grid;grid-template-columns:150px minmax(60px,1fr) 60px;gap:4px 16px;align-items:center;cursor:pointer;list-style:none;min-height:44px}
+.area summary::-webkit-details-marker{display:none}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.area .n{text-align:right;font-size:14px;color:var(--soft)}
+.area .nx{grid-column:2/-1;color:var(--soft);font-size:15px}
+.area .in{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:10px;font-size:15px}
+.in ul,#decided{padding-left:18px}
+#msg{font-size:14px;color:var(--soft);min-height:21px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}#dates{grid-template-columns:repeat(3,1fr)}.area summary{grid-template-columns:minmax(0,1fr) 60px}.area .bar,.area .nx{grid-column:1/-1}.area .n{grid-row:1;grid-column:2}
+.row{grid-template-columns:28px minmax(0,1fr)}.row .when{grid-column:2;text-align:left}.plain{grid-template-columns:1fr}.plain>*{grid-column:1!important;justify-self:start}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAACtWK6eAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjYyY2E0M2RiLWQwNTEtNDUwYS05MjRkLTY2OTc4ZThhOGVlNwAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNo4kLlEAIMzKEBwr50VFw+xgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6MjE2YTNhMGQtNmYxMi00Zjk3LWIzOWYtYmFlOTE1N2FlMTlhbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaNiqUVZTbCXiwNm0qtDJrj0AAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIAR0HF+EAsdau9h1Do6eZHJ2vPMNfRXkrmq59NeHF8t6pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2iBJ7c2C+Tr6ehWAOhE33wIAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFgg9R0m8eO48bSBLHyE6fn1OvqAx4/yp6OwMe+UlFyXhb9kbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo2MmNhNDNkYi1kMDUxLTQ1MGEtOTI0ZC02Njk3OGU4YThlZTcvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDpiNTU4YmRmMi0wMDE0LTRhN2ItYjQwMy03N2Q5YmUxMWRmYWZyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggBHQcX4QCx1q72HUOjp5kcna88w19FeSuarn014cXy3qiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIPKcCwzK20k6bSGBwQQb/DfI03ggzwXTT1p2nqlXJapUomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYID0naSDF2p2Xhbte2s8HGh+Xapj1XB1J/GHC/Euj8/BkdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="">Photo Liftoff, behind the scenes</div>
+<h1>Launch dashboard</h1>
+<p id="count"></p>
+<ul id="dates"></ul>
+</div></header>
+<nav aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main class="wrap">
+<section id="decide"><div class="head"><div><h2>Decisions for you</h2><p class="sub">Tap a pick, then copy your answers into the project chat so I can act on them.</p></div><div><button class="cta" id="copy">Copy my answers</button></div></div><p id="msg" role="status"></p><div class="grid" id="decisions"></div></section>
+<section id="todo"><div class="head"><div><h2>Your to-do list</h2><p class="sub">Things only you can do. Ticks save in this browser, so use the same one each time.</p></div></div><div id="todos"></div></section>
+<section id="review"><div class="head"><div><h2>Ready for your review</h2><p class="sub">Tick each one once you're happy with it. New work lands here before it counts as done.</p></div></div><div id="reviews"></div></section>
+<section id="building"><div class="head"><div><h2>Being built</h2><p class="sub">You OK'd all eight on Dec 27. Each moves up to review when it's ready.</p></div></div><div id="builds"></div></section>
+<section id="broken"><div class="head"><div><h2>Not working yet</h2><p class="sub">Fix all of these before anyone real signs up or buys.</p></div></div><div id="brokens"></div></section>
+<section id="links"><div class="head"><div><h2>Every link</h2></div></div><div class="grid" id="linkset"></div></section>
+<section id="progress"><div class="head"><div><h2>Progress by area</h2><p class="sub">Steps finished out of steps listed. Tap an area to see them.</p></div></div><div id="areas"></div></section>
+<section id="partner"><div class="head"><div><h2>Waiting on your partner</h2><p class="sub">From the shared log.</p></div></div><div id="kegans"></div></section>
+<section><div class="head"><div><h2>Already decided</h2></div></div><ul id="decided"></ul></section>
+</main>
+<script>
+/* ===== CONTENT: edit only this block =====
+   ids must stay the same: saved ticks and picks are stored under them.
+   done:true on a to-do or review item shows it ticked for good.
+   Finished build item: delete it from builds and add it to reviews.
+   Areas: move a line from left to done and the bar updates itself. */
+const GHL='https://app.gohighlevel.com/v2/location/bwenTq4rDL3IXxHNVLK4';
+const DATA={
+updated:'Sunday, Dec 27, 11:23 am',
+dates:[['2026-12-27','Filming day'],['2027-01-02','Founders open, $39'],['2027-01-07','$39 ends, 11:59 pm'],['2027-01-09','Course starts'],['2027-01-15','Last lesson'],['2027-01-22','Refunds close']],
+decisions:[
+{id:'badges',q:'Black or orange badges?',why:'My pick is black. It matches the new logo, and the tools already use it.',o:['Black','Orange']},
+{id:'draft-name',q:'Take "(DRAFT)" off the course and certificate names?',why:'My pick is yes. Students will see it.',o:['Yes','Not yet']},
+{id:'card-free',q:'Give the settings card away free?',why:'My pick is free. The sign-up form needs something to offer, and the launch emails already link to it.',o:['Free for sign-ups','Students only']},
+{id:'card-count',q:'The landing page says the card covers 8 everyday shots, but it has 7. Which should change?',why:'My pick is the page. Changing it to 7 is quicker and true.',o:['Page says 7','Add an 8th shot']},
+{id:'late-refund',q:'Refund window for people who buy after Jan 15?',why:'My pick is 14 days from the day they buy. The terms only cover a group with a last lesson date.',o:['14 days from buying','7 days from buying','We need to talk']},
+{id:'late-emails',q:'Build daily emails that start the day someone buys?',why:'My pick is yes, after launch week. Right now anyone who buys at $97 after Jan 16 only gets the welcome email.',o:['Yes','Not yet']},
+{id:'day7-print',q:'How does the Day 7 print step end?',why:'My pick is both. Print and post needs nothing from you. The live review uses the Jan 16 session.',o:['Print and post','Live print review','Both']},
+{id:'camera',q:'Which camera do you show on video?',why:'My pick is the T6i. Its menus look like what beginners own.',o:['Canon T6i','Sony A7 III']},
+{id:'lightroom',q:'Which Lightroom goes on screen for Day 6?',why:'My pick is the cloud version. It looks close to the phone app, so one lesson covers more people.',o:['Cloud version','Classic']},
+{id:'final-shots',q:'Where do students post their Day 7 photo?',why:'My pick is Share your shots. The Final shots channel is invite-only, so students cannot see it right now.',o:['Share your shots','Open up Final shots']},
+{id:'coaching',q:'Coaching price?',why:"Your partner has a draft price. Agree on it together. No pick from me until you've talked.",o:['We agree on the draft','We need to talk']}
+],
+todos:[
+{t:'Today',i:[
+{id:'film-dec27',h:'Film the sales video, welcome video, 5 ads and mug video',p:'<a href="https://photoliftoff.com/shoot-scripts">Shoot scripts</a>'},
+{id:'stripe',h:"Get your partner's answer on Stripe",p:'Checkout and the legal pages are waiting on it.'},
+{id:'address',h:'Get a mailing address',p:"Launch emails legally need one. A UPS Store mailbox keeps your home address private."},
+{id:'second-email',h:'Send me a second email address of yours',p:'For the full test run as a student.'},
+{id:'rename-test',h:'Take "TEST" out of the community name and description',p:'Client Apps > Communities > Groups > Login, then Settings > General.'}]},
+{t:'Before founders open, Jan 2',i:[
+{id:'price',h:'Set up payments and the $39 price',p:'The course is set to free right now. Settle Canadian or US dollars with your partner too.'},
+{id:'card-numbers',h:'Check the numbers on the settings card',p:'The PDF is attached in the project chat.'},
+{id:'live-times',h:'Pick times for the live sessions and send a Zoom or Meet link',p:'Jan 12 and Jan 16 are still placeholders.'},
+{id:'takedown',h:'OK taking down the video scripts and email preview pages',p:"They're public. You'll get a reminder on Jan 1."}]},
+{t:'Before ads run',i:[
+{id:'pixels',h:'Send me your Meta Pixel and Google Ads IDs',p:'Without them you can\'t tell which ads work.'},
+{id:'photo-oks',h:'Get a written OK from everyone in your people photos',p:'A quick text is enough. For kids, get it from a parent.'}]},
+{t:'Before the course starts, Jan 9',i:[
+{id:'film-lessons',h:'Film the 7 lessons',p:'No filming date set. One lesson opens each day from Jan 9 to 15. <a href="https://photoliftoff.com/video-scripts">Video scripts</a>'},
+{id:'day4-photo',h:'Pick the Day 4 hero photo and name its three tricks',p:"The opening animation can't be built without it."},
+{id:'noon-pair',h:'Find your noon and sunrise pair for Day 3',p:"Winter noon light in Edmonton is too low to reshoot it well."},
+{id:'presets',h:'Make the Lightroom presets',p:'The sales page promises them.',w:'By Jan 14'}]},
+{t:'Social proof',i:[
+{id:'social-photos',h:'Send me more photos for the Remeika socials',p:'Any folder on your Mac works.'},
+{id:'metricool',h:'Connect Instagram and Facebook in Metricool',p:'Only if you want me to schedule posts. <a href="https://app.metricool.com/brands/connections?blogId=8040354">Connect here</a>'},
+{id:'betas',h:'Post the free photo review ask, then pick 3 to 5 people to take the course free',p:'Their results become your first real reviews.'}]}
+],
+reviews:[
+{id:'r-shoot',h:'Shoot scripts',p:'Sales video, 5 ads, welcome and mug video',u:'https://photoliftoff.com/shoot-scripts',w:'Before you film'},
+{id:'r-landing',h:'Landing page',p:'',u:'https://photoliftoff.com',w:'Before Jan 2'},
+{id:'r-thanks',h:'Thank-you page',p:'What buyers see after they pay',u:'https://photoliftoff.com/thank-you',w:'Before Jan 2'},
+{id:'r-legal',h:'Privacy and terms',p:'Terms are on <a href="https://photoliftoff.com/terms">their own page</a>',u:'https://photoliftoff.com/privacy',w:'Before Jan 2'},
+{id:'r-launch-emails',h:'Launch emails',p:'8 emails',u:'https://photoliftoff.com/email-preview',w:'Before Jan 2'},
+{id:'r-student-emails',h:'Student emails and refund reply',p:'On the same page as the launch emails. Check the welcome one before Jan 2.',u:'https://photoliftoff.com/email-preview',w:'Before Jan 8'},
+{id:'r-starter-posts',h:'Community starter posts',p:'Welcome, rules, and a prompt for Days 0 to 7',u:'https://photoliftoff.com/posts#community',w:'Before Jan 2'},
+{id:'r-checkout',h:'Checkout page',p:'Layout and copy. Check what is included, and that prices are in Canadian dollars. Payment is still yours to add.',u:'https://photoliftoff.com/checkout',w:'Before Jan 2'},
+{id:'r-card-page',h:'Settings card sign-up page',p:'The form is on it, but sign-ups are not switched on.',u:'https://photoliftoff.com/settings-card',w:'Before Jan 2'},
+{id:'r-card-sent',h:'Check your email page',p:'What people see after they sign up',u:'https://photoliftoff.com/settings-card-sent',w:'Before Jan 2'},
+{id:'r-coaching',h:'Coaching page',p:'Prices and what is included are blank.',u:'https://photoliftoff.com/coaching',w:'Before Jan 16'},
+{id:'r-new-emails',h:'New emails: live reminders, $97 and coaching',p:'Marked "For review" at the top of the page',u:'https://photoliftoff.com/email-preview',w:'Before Jan 7'},
+{id:'r-captions',h:'Remeika social captions',p:'4 posts',u:'https://photoliftoff.com/posts#public',w:'Before you post'},
+{id:'r-lessons',h:'Lesson pages',p:'22 lessons in GHL',u:GHL+'/memberships/courses/products-v2',w:'Before Jan 9'},
+{id:'r-tools',h:'Course tools',p:'9 tools',u:'https://photoliftoff.com/frame-it-tools',w:'Before Jan 9'}
+],
+builds:[
+{h:'Full test run as a student',p:'Buy, log in, lessons, badges and community.',need:'Needs a second email'},
+{h:'Live session reminders',p:'Written and ready to review. Half loaded into GHL.',need:'Needs times and a link'},
+{h:'$97 emails',p:'Written and ready to review. Half loaded into GHL.',need:'Needs your Mac awake'},
+{h:'Coaching emails',p:'Written and ready to review. Not in GHL yet.',need:'Needs a price'}
+],
+broken:[
+{h:'Payments on the checkout page',p:'The page is up, but nobody can pay yet.'},
+{h:'Settings card link in the emails',p:'Blank until you decide who gets the card.'},
+{h:'Mailing address in the emails',p:'Blank until you have one.'},
+{h:'Sign-up form',p:'Built, but not switched on. It needs your OK on the free card and a mailing address.'},
+{h:'Lesson videos',p:'None uploaded. Lesson pages are text and tools only.'}
+],
+links:[
+{t:'Public pages',i:[['Landing page','https://photoliftoff.com','Also at /photo-liftoff-3727'],['Course tools','https://photoliftoff.com/frame-it-tools','Free, all 9'],['Thank-you page','https://photoliftoff.com/thank-you'],['Privacy','https://photoliftoff.com/privacy'],['Terms','https://photoliftoff.com/terms'],['Video scripts','https://photoliftoff.com/video-scripts','Comes down before Jan 2'],['Email preview','https://photoliftoff.com/email-preview','Comes down before Jan 2']]},
+{t:'Student area (needs login)',i:[['Student portal','https://members.photoliftoff.com','What students see'],['Community','https://members.photoliftoff.com/communities/groups/photo-liftoff-test/home']]},
+{t:'GHL admin (needs login)',i:[['GHL home',GHL+'/dashboard'],['Courses',GHL+'/memberships/courses/products-v2','Lessons, badges and the course price'],['Email workflows',GHL+'/automation/workflows','Student and launch emails']]},
+{t:'Docs and planning',i:[['Shoot scripts','https://photoliftoff.com/shoot-scripts','Sales video, ads, welcome, mug'],['Lesson scripts','https://photoliftoff.com/video-scripts','All 7 lessons, with notes for filming'],['Social and community posts','https://photoliftoff.com/posts','Remeika socials and the community starter posts'],['Shared log','https://docs.google.com/spreadsheets/d/1p5RcCPHpG4ljtAFiuitL9p0y1g81BwC8BsZvKY9wIzo/edit']]}
+],
+areas:[
+{n:'Landing page',done:['Page live with the new dates','Sample reviews removed','Thank-you page','Privacy and terms','Black and grey restyle','Checkout page layout'],left:['Payments on checkout','Written OKs for people photos']},
+{n:'Payments',done:[],left:['Stripe confirmed','$39 price set','Test purchase']},
+{n:'Emails',done:['brandon@ and hello@ inboxes','Sending domain','All 22 emails written and loaded','Course and community links set'],left:['Mailing address','Settings card link','Sign-up form','Test send','$97 emails','Live session reminders']},
+{n:'Course in GHL',done:['22 lesson pages','Days 1 to 7 open on schedule','Badges and certificate','Logo, banner and headshot'],left:['Name without "(DRAFT)"','Videos uploaded','Test run as a student']},
+{n:'Videos',done:['Scripts for the sales video, ads and all lessons'],left:['Film the sales video, welcome and ads','Film 7 lessons','Edit','Presets']},
+{n:'Community',done:['Private group and channels','Logo and cover','Students added automatically'],left:['Take out "TEST"','Starter posts']},
+{n:'Course tools',done:['9 tools live','Feedback button','Black medals'],left:['Progress saved to student logins']},
+{n:'Ads',done:['Scripts for 5 new ads','3 earlier ads rough cut by your editor','Pages ready for tracking'],left:['Film the new ads','Pixel and Google Ads IDs','New dates in the Meta build','Launch']},
+{n:'Social proof',done:['4 Remeika posts drafted'],left:['Your photos','Posts published','Free review ask','3 to 5 test students']}
+],
+kegan:[
+{h:'Is Stripe the payment processor?',p:'Log row 0095',w:'Blocking checkout'},
+{h:'Update the Meta build, emails, texts and Reels to the new dates',p:'Log row 0092',w:'Due Dec 29'},
+{h:'Finish the 3 ad edits',p:'Rough cuts run 40 to 49 seconds. Colour and captions are left. Log row 0074'},
+{h:'Agree on the coaching price',p:'Log row 0065'}
+],
+decided:['The student area lives at members.photoliftoff.com.','Orange goes on main buttons and the logo flame only.','Your short instructor bio is in place.','The community web address stays as it is, unless you say otherwise.','Refunds are open until Jan 22, no reason needed.','Students keep access for at least 12 months.']
+};
+/* ===== END CONTENT ===== */
+{
+const $=i=>document.getElementById(i),day=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)},now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const fmt=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}).replace('.','');
+const away=d=>Math.round((d-today)/864e5);
+const nx=DATA.dates.findIndex(([d])=>day(d)>today),n=nx<0?null:DATA.dates[nx];
+$('count').textContent=(n?`${away(day(n[0]))} day${away(day(n[0]))==1?'':'s'} to: ${n[1]}. `:'')+`Updated ${DATA.updated}.`;
+$('dates').innerHTML=DATA.dates.map(([d,t],i)=>`<li class="${i==nx?'next':day(d)<today?'past':''}"><b>${fmt(day(d))}</b>${t}</li>`).join('');
+const row=(x,w)=>`<label class="row"><input type="checkbox" id="${x.id}" ${x.done?'checked data-fixed':''} disabled><div><h3>${x.h}</h3>${x.p?`<p>${x.p}</p>`:''}</div>${w||''}</label>`;
+$('decisions').innerHTML=DATA.decisions.map(d=>`<div class="tile"><h3>${d.q}</h3><p>${d.why}</p><div class="opts" data-d="${d.id}">${d.o.map(o=>`<button type="button" aria-pressed="false" disabled>${o}</button>`).join('')}</div></div>`).join('');
+$('todos').innerHTML=DATA.todos.map(g=>`<div class="group"><h3>${g.t}</h3>${g.i.map(x=>row(x,x.w?`<span class="when">${x.w}</span>`:'')).join('')}</div>`).join('');
+$('reviews').innerHTML=DATA.reviews.map(x=>row({...x,h:`<a href="${x.u}">${x.h}</a>`},`<span class="when">${x.w}</span>`)).join('');
+const plain=(x,tag)=>`<div class="row plain"><div><h3>${x.h}</h3><p>${x.p}</p></div>${tag}</div>`;
+$('builds').innerHTML=DATA.builds.map(x=>plain(x,`<span class="pill ${x.need?'on':''}">${x.need||'In progress'}</span>`)).join('');
+$('brokens').innerHTML=DATA.broken.map(x=>plain(x,'<span class="bad">Missing</span>')).join('');
+$('kegans').innerHTML=DATA.kegan.map(x=>plain(x,x.w?`<span class="when">${x.w}</span>`:'')).join('');
+$('linkset').innerHTML=DATA.links.map(g=>`<div class="tile links"><h3>${g.t}</h3>${g.i.map(([t,u,s])=>`<a href="${u}"><b>${t}</b>${s?`<small>${s}</small>`:''}</a>`).join('')}</div>`).join('');
+$('areas').innerHTML=DATA.areas.map(a=>{const T=a.done.length+a.left.length,li=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')||'<li>Nothing yet</li>'}</ul>`;return `<details class="area"><summary><b>${a.n}</b><div class="bar"><i style="width:${100*a.done.length/T}%"></i></div><span class="n">${a.done.length} of ${T}</span><span class="nx">${a.left.length?'Next: '+a.left[0]:'All done'}</span></summary><div class="in"><div><b>Left</b>${li(a.left)}</div><div><b>Done</b>${li(a.done)}</div></div></details>`}).join('');
+$('decided').innerHTML=DATA.decided.map(x=>`<li>${x}</li>`).join('');
+const picks={},boxes=[...document.querySelectorAll('.row input')],btns=[...document.querySelectorAll('.opts button')];
+const nav=()=>{const open=s=>document.querySelectorAll(s+' input:not(:checked)').length;
+$('nav').innerHTML=[['decide','Decisions',DATA.decisions.filter(d=>!picks[d.id]).length],['todo','To do',open('#todo')],['review','Review',open('#review')],['building','Being built',DATA.builds.length],['broken','Not working',DATA.broken.length],['links','Links',''],['progress','Progress',''],['partner','Partner',DATA.kegan.length]].map(([h,t,c])=>`<a href="#${h}">${t} <span>${c}</span></a>`).join('')};
+nav();
+const paint=()=>{for(const b of btns)b.setAttribute('aria-pressed',picks[b.parentNode.dataset.d]===b.textContent);nav()};
+const say=t=>$('msg').textContent=t;
+const KEY='pl-dashboard';let db=null;
+const save=async(path,data)=>{try{const[k,id]=path.split('/');db[k]=db[k]||{};db[k][id]=k=='ticks'?data.done:data.choice;localStorage.setItem(KEY,JSON.stringify(db));say('Saved in this browser.')}catch(e){say("That didn't save. Your browser may be blocking storage.");return false}return true};
+for(const b of boxes)b.addEventListener('change',async()=>{nav();b.disabled=true;if(!await save('ticks/'+b.id,{done:b.checked}))b.checked=!b.checked;b.disabled=false;nav()});
+for(const b of btns)b.addEventListener('click',async()=>{const id=b.parentNode.dataset.d,old=picks[id],v=old===b.textContent?'':b.textContent;picks[id]=v;paint();if(!await save('picks/'+id,{choice:v})){picks[id]=old;paint()}});
+$('copy').addEventListener('click',async()=>{
+const a=DATA.decisions.filter(d=>picks[d.id]).map(d=>`${d.q} ${picks[d.id]}`),t=s=>[...document.querySelectorAll(s+' input:checked:not([data-fixed])')].map(b=>b.closest('.row').querySelector('h3').textContent);
+const td=t('#todo'),rv=t('#review');
+if(!a.length&&!td.length&&!rv.length)return say('Nothing picked or ticked yet.');
+const text=['From my launch dashboard:',a.length&&'\nDecisions\n'+a.map(x=>'- '+x).join('\n'),td.length&&'\nDone\n'+td.map(x=>'- '+x).join('\n'),rv.length&&'\nReviewed and OK\n'+rv.map(x=>'- '+x).join('\n')].filter(Boolean).join('\n');
+try{await navigator.clipboard.writeText(text);say('Copied. Paste it into the project chat.')}catch(e){say(text)}});
+(()=>{
+let st={ticks:{},picks:{}};try{st=JSON.parse(localStorage.getItem(KEY))||st}catch(e){}
+for(const[id,v]of Object.entries(st.ticks||{})){const b=$(id);if(b&&b.type=='checkbox'&&!('fixed' in b.dataset))b.checked=!!v}
+for(const[id,v]of Object.entries(st.picks||{}))picks[id]=v;
+db=st;paint();for(const e of [...boxes,...btns])if(!('fixed' in e.dataset))e.disabled=false;
+})();
+}
+</script>
+</body>
+</html>
