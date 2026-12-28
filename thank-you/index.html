@@ -182,7 +182,7 @@
 
   var dl=new Date(root.getAttribute('data-deadline'));
   // Meta gets Purchase from the server (GHL workflow on a paid order), so a visit to this page can't count as a sale there. Google only here.
-  if(plOnce('plBuy'))plTrack('Purchase',{value:Date.now()>dl?97:39,currency:'CAD'},{meta:false});
+  if(plOnce('plBuy'))plTrack('Purchase',{value:Date.now()>dl?97:39,currency:'USD'},{meta:false});
 
   // Sticky bar. Hidden while the hero is on screen. Hides at once when another button nears the bar (so they never overlap)
   // or sits fully in view; comes back only after things settle for a moment, so short gaps between buttons don't make it blink.

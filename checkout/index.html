@@ -56,9 +56,9 @@
 <li>Printable field card and one-click editing presets</li>
 <li>Access for at least 12 months</li>
 </ul>
-<div class="row tot"><span>Total</span><span><span data-price>$39</span> CAD</span></div>
+<div class="row tot"><span>Total</span><span><span data-price>$39</span> USD</span></div>
 <p class="small" data-founders>Founders price for the first 100, until January 7 at 11:59 pm MT. Then it goes to $97.</p>
-<p class="small">One payment. No subscription. Prices in Canadian dollars.</p>
+<p class="small">One payment. No subscription. Prices in US dollars.</p>
 </aside>
 </div>
 </main>
@@ -200,7 +200,7 @@
 
   var dl=new Date(root.getAttribute('data-deadline'));
   if(Date.now()>dl){[].forEach.call(root.querySelectorAll('[data-price]'),function(e){e.textContent='$97';});var f=root.querySelector('[data-founders]');if(f)f.style.display='none';}
-  if(plOnce('plIC'))plTrack('InitiateCheckout',{value:Date.now()>dl?97:39,currency:'CAD'},{id:plId()});
+  if(plOnce('plIC'))plTrack('InitiateCheckout',{value:Date.now()>dl?97:39,currency:'USD'},{id:plId()});
 
   // Sticky bar. Hidden while the hero is on screen. Hides at once when another button nears the bar (so they never overlap)
   // or sits fully in view; comes back only after things settle for a moment, so short gaps between buttons don't make it blink.
