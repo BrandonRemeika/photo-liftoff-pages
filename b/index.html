@@ -51,19 +51,15 @@
 #plb-vsl .vh{text-align:center;font-size:clamp(26px,4vw,44px);line-height:1.15;letter-spacing:-.02em;margin:0 auto 24px;max-width:22ch;text-wrap:balance}
 #plb-vsl .vframe{position:relative;max-width:1040px;margin:0 auto;border-radius:18px;overflow:hidden;background:#111113;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.14)}
 #plb-vsl .vframe img{display:block;width:100%;height:auto}
-#plb-vsl .vsub{text-align:center;max-width:36ch;margin:20px auto 24px;font-size:clamp(18px,2vw,21px);color:#424245;text-wrap:balance}
-#plb-vsl .vcta{text-align:center}
-#plb-vsl .vplay{position:absolute;left:50%;top:53.7%;width:12.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.28);pointer-events:none}#plb-vsl .vplay .gl{position:absolute;inset:0;border-radius:50%;clip-path:circle(50%);background:rgba(255,255,255,.24);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(255,255,255,.45),inset 0 -12px 24px rgba(255,255,255,.12)}#plb-vsl .vplay:before{content:"";position:absolute;z-index:1;left:11%;right:11%;top:6%;height:42%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}#plb-vsl .vplay svg{position:absolute;z-index:2;left:50%;top:50%;width:46%;height:46%;transform:translate(-40%,-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#plb-vsl .vplay .gl{background:rgba(60,60,64,.55)}}
+#plb-vsl .vplay{--d:clamp(64px,11.4vw,118px);position:absolute;left:50%;top:53.7%;transform:translate(-50%,-50%);z-index:1;width:var(--d);height:var(--d);min-width:var(--d);flex:none;border-radius:50%;corner-shape:round;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}#plb-vsl .vplay:after{content:"";position:absolute;left:calc(var(--d)*15/38);top:calc(var(--d)*11/38);border-left:calc(var(--d)*12/38) solid #fff;border-top:calc(var(--d)*8/38) solid transparent;border-bottom:calc(var(--d)*8/38) solid transparent}
 @media(max-width:640px){#plb-vsl .vframe{border-radius:12px}}
 </style><div class="w wide">
   <span class="vk">Start here</span>
   <h2 class="vh">Watch this first: I took both of these photos.</h2>
   <div class="vframe" data-video-slot>
-    <img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v4-1920.webp" srcset="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v4-960.webp 960w, https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v4-1920.webp 1920w" sizes="(max-width:1100px) 100vw, 1040px" width="1920" height="1080" alt="A dull photo of a group of bighorn sheep marked with a red X, an arrow to a sharp, close portrait of one bighorn sheep marked with a check." loading="eager" decoding="async">
-    <span class="vplay" aria-hidden="true"><i class="gl"></i><svg viewBox="0 0 100 100"><path d="M22,12 L22,88 L88,50 Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/></svg></span>
+    <img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v5-1920.webp" srcset="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v5-960.webp 960w, https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/vsl-thumb-v5-1920.webp 1920w" sizes="(max-width:1100px) 100vw, 1040px" width="1920" height="1080" alt="A dull photo of a group of bighorn sheep marked with a red X, an arrow to a sharp, close portrait of one bighorn sheep marked with a check." loading="eager" decoding="async">
+    <i class="vplay" aria-hidden="true"></i>
   </div>
-  <p class="vsub">See how the 7 days work, and how you can take photos you're proud of too.</p>
-  <div class="vcta"><a class="btn cta " href="https://photoliftoff.com/checkout">Join the founders for $39<svg class="ar" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
 </div></section>
 
 
