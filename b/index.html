@@ -497,7 +497,7 @@ w.addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;if(!run)r
   function set(on){if(on===cur)return;cur=on;bar.classList.toggle('on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.querySelector('a').tabIndex=on?0:-1;}
   // Pages that mark sections with data-nostick (the offer, the closing photo) hide the bar only over those and the footer
   var zs=[].slice.call(root.querySelectorAll('[data-nostick]'));if(zs.length){var ft=root.querySelector('.foot');if(ft)zs.push(ft);}
-  function want(){var vh=innerHeight,near=vh+48;if(hero.getBoundingClientRect().bottom>0)return false;
+  function want(){var vh=innerHeight,near=vh+48,vs=document.getElementById('plb-vsl');if(hero.getBoundingClientRect().bottom>0&&!(vs&&vs.getBoundingClientRect().top<vh*.75))return false;
     if(zs.length){var y=vh-bar.offsetHeight-40;for(var j=0;j<zs.length;j++){var z=zs[j].getBoundingClientRect();if(z.top<vh+24&&z.bottom>y)return false;}return true;}
     for(var i=0;i<ts.length;i++){var r=ts[i].getBoundingClientRect();if(!r.height)continue;
       if(r.top<near&&r.bottom>vh-bar.offsetHeight-56)return false;
