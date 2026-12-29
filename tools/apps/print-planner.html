@@ -274,9 +274,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store=K.store("fm_");window.TIPS={};
 const CK='<svg viewBox="0 0 12 12"><path d="M2.5 6.3l2.3 2.3L9.5 3.8"/></svg>';
-const STEPS=["Plan","Shoot","Share","Pick","Finish","Print"];const prog=K.progress($("prog"),STEPS.length);
-let S=Object.assign({step:0,fav:null,who:"person",where:"out",light:"golden",gear:"camera",chk:{},shots:{},tleft:1200,tend:0,done:{}},store.get("s",{}));
-const save=()=>store.set("s",{step:S.step,fav:S.fav,who:S.who,where:S.where,light:S.light,gear:S.gear,chk:S.chk,shots:S.shots,tleft:S.tleft,tend:S.tend,done:S.done});
+const STEPS=["Plan","Shoot","Pick","Finish","Print"];const prog=K.progress($("prog"),STEPS.length);
+let S=Object.assign({step:0,who:"person",where:"out",light:"golden",gear:"camera",chk:{},shots:{},tleft:1200,tend:0,done:{}},store.get("s",{}));
+/* Dec 28: the Share step is gone; move progress saved with the old 6 steps */
+if(S.v!==2){const o=S.done||{},d={};[0,1,3,4,5].forEach((k,i)=>{if(o[k])d[i]=o[k]});S.done=d;if(S.step>2)S.step--;S.v=2}
+const save=()=>store.set("s",{v:2,step:S.step,who:S.who,where:S.where,light:S.light,gear:S.gear,chk:S.chk,shots:S.shots,tleft:S.tleft,tend:S.tend,done:S.done});
 
 /* ---------- plan data ---------- */
 const WHO={person:"A person",pet:"A pet",place:"A place",wild:"Something wild"};
@@ -313,11 +315,11 @@ function shots(){const w=S.who;const L={
 /* ---------- render ---------- */
 let pop=null;
 function steps(){prog.set(S.step,STEPS.map((_,i)=>S.done[i]?true:undefined))}
-const head=()=>`<div class="prow">${S.step?`<button type="button" class="back" id="bk"><svg viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>Back</button>`:""}<p class="part" style="margin:0 ${S.step?"0 0 auto":"auto 0 0"}">${S.step<3?"Part 1":"Part 2"} · ${STEPS[S.step]}</p></div>`;
+const head=()=>`<div class="prow">${S.step?`<button type="button" class="back" id="bk"><svg viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>Back</button>`:""}<p class="part" style="margin:0 ${S.step?"0 0 auto":"auto 0 0"}">${S.step<2?"Part 1":"Part 2"} · ${STEPS[S.step]}</p></div>`;
 function go(i){S.step=i;save();render();scrollTo(0,0)}
 function chips(key,obj){return `<div class="chips" data-key="${key}">${Object.entries(obj).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${S[key]===k}"${(key==="where"&&!okWhere(k))||(key==="light"&&!okLight(k))?" disabled":""}>${v}</button>`).join("")}</div>`}
 function next(label){return `<div class="act" style="margin-top:auto"><button type="button" class="btn pri" id="nx">${label}</button></div>`}
-function render(){$("main").classList.toggle("pf",[0,2].includes(S.step));steps();$("vis").innerHTML="";const P=$("panel");pop=null;stopTimer();K.hideTip();[V0,V1,V_share,V2,V3,V4][Math.min(S.step,5)](P);P.insertAdjacentHTML("afterbegin",head());fit()}
+function render(){$("main").classList.toggle("pf",S.step===0);steps();$("vis").innerHTML="";const P=$("panel");pop=null;stopTimer();K.hideTip();[V0,V1,V2,V3,V4][Math.min(S.step,4)](P);P.insertAdjacentHTML("afterbegin",head());fit()}
 
 /* 1 plan */
 function V0(P){const p=plan();
@@ -342,21 +344,7 @@ function V1(P){const p=plan();p.forEach(x=>TIPS["p_"+x.k]=[x.h,x.i]);const L=sho
  $("vis").innerHTML=`<div class="card" style="align-items:center;text-align:center"><div class="k">${n===8?"All 8 shots done":"Shot list timer"}</div><div class="timer" id="tm">${fmtT(S.tleft)}</div><div class="act" style="justify-content:center"><button type="button" class="btn pri" id="tgo">${S.tleft<1200&&S.tleft>0?"Resume":"Start 20 minutes"}</button><button type="button" class="btn" id="trs">Reset</button></div><p class="sub" style="max-width:36ch">It keeps counting with your phone locked. When time is up you're done, even if you missed a shot.</p></div>`;
  $("tgo").onclick=()=>{if(S.tend){S.tleft=left();S.tend=0}else S.tend=Date.now()+S.tleft*1000;save();runT()};
  $("trs").onclick=()=>{S.tend=0;S.tleft=1200;save();runT()};runT()}
-/* 3 share: favourite from today's shoot, posted to the community */
-let sPics=null;
-function V_share(P){if(!sPics)sPics=Object.keys(IMG).map((k,i)=>({src:IMG[k],sample:true}));const fav=S.fav!=null&&S.fav<sPics.length?S.fav:null;
- const p=plan(),cap=`Day 7 shoot: ${WHO[S.who].toLowerCase()}, ${LIGHT[S.light].toLowerCase()}.\nSettings: ${p[0].b}\nWhat I was going for: \nOne thing I'd change next time: `;
- P.innerHTML=`<h2>Share one from today</h2><p class="sub">Not the one you'll print. This one proves you went out and did it, timer and all.</p>
- <div class="scroll"><div class="act"><label class="btn file">Load today's photos<input type="file" id="sf" accept="image/*" multiple></label></div>
- <p class="q" style="margin-top:12px">${fav===null?"Tap your favourite photo.":"Your caption, ready to paste"}</p>
- ${fav===null?`<p class="sub">${sPics[0].sample?"Practising with sample photos. Load yours from today's shoot.":sPics.length+" photos from today"}</p>`:`<textarea id="capt" rows="5" aria-label="Caption">${esc(cap)}</textarea><div class="act" style="margin-top:8px"><button type="button" class="btn" id="cpy">Copy caption</button></div>
- <ul class="list" style="margin-top:10px"><li class="${S.chk.sh?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk.sh}" data-c="sh" aria-label="Posted it">${CK}</button><div><b>Posted it in the community</b><small>Fill in the two blanks first. Saying what you'd change is how the next one gets better.</small></div></li></ul>`}</div>
- ${next("Start part 2: frame it")}`;
- $("vis").innerHTML=`<div class="grid">${sPics.slice(0,12).map((x,i)=>`<button type="button" data-f="${i}" aria-pressed="${i===fav}" aria-label="Photo ${i+1}"><img src="${x.src}" alt="">${i===fav?`<span class="ck">${CK}</span>`:""}</button>`).join("")}</div>`;
- const c=$("cpy");if(c)c.onclick=()=>{const t=$("capt");t.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(()=>c.textContent="Copied",()=>{c.textContent=ok?"Copied":"Selected: copy it"});else c.textContent=ok?"Copied":"Selected: copy it"}}
-$("vis").addEventListener("click",e=>{const b=e.target.closest(".grid button[data-f]");if(!b||S.step!==2)return;S.fav=+b.dataset.f;save();render()});
-document.addEventListener("change",e=>{if(e.target.id!=="sf")return;const fs=[...e.target.files].slice(0,12);if(!fs.length)return;sPics=fs.map(f=>({src:URL.createObjectURL(f)}));S.fav=null;render()});
-/* 4 pick */
+/* 3 pick */
 let pics=[],champ=0,chal=1,picks=null,wins=[];
 function V2(P){if(!pics.length)pics=Object.keys(IMG).map((k,i)=>({src:IMG[k],w:6000,h:4000,name:"Sample "+(i+1),sample:true}));
  if(picks===null)resetPick();
@@ -369,14 +357,14 @@ function V2(P){if(!pics.length)pics=Object.keys(IMG).map((k,i)=>({src:IMG[k],w:6
  if(fin){$("vis").innerHTML=`<div class="vs" style="grid-template-columns:1fr"><button type="button" tabindex="-1"><img src="${pics[champ].src}" alt="Your winning photo"><span class="lbl">Your pick</span></button></div>`;return}
  $("vis").innerHTML=`<div class="vs"><button type="button" data-p="${champ}" aria-label="Pick left"><img src="${pics[champ].src}" alt=""><span class="lbl">${doneN?"Current pick":"This one"}</span></button><button type="button" data-p="${chal}" aria-label="Pick right"><img src="${pics[chal].src}" alt=""><span class="lbl">Or this one</span></button></div>`}
 function resetPick(){champ=0;chal=1;wins=[];picks=[]}
-$("vis").addEventListener("click",e=>{const b=e.target.closest(".vs button[data-p]");if(!b||S.step!==3)return;const p=+b.dataset.p;wins.push(p===champ?chal:champ);champ=p;chal++;picks.push(p);render()});
+$("vis").addEventListener("click",e=>{const b=e.target.closest(".vs button[data-p]");if(!b||S.step!==2)return;const p=+b.dataset.p;wins.push(p===champ?chal:champ);champ=p;chal++;picks.push(p);render()});
 document.addEventListener("change",e=>{if(e.target.id!=="pf")return;const fs=[...e.target.files].slice(0,60);if(!fs.length)return;
  Promise.all(fs.map(f=>new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>r({src:u,w:im.naturalWidth,h:im.naturalHeight,name:f.name});im.onerror=()=>r(null);im.src=u}))).then(a=>{a=a.filter(Boolean);if(a.length<1)return;if(a.length===1)a.push(a[0]);pics=a;resetPick();render()})});
 document.addEventListener("click",e=>{if(e.target.id==="rp"){resetPick();render()}});
 /* 4 finish: crop + print size */
 const SIZES=[[4,6],[5,7],[8,10],[8,12],[11,14],[12,18],[16,20],[16,24],[20,30],[24,36]];
 let size=store.get("size","8x10"),box=null,orient=null,crop=null;
-function V3(P){if(!pics.length){go(3);return}const pic=pics[champ];if(orient===null)orient=pic.w>=pic.h?"l":"p";
+function V3(P){if(!pics.length){go(2);return}const pic=pics[champ];if(orient===null)orient=pic.w>=pic.h?"l":"p";
  const [a,b]=size.split("x").map(Number),R=orient==="l"?b/a:a/b,ir=pic.w/pic.h;
  const cw=R>ir?pic.w:pic.h*R,ch=R>ir?pic.w/R:pic.h,lost=Math.round((1-cw*ch/(pic.w*pic.h))*100);
  const longIn=Math.max(a,b),shortIn=Math.min(a,b);
@@ -398,30 +386,30 @@ function V3(P){if(!pics.length){go(3);return}const pic=pics[champ];if(orient===n
  $("or").onclick=()=>{orient=orient==="l"?"p":"l";render()};
  window.__place=place}
 /* 5 print */
-const WEEKS=[["Week 1: Light","Shoot the same spot at golden hour, at noon and on a cloudy day. Compare."],["Week 2: Composition","One trick per day, 7 days. Post your favourite."],["Week 3: Lens and distance","Shoot one subject at your widest and longest. Move your feet for each."],["Week 4: Your subject","Repeat this mission with a new subject and beat this print."]];
-function V4(P){const pic=pics.length?pics[champ]:null;S.done[4]=S.done[4]||!!pic;
- P.innerHTML=`<h2>Print it, then share it</h2><p class="sub">The last step is the one people skip. Don't.</p>
- <div class="scroll"><ul class="list">${[["p1","Order the print",`${size.replace("x"," x ")} on matte or lustre paper. Matte hides glare on a wall.`],["p2","Hang it, then post a photo of it on your wall","That photo is your finish line for the course."],["p3","Bring it to the live session","We'll look at prints together and pick one thing to work on next."]].map(x=>`<li class="${S.chk[x[0]]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk[x[0]]}" data-c="${x[0]}" aria-label="${x[1]}">${CK}</button><div><b>${x[1]}</b><small>${x[2]}</small></div></li>`).join("")}</ul>
+const WEEKS=[["Week 1: Light","Shoot the same spot at golden hour, at noon and on a cloudy day. Compare."],["Week 2: Composition","One trick per day, 7 days. Keep your favourite."],["Week 3: Lens and distance","Shoot one subject at your widest and longest. Move your feet for each."],["Week 4: Your subject","Repeat this mission with a new subject and beat this print."]];
+function V4(P){const pic=pics.length?pics[champ]:null;S.done[3]=S.done[3]||!!pic;
+ P.innerHTML=`<h2>Print it and hang it</h2><p class="sub">The last step is the one people skip. Don't.</p>
+ <div class="scroll"><ul class="list">${[["p1","Order the print",`${size.replace("x"," x ")} on matte or lustre paper. Matte hides glare on a wall.`],["p2","Hang it where you'll see it","That print is your finish line for the course."]].map(x=>`<li class="${S.chk[x[0]]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk[x[0]]}" data-c="${x[0]}" aria-label="${x[1]}">${CK}</button><div><b>${x[1]}</b><small>${x[2]}</small></div></li>`).join("")}</ul>
  <p class="q" style="margin-top:12px">Your next 4 weeks</p><ul class="list">${WEEKS.map((w,i)=>`<li class="${S.chk["w"+i]?"done":""}"><button type="button" class="cb" role="checkbox" aria-checked="${!!S.chk["w"+i]}" data-c="w${i}" aria-label="${w[0]}">${CK}</button><div><b>${w[0]}</b><small>${w[1]}</small></div></li>`).join("")}</ul></div>`;
  let cr=null;if(pic){if(orient===null)orient=pic.w>=pic.h?"l":"p";const [a,b]=size.split("x").map(Number),R=orient==="l"?b/a:a/b,ir=pic.w/pic.h,cw=R>ir?pic.w:pic.h*R,ch=R>ir?pic.w/R:pic.h;
   cr=crop&&crop.k===size+orient+champ?crop:{fw:cw/pic.w,fh:ch/pic.h,fx:(1-cw/pic.w)/2,fy:(1-ch/pic.h)/2};cr.R=cw/ch}
  $("vis").innerHTML=pic?`<div class="card" style="align-items:center;background:#ecebe7"><div id="pf" style="background:#fff;padding:clamp(14px,3vw,30px);box-shadow:0 20px 40px -18px rgba(0,0,0,.45)"><div id="pc" style="position:relative;overflow:hidden;aspect-ratio:${cr.R}"><img src="${pic.src}" alt="Your photo, cropped and framed" style="position:absolute;display:block;max-width:none;width:${100/cr.fw}%;height:${100/cr.fh}%;left:${-cr.fx/cr.fw*100}%;top:${-cr.fy/cr.fh*100}%"></div></div><div class="sub">Your photo, cropped to ${size.replace("x"," x ")}, on your wall.</div></div>`:`<div class="card"><p class="t">Pick a photo first.</p><div class="act"><button type="button" class="btn pri">Go to Pick</button></div></div>`;
  if(pic){const fitP=()=>{const v=$("vis").getBoundingClientRect(),pc=$("pc");if(!pc)return;const w=Math.min(v.width*.62,v.height*.62*cr.R);pc.style.width=w+"px"};fitP();window.__place=fitP}
- const g=$("vis").querySelector(".btn");if(g&&!pic)g.onclick=()=>go(3)}
+ const g=$("vis").querySelector(".btn");if(g&&!pic)g.onclick=()=>go(2)}
 
 /* shared handlers */
 $("panel").addEventListener("click",e=>{
  const c=e.target.closest(".chips[data-key] button");if(c){S[c.parentNode.dataset.key]=c.dataset.v;save();render();return}
  const cb=e.target.closest(".cb");if(cb){if(cb.dataset.i!==undefined){const k=S.who+cb.dataset.i;S.shots[k]=!S.shots[k]}else{S.chk[cb.dataset.c]=!S.chk[cb.dataset.c]}save();const sc=$("panel").querySelector(".scroll"),top=sc?sc.scrollTop:0;const keep=S.step===1?S.tleft:0;const run=!!tick;
   if(S.step===1){/* update in place, keep timer running */const li=cb.closest("li"),on=cb.getAttribute("aria-checked")!=="true";cb.setAttribute("aria-checked",on);if(on)K.buzz();li.classList.toggle("done",on);const n=shots().filter((_,i)=>S.shots[S.who+i]).length;$("panel").querySelector(".bar i").style.width=n/8*100+"%";$("panel").querySelector(".bar+.sub").textContent=`${n} of 8 done. Tap each one when you have it.`;if(n===8&&on)K.mark($("vis"),true);return}
-  render();const s2=$("panel").querySelector(".scroll");if(s2)s2.scrollTop=top;if(S.step===5&&["p1","p2","p3"].every(k=>S.chk[k])&&S.chk[cb.dataset.c])finishAll();return}
+  render();const s2=$("panel").querySelector(".scroll");if(s2)s2.scrollTop=top;if(S.step===4&&["p1","p2"].every(k=>S.chk[k])&&S.chk[cb.dataset.c])finishAll();return}
  if(e.target.closest("#bk")){go(Math.max(0,S.step-1));return}
- if(e.target.id==="nx"){S.done[S.step]=true;go(Math.min(S.step+1,5))}});
-function finishAll(){S.done[5]=true;save();steps();K.done({title:"You made a print",line:"Plan, shoot, pick, finish, print. Run the loop again every month.",stats:[["Shots on the list",shots().filter((_,i)=>S.shots[S.who+i]).length+"/8"],["Print size",size.replace("x"," x ")]],againText:"Start a new one",again:()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;S.tend=0;save();render()}})}
+ if(e.target.id==="nx"){S.done[S.step]=true;go(Math.min(S.step+1,4))}});
+function finishAll(){S.done[4]=true;save();steps();K.done({title:"You made a print",line:"Plan, shoot, pick, finish, print. Run the loop again every month.",stats:[["Shots on the list",shots().filter((_,i)=>S.shots[S.who+i]).length+"/8"],["Print size",size.replace("x"," x ")]],againText:"Start a new one",again:()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;S.tend=0;save();render()}})}
 
 /* panel matches the photo's height on wide screens */
 const mq=matchMedia("(max-width:860px)");
-function fit(){$("panel").style.height=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=4)window.__place()}
+function fit(){$("panel").style.height=mq.matches?"":$("vis").offsetHeight+"px";if(window.__place&&S.step>=3)window.__place()}
 const ro=new ResizeObserver(fit);ro.observe($("vis"));mq.addEventListener("change",fit);
 render();
 K.onRestart(()=>{S.step=0;S.shots={};S.chk={};S.done={};S.tleft=1200;S.tend=0;save();render()});
