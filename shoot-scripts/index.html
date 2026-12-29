@@ -1,23 +1,44 @@
-<!DOCTYPE html><html lang="en-CA"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shoot scripts</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<!DOCTYPE html><html lang="en-CA"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shoot scripts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
-:root{color-scheme:light}
-.pld{--ink:#1d1d1f;--soft:#5f5f65;--line:#d9d9de;--tile:#f5f5f7;background:#fff;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;padding:40px clamp(16px,4vw,48px) 80px;overflow-x:clip}
-.pld *{box-sizing:border-box}.pld .w{max-width:760px;margin:0 auto}
-.pld h1{font-size:clamp(30px,5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
-.pld h2{font-size:26px;line-height:1.2;margin:48px 0 12px;padding-top:24px;border-top:1px solid var(--line)}
-.pld h3{font-size:20px;margin:34px 0 8px}.pld h4{font-size:17px;margin:24px 0 6px}.pld p,.pld li{margin:0 0 12px}
-.pld .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:56px 0 0}
-.pld .tag+h2{margin-top:6px}
-.pld blockquote{margin:0 0 16px;padding:14px 18px;background:var(--tile);border-radius:14px}.pld blockquote p:last-child{margin:0}
-.pld em{color:var(--soft)}.pld a{color:var(--ink);text-underline-offset:3px}
-.pld .tbl{overflow-x:auto;margin:0 0 16px}.pld table{border-collapse:collapse;width:100%;font-size:15px}
-.pld th,.pld td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}.pld th{font-weight:600}
-.pld hr{border:0;border-top:1px solid var(--line);margin:32px 0}
-.pld .lead{color:var(--soft);margin-bottom:8px}
-.pld nav.toc{background:var(--tile);border-radius:14px;padding:14px 18px;margin:20px 0 0;font-size:15px}.pld nav.toc a{margin-right:14px;white-space:nowrap}
-</style></head><body><div class="pld"><div class="w"><h1>Ad and VSL scripts, Dec 27 shoot</h1>
+.c-section:has(#pss),.c-row:has(#pss),.c-column:has(#pss){padding:0!important;margin:0!important}
+.c-section:has(#pss)>.inner,.c-row:has(#pss)>.inner,.c-column:has(#pss)>.inner{max-width:none!important;width:100%!important;padding:0!important}
+#pss{--ink:#1d1d1f;--dim:#5f5f66;--line:#e3e3e6;--sel:#f0f0f2;--tile:#f5f5f7;background:#fff;color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;color-scheme:light}
+#pss *{box-sizing:border-box;min-width:0}
+#pss header{background:#1d1d1f;color:#fff;padding:18px 24px}
+#pss header h1{font-size:28px;line-height:1.1;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}#pss header p{margin:0;font-size:15px;color:#c7c7cc;max-width:70ch}
+#pss .m{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:start}
+#pss nav{border-right:1px solid var(--line);height:100vh;overflow-y:auto;position:sticky;top:0}
+#pss nav h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0;padding:18px 20px 6px}
+#pss nav a{display:block;padding:10px 20px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+#pss nav a:hover,#pss nav a[aria-current]{background:var(--sel)}#pss nav a[aria-current]{box-shadow:inset 3px 0 0 var(--ink)}
+#pss nav b{display:block;font-weight:600;font-size:16px;line-height:1.35}#pss nav span{display:block;font-size:14px;color:var(--dim);line-height:1.35}
+#pss .pick{display:none}
+#pss article{padding:28px clamp(16px,4vw,56px) 80px;max-width:820px}
+#pss .grp{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+#pss article h1{font-size:clamp(26px,4vw,36px);line-height:1.15;letter-spacing:-.02em;margin:0 0 18px}
+#pss article h2,#pss article h3{font-size:20px;line-height:1.3;margin:30px 0 8px}#pss article h4{font-size:17px;margin:22px 0 6px}
+#pss article h3.sec{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:36px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+#pss article p,#pss article li{margin:0 0 12px}
+#pss .meta{font-size:15px;color:var(--dim)}#pss .cue{font-size:14px;color:#8a8a92;font-weight:500}
+#pss blockquote{margin:0 0 16px;padding:14px 18px;background:var(--tile);border-radius:14px}#pss blockquote p:last-child{margin:0}
+#pss em{color:var(--dim)}#pss a{color:var(--ink);text-underline-offset:3px}
+#pss .tbl{overflow-x:auto;margin:0 0 16px}#pss table{border-collapse:collapse;width:100%;font-size:15px}
+#pss th,#pss td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}#pss th{font-weight:600}
+#pss hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+#pss .pn{display:flex;justify-content:space-between;gap:10px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+#pss .pn a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600;font-size:15px}
+#pss [hidden]{display:none!important}
+@media(max-width:760px){#pss .m{display:block}#pss nav{display:none}
+#pss .pick{display:block;position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);padding:10px 16px}
+#pss .pick select{width:100%;font:600 16px Inter,system-ui,sans-serif;color:var(--ink);min-height:44px;padding:0 12px;border:1px solid #c7c7cc;border-radius:10px;background:#fff}
+#pss article{padding:20px 16px 64px}}
+</style></head><body>
+<div id="pss"><header><h1>Shoot scripts</h1><p>Pick a script on the left to read it. On a phone, use the menu at the top. Each script has its own link you can share.</p></header>
+<div class="pick"><label for="pss-sel" style="position:absolute;left:-9999px">Script</label><select id="pss-sel"><optgroup label="Start here"><option value="about">About these scripts</option><option value="order">Shooting order</option></optgroup><optgroup label="VSL"><option value="vsl-a">VSL version A</option><option value="vsl-b">VSL version B</option></optgroup><optgroup label="Ads"><option value="ad-4">Ad 4</option><option value="ad-5">Ad 5</option><option value="ad-6">Ad 6</option><option value="ad-7">Ad 7</option><option value="ad-8">Ad 8</option></optgroup><optgroup label="Social"><option value="mug">Organic mug video</option></optgroup><optgroup label="Extras"><option value="endings">Endings</option><option value="pickups">Pickups for the Dec 13 ads</option><option value="before">Before anything runs</option></optgroup></select></div>
+<div class="m"><nav aria-label="Scripts"><h2>Start here</h2><a href="#about" data-id="about"><b>About these scripts</b><span>Ad and VSL scripts, Dec 27 shoot</span></a><a href="#order" data-id="order"><b>Shooting order</b><span>What to film first</span></a><h2>VSL</h2><a href="#vsl-a" data-id="vsl-a"><b>VSL version A</b><span>The original</span></a><a href="#vsl-b" data-id="vsl-b"><b>VSL version B</b><span>The shorter one</span></a><h2>Ads</h2><a href="#ad-4" data-id="ad-4"><b>Ad 4</b><span>Closet camera</span></a><a href="#ad-5" data-id="ad-5"><b>Ad 5</b><span>Seven days</span></a><a href="#ad-6" data-id="ad-6"><b>Ad 6</b><span>Retirement</span></a><a href="#ad-7" data-id="ad-7"><b>Ad 7</b><span>The mug</span></a><a href="#ad-8" data-id="ad-8"><b>Ad 8</b><span>The catch</span></a><h2>Social</h2><a href="#mug" data-id="mug"><b>Organic mug video</b><span>No offer, no course</span></a><h2>Extras</h2><a href="#endings" data-id="endings"><b>Endings</b><span>Said after each ad</span></a><a href="#pickups" data-id="pickups"><b>Pickups for the Dec 13 ads</b><span>Replacement lines</span></a><a href="#before" data-id="before"><b>Before anything runs</b><span>Checks before ads go live</span></a></nav><article tabindex="-1"><section id="s-about" data-id="about" hidden><p class="grp">Start here</p><h1>About these scripts</h1>
 <p>Everything here is word for word and ready to film: one VSL, five new ads, one organic mug video, and a few replacement lines for the three ads already cut from Dec 13. Brandon is the only person on camera.</p>
-<h2>Shooting order</h2>
+</section><section id="s-order" data-id="order" hidden><p class="grp">Start here</p><h1>Shooting order</h1>
 <p>Outdoor shots come first, because Edmonton only has daylight from about 8:50 am to 4:20 pm right now. If you run out of day, drop from the bottom.</p>
 <div class="tbl"><table>
 <thead>
@@ -94,49 +115,54 @@
 <li>Lines in <em>[italics]</em> are actions. Don’t say them.</li>
 <li>Frame vertical for ads, with your face in the upper middle and clear space at the bottom for captions. Film the VSL wide.</li>
 </ul>
-<h2>VSL</h2>
-<p><strong>Don’t film this version.</strong> A new VSL script is being finished, and it replaces everything in this section.</p>
-<p>This goes at the top of the sales page. For a 90-second cut, use takes 1, 3, 5, the first two sentences of 9, then 10 and 11.</p>
-<h3>1. Promise</h3>
-<p><em>[Lower the camera from your eye and look at the lens.]</em></p>
-<p>Take photos you’d frame, in 7 days. Even if your camera has never left Auto. That’s what I built this course to do, and in about three minutes I’ll show you how it works.</p>
-<h3>2. The problem</h3>
-<p>You know the feeling. You see something amazing, you take the photo, and it doesn’t come close. The sky’s white. It’s a little blurry. It just looks flat. That’s frustrating. And it’s easier to fix than you think.</p>
-<h3>3. Your story</h3>
-<p><em>[Edit: the sunrise reflection photo lands on “favourite photos”.]</em></p>
-<p>I’m Brandon, and I’ve taken a lot of those photos. The first time I tried wildlife, every animal came out as a tiny dot. And the first time I hiked to this spot, I got there around noon. Grey rock, white sky, nothing worth keeping.</p>
-<p>So I went back. Same rocks. Same water. And I came home with one of my favourite photos. I changed one thing, and it had nothing to do with my camera. You’ll learn it on Day 3.</p>
-<h3>4. “The eye”</h3>
-<p><em>[Edit: your photos under the credits line.]</em></p>
-<p>People say great photographers have “the eye,” like you’re born with it. I wasn’t. The eye is a handful of tricks, done so often they become habit. I learned them the slow way, mostly by getting them wrong first.</p>
-<p>My work has since been shared or featured by Canadian Geographic, Parks Canada, Travel Alberta, and Tourism Jasper. And I still have a day job. I’m not special. I practised the right few things, and you can too.</p>
-<h3>5. FRAME IT</h3>
-<p><em>[Edit: one letter on screen per line.]</em></p>
-<p>So I boiled photography down to the seven things that make the biggest difference, and I put them in order. I call it FRAME IT.</p>
-<p>Fix your settings. Razor-sharp focus. Adapt to the light. Make the frame. Explore perspective. Improve it in the edit. Tie it all together.</p>
-<p>One letter a day, for seven days. And it works on whatever you love shooting. Kids, dogs, city lights, mountains. Same rules.</p>
-<h3>6. Why free videos haven’t worked</h3>
-<p>Now, you could try to piece this together from free videos. Maybe you already have. Free videos have two problems: no order and no practice. You watch one, it makes sense, and next weekend you’re back on Auto.</p>
-<p>Here, you watch one lesson, you warm up on an interactive trainer, and then you go shoot an assignment. That’s where this sticks.</p>
-<h3>7. What you get</h3>
-<p><em>[Edit: show the real tools and field card.]</em></p>
-<p>You also get two live sessions with me. Bring your photos and your questions. Both are recorded, so if you can’t make it, you can watch later.</p>
-<p>You get a founders community to share your assignments and get feedback. A field card with what to set for seven everyday shots. My one-click editing presets. And Behind the Shot, where I break down eight of my own photos, including what went wrong first.</p>
-<p>You don’t need a new camera. Use the one you have. A phone with a Pro or manual mode works too.</p>
-<h3>8. Who it’s not for</h3>
-<p>One honest thing. If you only want to watch, save your money. This works when you go out and shoot. If you’ll do that, I’d love to have you.</p>
-<h3>9. Price</h3>
-<p>It’s thirty-nine dollars US for the first 100 founders, until January 7. Then it’s ninety-seven.</p>
-<p>Why so low? You’d be in the very first group. I don’t have course reviews yet, and I won’t fake them. You get the lowest price, and I get to see what you shoot and make the course better.</p>
-<h3>10. Guarantee</h3>
-<p>Go through all seven days. If it’s not for you, email me within seven days after the last lesson, and you get a full refund. No reason needed.</p>
-<h3>11. Close</h3>
-<p>We start together on Saturday, January 9. Tap the button under this video and save your spot. I can’t wait to see what you shoot.</p>
-<h3>Two safety takes</h3>
-<p>These replace takes 9 and 11 after January 7, so the VSL doesn’t need a reshoot.</p>
-<p><strong>Price, no dates:</strong> The price is right below this video. It’s one payment, no subscription.</p>
-<p><strong>Close, no dates:</strong> Tap the button under this video and save your spot. I can’t wait to see what you shoot.</p>
-<h2>Ad 4: Closet camera</h2>
+</section><section id="s-vsl-a" data-id="vsl-a" hidden><p class="grp">VSL</p><h1>VSL version A</h1><p class="meta">About 1104 words, roughly 7 minutes at a normal pace. Photo cues are in small grey.</p><p><span class="cue">[Bad sheep]</span> This photo is garbage. <span class="cue">[Good sheep]</span> This one, I'd frame.</p>
+<p><span class="cue">[Bad rock]</span> This photo's shit <span class="cue">(bleep; film a clean take too)</span>. <span class="cue">[Good rock]</span> This one's great.</p>
+<p><span class="cue">[Bad Tonquin]</span> This one's also terrible. <span class="cue">[Good Tonquin]</span> And this one's nice.</p>
+<p>Same idiot holding the camera. The difference is a few simple techniques that took me years to learn. I'm going to teach them to you in seven days.</p>
+<p>You know the feeling. You see something incredible, you take the photo, you look at the back of your camera, and it's flat. It looks nothing like what you saw. And you end up saying, "The picture doesn't do it justice."</p>
+<p>You shouldn't have to say that. A good photo should just get a "wow."</p>
+<p>I said it for years. I watched thousands of hours of videos and took tens of thousands of photos, and I kept asking, "Why don't mine look like the pros'?"</p>
+<p>I'm Brandon. Since then I've shot weddings, cars, portraits, and wildlife, and my work's been shared by Canadian Geographic, Parks Canada, Travel Alberta, and Tourism Jasper.</p>
+<p>I took everything I've learned and condensed it into seven simple lessons. It's a framework I developed myself, and it's the shortcut I wish I'd had. I call it the Frame It framework.</p>
+<p><span class="cue">[Letters appear]</span> Fix your settings. Razor-sharp focus. Adapt to the light. Make the frame. Explore perspective. Improve it in the edit. Tie it all together.</p>
+<p>Now picture yourself a week from today. You walk up to a scene, and you're not guessing anymore. You see where the light's coming from. You know where to stand and what to try first. The settings aren't a mystery. You take a few shots, and you know you've got it.</p>
+<p>Then you go home, and you know how to edit it. A few minutes later, it looks the way it felt to be there.</p>
+<p>You share it, and people stop and ask, "Wait, you took that?" You print it, you frame it, and you put it on your wall. And your photos start to look like the ones you've always wanted to take.</p>
+<h3 class="sec">Part 2</h3>
+<p>So why does the Frame It framework work? Because the order matters. Great light won't save a blurry photo, so we fix your settings and your focus first. Then we get into light, framing, and perspective, which is where your photos start to stand out. Then you edit, and on day seven you put it all together. Every day you learn one skill, practise it on screen, then go shoot it.</p>
+<p>You've probably heard someone say a great photographer "has the eye." You might have even said it yourself. As if they were born seeing things the rest of us don't. So when our photos don't turn out, we figure we just weren't born with it.</p>
+<p><span class="cue">[Tonquin pair]</span> I believed that too. But I took both of these. Same eyes. The only thing that changed is I knew what to look for. "The eye" is really just a few simple things to check before you take the photo. Once you start checking them, people will say you have the eye too.</p>
+<p><span class="cue">[Moraine pair]</span> You might think you need a $10,000 camera. I took this one with a $3,000 camera. I took this one with a $600 camera. The cheaper one won. Use what you have.</p>
+<p>You might be thinking, "Why would I pay for this when I can learn it for free?" Fair question. There's a ton of great free content out there. I know, because I watched thousands of hours of it.</p>
+<p>But here's how it usually goes. One person tells you to always do this. The next person tells you to never do it. And they can both be right, depending on what you're shooting. But nobody tells you that part. A hundred videos later, you know a bunch of random tips, and your photos look the same.</p>
+<p>And think about how free videos make money. They need you to keep watching. So you get half the answer, and the rest is in the next video. Then there's a sponsor, and a link to a lens you probably don't need. A lot of those creators are really good. But their job is to keep you watching, and that's different from getting you better, fast.</p>
+<p>I was stuck in that for years. I kept watching, and I felt like I was learning, but I wasn't going out and using any of it. So none of it stuck.</p>
+<p>So I cut all of that out. No fluff, no hoops, and nothing held back for the next video. Just the essentials, as clearly as I can teach them. You get one teacher and one framework, and each lesson builds on the last. You learn one skill, you practise it, and that same day you go try it with a quick photo challenge. That's how it sticks. And if you get stuck, you can email me. A free video can't look at your photo and tell you what went wrong.</p>
+<p>So yes, you can learn this for free. It took me years. I want to get you there a lot faster.</p>
+<p>You might think this takes a ton of time. It's less than an hour a day, and part of that is out taking photos. If you miss a day, pick it up tomorrow.</p>
+<p>And maybe you're thinking, "What if I pay for this and it doesn't work for me?" Maybe you've bought a course before and never got anything out of it. Or you're worried you'll get in and already know half of it.</p>
+<p>I don't want your money if this doesn't help you. So go through the seven days. If it wasn't worth it, email me within a week of the last lesson, and I'll give you all your money back. No reason needed.</p>
+<p>So here's what you get. All seven Frame It video lessons. The interactive trainers, so you can practise each skill on screen before you go shoot. A photo challenge for every day. My settings card and my editing presets. And if you're one of the first 100 founders, I'll personally review one of your photos and tell you what's working and what I'd change. You also get every future update to the course too. As founders tell me what's helping and what isn't, I'll keep improving the lessons and building new tools, and you'll get those at no extra cost. You have access for at least a year, so you can come back and redo any lesson whenever you want.</p>
+<p>It's $39 US for the first 100 founders, until January 7. After that, it's $97. We start January 9. Tap the button, and let's go take some photos you'd frame.</p></section><section id="s-vsl-b" data-id="vsl-b" hidden><p class="grp">VSL</p><h1>VSL version B</h1><p class="meta">About 657 words, roughly 4 minutes at a normal pace. Photo cues are in small grey.</p><p><span class="cue">[Bad sheep]</span> This photo is garbage. <span class="cue">[Good sheep]</span> This one, I'd frame.</p>
+<p><span class="cue">[Bad rock]</span> This photo's shit. <span class="cue">[Good rock]</span> This one's great.</p>
+<p><span class="cue">[Bad Tonquin]</span> This one's also terrible. <span class="cue">[Good Tonquin]</span> And this one's nice.</p>
+<p>Same idiot holding the camera. The difference is a few simple techniques that took me years to learn. I'm going to teach them to you in seven days.</p>
+<p>You know the feeling. You see something incredible, you take the photo, and it looks nothing like what you saw. So you end up saying, "The picture doesn't do it justice." You shouldn't have to say that. A good photo should just get a "wow."</p>
+<p>I'm Brandon. I've shot weddings, cars, portraits, and wildlife, and my work's been shared by Canadian Geographic, Parks Canada, Travel Alberta, and Tourism Jasper. But I took tens of thousands of photos wondering why mine didn't look like the pros'.</p>
+<p>Let me show you one thing right now. <span class="cue">[Bad rock]</span> Look at the edges of this photo. There are branches poking in everywhere, and the rock is tiny. <span class="cue">[Good rock]</span> So I moved until the branches were gone and the rock filled the frame. That's it. Next time you take a photo, check your edges first. You'll see a difference today.</p>
+<p>That's one small piece of the Frame It framework. I built it by taking everything I've learned and condensing it into seven simple lessons.</p>
+<p><span class="cue">[Letters appear, each over a photo]</span> Fix your settings, so they're not a mystery. Razor-sharp focus, so you stop losing shots to blur. Adapt to the light. Make the frame. Explore perspective, so you know where to stand. Improve it in the edit. Then tie it all together.</p>
+<p>Now picture yourself a week from today. You walk up to a scene, and you're not guessing. You know where to stand and what to try first. You go home, you edit it in a few minutes, and it looks the way it felt to be there. You share it, and someone says, "Wait, you took that?"</p>
+<p>If you're already in, tap the button. If you're not sure yet, let me guess why.</p>
+<p>Maybe you think you don't have "the eye," like great photographers are born seeing things the rest of us don't. I believed that too. But "the eye" is really just a few simple things to check before you take the photo. You already learned one.</p>
+<p>Maybe you think you need a better camera. <span class="cue">[Bad Moraine]</span> This one's from my $3,000 camera. <span class="cue">[Good Moraine]</span> This one's from my $600 camera. Use what you have.</p>
+<p>Maybe you're thinking, "I can learn this for free." You can. There's a ton of great free content out there. But one person says always do this, the next says never do it, and nobody tells you when each one's right. And free videos need you to keep watching, so the rest of the answer is always in the next one.</p>
+<p>Here, nothing's held back. You learn one skill, you practise it on screen, and that same day you go try it with a quick photo challenge. That's how it sticks. It's less than an hour a day, and if you miss a day, you pick it up tomorrow.</p>
+<p>And if it doesn't work for you? Go through the seven days. If it wasn't worth it, email me within a week of the last lesson, and I'll give you all your money back. No reason needed.</p>
+<p>So here's the deal. You get all seven lessons, the interactive trainers, and a photo challenge for every day. And if you're one of the first 100 founders, I'll personally review one of your photos and tell you what's working and what I'd change.</p>
+<p>It's $39 US for founders, until January 7. Then it's $97. Why so low? Because this is brand new, and I want 100 people to go through it, tell me what helped, and help me make it better.</p>
+<p>We start January 9.</p>
+<p><span class="cue">[Bad sheep]</span> You can keep taking this one. <span class="cue">[Good sheep]</span> Or you can learn to take this one. Tap the button, and let's go take some photos you'd frame.</p></section><section id="s-ad-4" data-id="ad-4" hidden><p class="grp">Ads</p><h1>Ad 4: Closet camera</h1>
 <p>For people who own a camera and gave up on it.</p>
 <p><em>[Open the closet and pull out the camera bag as you say the hook. Take the camera out while you talk, and finish by walking out the door with it.]</em></p>
 <ul>
@@ -150,7 +176,7 @@
 <p>Photo Liftoff is seven lessons, one a day. On Day 1 we get you off Auto. After each lesson you go shoot an assignment. If you get stuck, you can email me and ask.</p>
 <p>You already own the camera. Let’s go use it.</p>
 <p><em>[Ending 1]</em></p>
-<h2>Ad 5: Seven days</h2>
+</section><section id="s-ad-5" data-id="ad-5" hidden><p class="grp">Ads</p><h1>Ad 5: Seven days</h1>
 <p>For people who want to know exactly what they’re buying.</p>
 <p><em>[A new spot, angle or action for each day. Quick cuts carry this one. Day 3: walk around something and watch the light change. Day 5: step in close, then step back. Day 7: hold up a real print.]</em></p>
 <ul>
@@ -168,7 +194,7 @@
 <p>That spells FRAME IT. One lesson a day, then you go shoot the assignment.</p>
 <p>I’m Brandon. My work has been shared or featured by Canadian Geographic, Parks Canada, Travel Alberta, and Tourism Jasper. If you get stuck, you can email me and ask.</p>
 <p><em>[Ending 1]</em></p>
-<h2>Ad 6: Retirement</h2>
+</section><section id="s-ad-6" data-id="ad-6" hidden><p class="grp">Ads</p><h1>Ad 6: Retirement</h1>
 <p>For new retirees. Slow down a little on this one.</p>
 <p><em>[Stand beside a framed print. For Hook B, put the camera on a shelf as you say it, then pick it back up.]</em></p>
 <ul>
@@ -182,7 +208,7 @@
 <p>Photo Liftoff is seven lessons, one a day. After each one, you go shoot. The assignments work in a park, in your backyard, or in your living room. If you miss a day, you can catch up.</p>
 <p>And you can ask me questions. If you get stuck, send me an email.</p>
 <p><em>[Ending 1]</em></p>
-<h2>Ad 7: The mug</h2>
+</section><section id="s-ad-7" data-id="ad-7" hidden><p class="grp">Ads</p><h1>Ad 7: The mug</h1>
 <p>Teaches the same tip as the sales page, so the click feels familiar.</p>
 <p><em>[Do every step on camera. Take both photos for real and keep the files, because the before and after is the whole ad.]</em></p>
 <ul>
@@ -199,7 +225,7 @@
 <p>That’s how I teach. I’m Brandon, and my work has been shared or featured by Canadian Geographic, Parks Canada, Travel Alberta, and Tourism Jasper. My course is called Photo Liftoff. It’s seven days, with one lesson a day and an assignment you go and shoot.</p>
 <p>If you can do it with a mug, wait until you try it on something you love.</p>
 <p><em>[Ending 1]</em></p>
-<h2>Ad 8: The catch</h2>
+</section><section id="s-ad-8" data-id="ad-8" hidden><p class="grp">Ads</p><h1>Ad 8: The catch</h1>
 <p>For people who saw another ad and didn’t buy. It replaces the Dec 13 script that was built on your partner’s story.</p>
 <p><em>[Walk and shoot. Stop and look straight at the lens for “I won’t fake them.”]</em></p>
 <ul>
@@ -213,7 +239,7 @@
 <p>And if you do all seven days and it’s not for you, email me within seven days after the last lesson. You get a full refund. No reason needed.</p>
 <p>So the catch is, you have to go out and shoot.</p>
 <p><em>[Ending 1]</em></p>
-<h2>Organic mug video</h2>
+</section><section id="s-mug" data-id="mug" hidden><p class="grp">Social</p><h1>Organic mug video</h1>
 <p>A post for socials, with no offer and no mention of a course. It’s hands and mug only, so it fits either the Remeika Photography or the Photo Liftoff account.</p>
 <p><em>[Film vertical. Take the two photos for real, with the same camera, mug and table. Get a close shot of your hands for each step, then record the voice on its own.]</em></p>
 <div class="tbl"><table>
@@ -256,7 +282,7 @@
 </table></div>
 <p><strong>Spare opening line:</strong> This is a photo of a mug. So is this.</p>
 <p><strong>Caption:</strong> Zoom in, get level, lowest f-number, clean background.</p>
-<h2>Endings</h2>
+</section><section id="s-endings" data-id="endings" hidden><p class="grp">Extras</p><h1>Endings</h1>
 <p>The ad bodies have no dates in them, so only the ending changes as the launch moves along. Say Ending 1 after every ad. Film the other three once.</p>
 <div class="tbl"><table>
 <thead>
@@ -289,7 +315,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2>Pickups for the Dec 13 ads</h2>
+</section><section id="s-pickups" data-id="pickups" hidden><p class="grp">Extras</p><h1>Pickups for the Dec 13 ads</h1>
 <p>These are clean replacements for lines from the Dec 13 script that are now out of date. Film all six, and your editor can drop them in where an old line shows up.</p>
 <div class="tbl"><table>
 <thead>
@@ -332,7 +358,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2>Before anything runs</h2>
+</section><section id="s-before" data-id="before" hidden><p class="grp">Extras</p><h1>Before anything runs</h1>
 <p>None of this blocks filming.</p>
 <p><strong>Currency:</strong> prices are in US dollars. Put “$39 USD” on screen whenever a price is spoken, including Ad 8’s Hook A, which leaves out “US” to keep it short.</p>
 <ul>
@@ -342,4 +368,17 @@
 <li><strong>Ad 6:</strong> Meta doesn’t allow ads that point at a viewer’s age. Keep the wording on retirement as a hobby, and don’t add lines like “Are you over 60?” (<a href="https://transparency.meta.com/policies/ad-standards/objectionable-content/privacy-violations-personal-attributes/">Meta’s policy</a>).</li>
 <li><strong>Ad 8:</strong> it sells the founders price, so it stops when that ends on January 7 or at 100 founders.</li>
 <li><strong>VSL take 7:</strong> the field card, presets, community and Behind the Shot all have to exist by the time buyers are promised them.</li>
-</ul></div></div><script>(function(){if(!document.querySelector('meta[name=robots]')){var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);}})();</script></body></html>
+</ul></section><div class="pn"><a id="pss-prev" href="#">&larr; Previous</a><a id="pss-next" href="#">Next &rarr;</a></div></article></div></div>
+<script>(function(){if(!document.querySelector('meta[name=robots]')){var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);}})();</script>
+<script>(function(){var r=document.getElementById('pss');if(!r)return;var ids=["about", "order", "vsl-a", "vsl-b", "ad-4", "ad-5", "ad-6", "ad-7", "ad-8", "mug", "endings", "pickups", "before"],names={"about": "About these scripts", "order": "Shooting order", "vsl-a": "VSL version A", "vsl-b": "VSL version B", "ad-4": "Ad 4", "ad-5": "Ad 5", "ad-6": "Ad 6", "ad-7": "Ad 7", "ad-8": "Ad 8", "mug": "Organic mug video", "endings": "Endings", "pickups": "Pickups for the Dec 13 ads", "before": "Before anything runs"};
+var sel=document.getElementById('pss-sel'),pv=document.getElementById('pss-prev'),nx=document.getElementById('pss-next'),first=true;
+function show(){var id=(location.hash||'').slice(1);if(ids.indexOf(id)<0)id=ids[0];
+[].forEach.call(r.querySelectorAll('article section'),function(s){s.hidden=s.getAttribute('data-id')!==id});
+[].forEach.call(r.querySelectorAll('nav a'),function(a){if(a.getAttribute('data-id')===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+sel.value=id;var i=ids.indexOf(id);
+if(i>0){pv.hidden=false;pv.href='#'+ids[i-1];pv.innerHTML='&larr; '+names[ids[i-1]]}else pv.hidden=true;
+if(i<ids.length-1){nx.hidden=false;nx.href='#'+ids[i+1];nx.innerHTML=names[ids[i+1]]+' &rarr;'}else nx.hidden=true;
+if(!first){var a=r.querySelector('article');var y=a.getBoundingClientRect().top+window.pageYOffset-(window.innerWidth<=760?70:0);window.scrollTo(0,Math.min(window.pageYOffset,y));}first=false;}
+sel.addEventListener('change',function(){location.hash=sel.value});
+window.addEventListener('hashchange',show);show();})();</script>
+</body></html>
