@@ -13,17 +13,24 @@
 #pcards figure{margin:0 0 18px}
 #pcards figure img{display:block;width:100%;height:auto;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.08)}
 #pcards figcaption{font-size:14px;color:#6e6e73;margin-top:8px}
-#pcards .btn{display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:12px 18px;border-radius:12px}
+#pcards .bt{display:flex;gap:10px;flex-wrap:wrap}#pcards .btn.sv{background:#fff;color:#1d1d1f;box-shadow:inset 0 0 0 1px #c7c7cc}#pcards .btn{display:inline-block;min-width:110px;text-align:center;background:#1d1d1f;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:12px 18px;border-radius:12px}
 #pcards ul{padding-left:20px;color:#424245}
 </style></head><body><div id="pcards"><main>
 <h1>Printable cards for review</h1>
-<p class="lead">Every card is 7 x 5 inches and prints double-sided (flip on the short edge), at a photo lab or on letter paper at 100%.</p>
+<p class="lead">Print gives you a sheet for your home printer: cut along the outer line, then fold on the dashed line. Save keeps a copy on your phone or computer.</p>
 <section><h2>Free card</h2><p class="d">For everyone who signs up. Students get this same card as card 1 of their set.</p>
 <figure><img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/card-free-1-r27.webp" alt="Free card, Front: what each setting does" loading="lazy"><figcaption>Front: what each setting does</figcaption></figure><figure><img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/card-free-2-r27.webp" alt="Free card, Back: 7 everyday shots" loading="lazy"><figcaption>Back: 7 everyday shots</figcaption></figure>
-<p><a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-settings-card-letter-r27.pdf" target="_blank" rel="noopener">Print at home (letter paper)</a> <a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-settings-card-v2-r27.pdf" target="_blank" rel="noopener">4x6 version</a></p></section>
+<p class="bt"><a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-settings-card-letter-r27.pdf" target="_blank" rel="noopener">Print</a> <a class="btn sv" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-settings-card-v2-r27.pdf" data-name="Photo Liftoff settings card.pdf" target="_blank" rel="noopener">Save</a></p></section>
 <section><h2>Student set</h2><p class="d">Card 1 is the free card above. Students also get card 2. The PDF has both cards, four pages.</p>
 <figure><img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/card-paid-3-r27.webp" alt="Student set, Card 2, front: composition techniques" loading="lazy"><figcaption>Card 2, front: composition techniques</figcaption></figure><figure><img src="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/img/card-paid-4-r27.webp" alt="Student set, Card 2, back: quick fixes" loading="lazy"><figcaption>Card 2, back: quick fixes</figcaption></figure>
-<p><a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-student-cards-letter-r27.pdf" target="_blank" rel="noopener">Print at home (letter paper)</a> <a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-student-cards-r27.pdf" target="_blank" rel="noopener">4x6 version</a></p></section>
+<p class="bt"><a class="btn" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-student-cards-letter-r27.pdf" target="_blank" rel="noopener">Print</a> <a class="btn sv" href="https://cdn.jsdelivr.net/gh/BrandonRemeika/photo-liftoff-pages@main/downloads/photo-liftoff-student-cards-r27.pdf" data-name="Photo Liftoff student cards.pdf" target="_blank" rel="noopener">Save</a></p></section>
 </main></div>
 <script>(function(){if(!document.querySelector('meta[name=robots]')){var m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.appendChild(m);}})();</script>
+<script>(function(){var r=document.getElementById('pcards');if(!r)return;var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+[].forEach.call(r.querySelectorAll('a.sv'),function(a){var url=a.href,name=a.getAttribute('data-name'),file=null,failed=false;
+fetch(url).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){file=new File([b],name,{type:'application/pdf'})}).catch(function(){failed=true});
+function dl(){var u=URL.createObjectURL(file),t=document.createElement('a');t.href=u;t.download=name;document.body.appendChild(t);t.click();t.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+a.addEventListener('click',function(e){if(!file)return;e.preventDefault();
+if(touch&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name.replace('.pdf','')}).catch(function(err){if(!err||err.name!=='AbortError')dl()});return}
+dl()});});})();</script>
 </body></html>
