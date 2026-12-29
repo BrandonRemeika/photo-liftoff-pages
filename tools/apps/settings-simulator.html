@@ -327,8 +327,8 @@ var ICO={
 var SC={
  move:{name:"Moving subject",sub:"Kids, pets, birds",thumb:"move-full.jpg",ev:12,hand:true,pos:"42% 50%",
   layers:"subj",bg:"move-bg.jpg",subj:"move-subj.webp",speed:1500,dir:[-.94,.34],dofK:8,dofRef:8,
-  start:{m:"M",t:1/125,f:5.6,i:100},pick:{m:"S",t:1/2000,f:4,i:800},rec:"S",goal:"Freeze the bird.",trick:{b:-1,chip:"Tricky: dark background",t:"Dark trees fool the meter.",m:"The camera brightens the dark background and burns out the bird.",fix:"darker"},
-  why:"Freezing motion is about the shutter, so you pick it."},
+  start:{m:"M",t:1/125,f:5.6,i:100},pick:{m:"S",t:1/2000,f:4,i:800},rec:"S",goal:"Keep the bird sharp.",trick:{b:-1,chip:"Tricky: dark background",t:"Dark trees fool the meter.",m:"The camera brightens the dark background and burns out the bird.",fix:"darker"},
+  why:"The shutter controls how motion looks."},
  portrait:{name:"Portrait",sub:"People and pets up close",thumb:"portrait-full.jpg",ev:13,hand:true,pos:"30% 50%",
   layers:"subj",bg:"portrait-bg.jpg",subj:"portrait-subj.webp",speed:0,dofK:26,dofRef:22,
   start:{m:"M",t:1/125,f:11,i:200},pick:{m:"A",t:1/1000,f:2.8,i:100},rec:"A",goal:"Blur the background.",trick:{b:1,chip:"Tricky: bright sky",t:"The bright sky fools the meter.",m:"The camera darkens everything to tame the sky, and his face goes dark.",fix:"brighter"},
@@ -577,12 +577,12 @@ function mount(root){
   if(s.layers==="land"&&iso>400&&iso<=6400)gi=["Grainier than needed","bad"];
   var gt,gf,shaky=v.shake>0,DIFF=["Bright enough, but not as sharp.","Past about f/16, light spreads as it squeezes through the tiny hole (diffraction), so the whole photo softens. Use f/8 to f/11 instead."];
   if(st.scene==="move"){
-   gt=shaky?["Shaky","bad"]:v.motion<=1.6?["Frozen","ok"]:v.motion<=6?["Slightly soft","bad"]:["Blurred","bad"];gf=v.N>=16?["Diffraction: a bit soft","bad"]:["Soft background","ok"];
+   gt=shaky?["Shaky","bad"]:v.motion<=1.6?["Sharp bird","ok"]:v.motion<=6?["Slightly soft","bad"]:["Blurred","bad"];gf=v.N>=16?["Diffraction: a bit soft","bad"]:["Soft background","ok"];
    if(v.motion>6)key=["The bird is a smear.","At "+tl(v.t)+" it moves while the shutter is open. Try 1/1000 or faster."];
-   else if(v.motion>1.6)key=["Close. The wings are still soft.","A few clicks faster. Hummingbird wings are about as fast as it gets."];
+   else if(v.motion>1.6)key=["Close. The bird is still a bit soft.","A few clicks faster gets the eye and body sharp. A little blur in the wings is good: it shows motion."];
    if(key&&st.m==="A")key=["The bird is a smear.","In A mode the camera sets the shutter. Lower the f-number or raise ISO to speed it up."];
    if(dark)key=["Too dark. Keep that fast shutter.","Lower the f-number or raise ISO. A bit of grain beats a blurry bird."];
-   good="A fast shutter lets in less light, so the f-number and ISO make up for it.";
+   good="The bird is sharp. The little blur in the wings is on purpose: it shows motion. The f-number and ISO make up for the light a fast shutter loses.";
   }
   if(st.scene==="portrait"){
    gt=shaky?["Shaky","bad"]:["Steady","ok"];gf=v.N<=2.8?["Soft background","ok"]:["Busy background","bad"];
